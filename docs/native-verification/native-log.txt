@@ -1,0 +1,30 @@
+focus  |  process stdout/stderr
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+side Sheet filter role=AXTextField text=glasssheet pointerOpen=true dragClosed=true firstSpaceReopened=true
+dialog opened true true
+Escape closed true
+Space reopened true
+
+tabs  |  process stdout/stderr
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+backdrop Mosaic tap true
+backdrop Aurora tap true
+
+async  |  process stdout/stderr
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+slide-alternate-tab 9 base 0 blue 430 rect (421.0, 726.0, 288.0, 100.0)
+slide alternate clicked=true tabFocus=true EnterConfirming=true confirmed=true reset=true
+
+vertical  |  process stdout/stderr
+58 occurrences of the following line
+[ERROR:flutter/impeller/renderer/blit_pass.cc(52)] Impeller validation: The source pixel format (B10G10R10A10XR) must match the destination pixel format (B8G8R8A8UNormInt) for blits.
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+native window 390 844
+high Tab 11 blue 1034 baseline 0
+high contrast focus ring true
+backdrop Mosaic tap true
+backdrop Aurora tap true
+
+slide  |  process stdout/stderr
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+Window 390 844

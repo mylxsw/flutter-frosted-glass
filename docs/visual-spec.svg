@@ -1,0 +1,450 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1040" width="1440" height="1040" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <!-- Canvas & Coastal Backdrops -->
+    <linearGradient id="pageBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E171B"/>
+      <stop offset="100%" stop-color="#132026"/>
+    </linearGradient>
+
+    <linearGradient id="coastalLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27857A"/>
+      <stop offset="52%" stop-color="#7099DA"/>
+      <stop offset="100%" stop-color="#F0BA88"/>
+    </linearGradient>
+
+    <linearGradient id="coastalDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F2D33"/>
+      <stop offset="52%" stop-color="#1E3554"/>
+      <stop offset="100%" stop-color="#5E3E2E"/>
+    </linearGradient>
+
+    <radialGradient id="orbTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4EC4B6" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#4EC4B6" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="orbAmber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F0BA88" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#F0BA88" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Frosted Glass Fills -->
+    <linearGradient id="glassLightRegular" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#F7FBFA" stop-opacity="0.50"/>
+    </linearGradient>
+
+    <linearGradient id="glassLightProminent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#F8FCFB" stop-opacity="0.68"/>
+    </linearGradient>
+
+    <linearGradient id="glassLightSubtle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#F7FBFA" stop-opacity="0.34"/>
+    </linearGradient>
+
+    <linearGradient id="glassTintedLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#258C81" stop-opacity="0.86"/>
+      <stop offset="100%" stop-color="#1B6E65" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <linearGradient id="glassDarkRegular" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22323A" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#152026" stop-opacity="0.46"/>
+    </linearGradient>
+
+    <linearGradient id="glassDarkProminent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1C2A32" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#121B21" stop-opacity="0.68"/>
+    </linearGradient>
+
+    <linearGradient id="glassTintedDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#58D2C3" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#3DB3A5" stop-opacity="0.74"/>
+    </linearGradient>
+
+    <linearGradient id="rimLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <linearGradient id="rimDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.44"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#071216" flood-opacity="0.22"/>
+    </filter>
+
+    <clipPath id="wideStageClip">
+      <rect x="40" y="186" width="980" height="580" rx="24"/>
+    </clipPath>
+
+    <clipPath id="narrowStageClip">
+      <rect x="1056" y="186" width="344" height="580" rx="32"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1440" height="1040" fill="url(#pageBg)"/>
+
+  <!-- Header & Token Strip -->
+  <text x="40" y="52" fill="#EEF6F5" font-size="22" font-weight="700" letter-spacing="-0.4">Flutter Frosted Glass — Coastal Frost Studio Spec</text>
+  <text x="40" y="76" fill="#9BB3B1" font-size="13">Original 6-Platform Design Language · Pure Flutter Bounded BackdropFilter (TileMode.clamp) · 16 Components</text>
+
+  <!-- Material Token Swatches (Top Right) -->
+  <g transform="translate(680, 26)">
+    <rect x="0" y="0" width="720" height="122" rx="18" fill="#17242B" stroke="#2B3E47" stroke-width="1"/>
+    <text x="18" y="24" fill="#AEC2C0" font-size="11" font-weight="600" letter-spacing="0.8">GLASS MATERIAL TIERS &amp; ACCENT TOKENS</text>
+
+    <!-- Swatch strip background -->
+    <rect x="18" y="34" width="430" height="72" rx="12" fill="url(#coastalLight)"/>
+    <circle cx="110" cy="70" r="24" fill="#152623" fill-opacity="0.25"/>
+    <rect x="240" y="42" width="44" height="56" rx="8" fill="#FFFFFF" fill-opacity="0.32"/>
+
+    <!-- 4 Tiers -->
+    <g transform="translate(28, 44)">
+      <rect x="0" y="0" width="92" height="52" rx="10" fill="url(#glassLightSubtle)" stroke="url(#rimLight)" stroke-width="1"/>
+      <text x="10" y="22" fill="#122321" font-size="11" font-weight="700">Subtle</text>
+      <text x="10" y="38" fill="#2A423F" font-size="10">σ10 · 40%</text>
+    </g>
+    <g transform="translate(130, 44)">
+      <rect x="0" y="0" width="92" height="52" rx="10" fill="url(#glassLightRegular)" stroke="url(#rimLight)" stroke-width="1"/>
+      <text x="10" y="22" fill="#122321" font-size="11" font-weight="700">Regular</text>
+      <text x="10" y="38" fill="#2A423F" font-size="10">σ16 · 55%</text>
+    </g>
+    <g transform="translate(232, 44)">
+      <rect x="0" y="0" width="92" height="52" rx="10" fill="url(#glassLightProminent)" stroke="url(#rimLight)" stroke-width="1"/>
+      <text x="10" y="22" fill="#122321" font-size="11" font-weight="700">Prominent</text>
+      <text x="10" y="38" fill="#2A423F" font-size="10">σ24 · 72%</text>
+    </g>
+    <g transform="translate(334, 44)">
+      <rect x="0" y="0" width="102" height="52" rx="10" fill="url(#glassTintedLight)" stroke="#B8F5EE" stroke-width="1"/>
+      <text x="10" y="22" fill="#F7FCFB" font-size="11" font-weight="700">Tinted</text>
+      <text x="10" y="38" fill="#D5F4F0" font-size="10">σ14 · Teal</text>
+    </g>
+
+    <!-- Accent Palette Pills -->
+    <g transform="translate(466, 36)">
+      <rect x="0" y="0" width="54" height="30" rx="8" fill="#1F7A70"/>
+      <text x="27" y="19" text-anchor="middle" fill="#F7FCFB" font-size="10" font-weight="600">#1F7A70</text>
+      <rect x="62" y="0" width="54" height="30" rx="8" fill="#4EC4B6"/>
+      <text x="89" y="19" text-anchor="middle" fill="#0C1E1C" font-size="10" font-weight="600">#4EC4B6</text>
+      <rect x="124" y="0" width="54" height="30" rx="8" fill="#C97A36"/>
+      <text x="151" y="19" text-anchor="middle" fill="#FFF8F0" font-size="10" font-weight="600">#C97A36</text>
+      <rect x="186" y="0" width="50" height="30" rx="8" fill="#122321" stroke="#364C4A"/>
+      <text x="211" y="19" text-anchor="middle" fill="#EEF6F5" font-size="10" font-weight="600">Ink</text>
+
+      <rect x="0" y="38" width="54" height="30" rx="8" fill="#1F845A"/>
+      <text x="27" y="57" text-anchor="middle" fill="#F7FCFB" font-size="10" font-weight="600">Success</text>
+      <rect x="62" y="38" width="54" height="30" rx="8" fill="#B86E14"/>
+      <text x="89" y="57" text-anchor="middle" fill="#FFF8F0" font-size="10" font-weight="600">Warn</text>
+      <rect x="124" y="38" width="54" height="30" rx="8" fill="#C63D45"/>
+      <text x="151" y="57" text-anchor="middle" fill="#FFF5F5" font-size="10" font-weight="600">Danger</text>
+      <rect x="186" y="38" width="50" height="30" rx="8" fill="#2D6BB0"/>
+      <text x="211" y="57" text-anchor="middle" fill="#F4F9FF" font-size="10" font-weight="600">Info</text>
+    </g>
+  </g>
+
+  <!-- Section Labels -->
+  <text x="40" y="172" fill="#AEC2C0" font-size="12" font-weight="600" letter-spacing="0.8">WIDE GALLERY WORKBENCH (≥ 1080px · LIGHT THEME · COASTAL MESH BACKDROP)</text>
+  <text x="1056" y="172" fill="#AEC2C0" font-size="12" font-weight="600" letter-spacing="0.8">NARROW (&lt; 720px · DARK · DRIFT AURORA)</text>
+
+  <!-- ==================== WIDE WORKBENCH (LIGHT MODE) ==================== -->
+  <g clip-path="url(#wideStageClip)">
+    <!-- Coastal Mesh Backdrop -->
+    <rect x="40" y="186" width="980" height="580" fill="url(#coastalLight)"/>
+    <!-- Crisp geometric shapes behind glass to prove blur refraction -->
+    <circle cx="420" cy="340" r="145" fill="url(#orbAmber)"/>
+    <circle cx="680" cy="480" r="170" fill="url(#orbTeal)"/>
+    <rect x="315" y="255" width="120" height="120" rx="28" fill="#152623" fill-opacity="0.14" transform="rotate(-14 375 315)"/>
+    <rect x="595" y="275" width="140" height="90" rx="22" fill="#FFFFFF" fill-opacity="0.22" transform="rotate(10 665 320)"/>
+    <line x1="250" y1="186" x2="780" y2="766" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+
+    <!-- LEFT NAV RAIL (200px scaled) -->
+    <rect x="56" y="202" width="196" height="548" rx="20" fill="url(#glassLightRegular)" stroke="url(#rimLight)" stroke-width="1.2" filter="url(#softShadow)"/>
+    <text x="74" y="232" fill="#122321" font-size="14" font-weight="700">Frosted Glass</text>
+    <rect x="192" y="218" width="44" height="20" rx="10" fill="url(#glassTintedLight)"/>
+    <text x="214" y="232" text-anchor="middle" fill="#F7FCFB" font-size="10" font-weight="600">16</text>
+
+    <!-- Search input -->
+    <rect x="72" y="248" width="164" height="32" rx="10" fill="url(#glassLightSubtle)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <text x="84" y="268" fill="#46605D" font-size="11">Search…  ⌘K</text>
+
+    <!-- Nav Categories -->
+    <text x="74" y="302" fill="#3B5250" font-size="10" font-weight="700" letter-spacing="0.6">SURFACES</text>
+    <text x="82" y="324" fill="#122321" font-size="12" font-weight="500">GlassSurface</text>
+    <text x="226" y="324" text-anchor="end" fill="#46605D" font-size="10">Frost</text>
+    <text x="82" y="348" fill="#122321" font-size="12" font-weight="500">GlassCard</text>
+    <text x="226" y="348" text-anchor="end" fill="#46605D" font-size="10">Hold</text>
+
+    <text x="74" y="380" fill="#3B5250" font-size="10" font-weight="700" letter-spacing="0.6">ACTIONS</text>
+    <text x="82" y="402" fill="#122321" font-size="12" font-weight="500">GlassButton</text>
+    <text x="226" y="402" text-anchor="end" fill="#46605D" font-size="10">Press</text>
+    <text x="82" y="426" fill="#122321" font-size="12" font-weight="500">GlassActionButton</text>
+    <text x="82" y="450" fill="#122321" font-size="12" font-weight="500">GlassButtonGroup</text>
+
+    <!-- Active Item Pill -->
+    <rect x="68" y="462" width="172" height="32" rx="10" fill="url(#glassTintedLight)" stroke="#B8F5EE" stroke-width="1"/>
+    <text x="82" y="482" fill="#F7FCFB" font-size="12" font-weight="600">GlassSlideToConfirm</text>
+    <text x="228" y="482" text-anchor="end" fill="#CCF4EF" font-size="10">Drag</text>
+
+    <text x="74" y="518" fill="#3B5250" font-size="10" font-weight="700" letter-spacing="0.6">SELECTION &amp; INPUTS</text>
+    <text x="82" y="540" fill="#122321" font-size="12" font-weight="500">GlassSegmentedTabs</text>
+    <text x="82" y="564" fill="#122321" font-size="12" font-weight="500">GlassSwitch · Checkbox</text>
+    <text x="82" y="588" fill="#122321" font-size="12" font-weight="500">GlassSelect · Slider</text>
+    <text x="82" y="612" fill="#122321" font-size="12" font-weight="500">GlassTextField</text>
+
+    <text x="74" y="644" fill="#3B5250" font-size="10" font-weight="700" letter-spacing="0.6">OVERLAYS</text>
+    <text x="82" y="666" fill="#122321" font-size="12" font-weight="500">GlassBadge · Dialog</text>
+    <text x="82" y="690" fill="#122321" font-size="12" font-weight="500">GlassSheet · Toast</text>
+
+    <!-- CENTER STAGE: TOP UTILITY BAR -->
+    <rect x="268" y="202" width="516" height="46" rx="16" fill="url(#glassLightRegular)" stroke="url(#rimLight)" stroke-width="1.2"/>
+    <text x="286" y="230" fill="#122321" font-size="14" font-weight="700">GlassSlideToConfirm</text>
+    <rect x="442" y="214" width="44" height="22" rx="11" fill="url(#glassLightSubtle)" stroke="#FFFFFF"/>
+    <text x="464" y="229" text-anchor="middle" fill="#1F7A70" font-size="10" font-weight="700">DRAG</text>
+
+    <!-- Backdrop & Theme switches -->
+    <rect x="540" y="211" width="144" height="28" rx="14" fill="url(#glassLightSubtle)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <rect x="543" y="214" width="68" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.82"/>
+    <text x="577" y="229" text-anchor="middle" fill="#122321" font-size="10" font-weight="600">Static</text>
+    <text x="646" y="229" text-anchor="middle" fill="#3B5250" font-size="10" font-weight="600">Aurora</text>
+    <rect x="694" y="211" width="76" height="28" rx="14" fill="url(#glassLightSubtle)" stroke="#FFFFFF"/>
+    <text x="732" y="229" text-anchor="middle" fill="#122321" font-size="10" font-weight="600">☀ Light</text>
+
+    <!-- CENTER STAGE: LIVE INTERACTIVE PREVIEW -->
+    <g transform="translate(268, 266)">
+      <!-- Subtle stage frame -->
+      <rect x="0" y="0" width="516" height="252" rx="22" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+      <text x="16" y="24" fill="#FFFFFF" fill-opacity="0.9" font-size="11" font-weight="600">LIVE INTERACTIVE STAGE</text>
+
+      <!-- Live Segmented Tabs preview -->
+      <rect x="116" y="48" width="284" height="40" rx="20" fill="url(#glassLightSubtle)" stroke="url(#rimLight)" stroke-width="1.2"/>
+      <rect x="120" y="52" width="92" height="32" rx="16" fill="url(#glassLightProminent)" stroke="#FFFFFF" stroke-width="1.2" filter="url(#softShadow)"/>
+      <text x="166" y="72" text-anchor="middle" fill="#122321" font-size="12" font-weight="700">Preview</text>
+      <text x="258" y="72" text-anchor="middle" fill="#1E3633" font-size="12" font-weight="500">Motion</text>
+      <text x="350" y="72" text-anchor="middle" fill="#1E3633" font-size="12" font-weight="500">Specs</text>
+
+      <!-- Hero Slide-to-Confirm interactive track -->
+      <g transform="translate(88, 114)">
+        <rect x="0" y="0" width="340" height="56" rx="28" fill="url(#glassLightRegular)" stroke="url(#rimLight)" stroke-width="1.4" filter="url(#softShadow)"/>
+        <!-- Progressive tinted fill (dragged ~42%) -->
+        <rect x="4" y="4" width="144" height="48" rx="24" fill="url(#glassTintedLight)" fill-opacity="0.32"/>
+        <!-- Dragging Glass Thumb -->
+        <rect x="96" y="4" width="52" height="48" rx="24" fill="url(#glassTintedLight)" stroke="#CCF8F2" stroke-width="1.3"/>
+        <text x="122" y="33" text-anchor="middle" fill="#F7FCFB" font-size="16" font-weight="700">→</text>
+        <text x="234" y="33" text-anchor="middle" fill="#122321" font-size="13" font-weight="600">Slide to deploy release</text>
+      </g>
+
+      <!-- Secondary Button Group preview -->
+      <g transform="translate(138, 192)">
+        <rect x="0" y="0" width="240" height="38" rx="19" fill="url(#glassLightRegular)" stroke="url(#rimLight)" stroke-width="1.2"/>
+        <line x1="80" y1="8" x2="80" y2="30" stroke="#122321" stroke-opacity="0.16"/>
+        <line x1="160" y1="8" x2="160" y2="30" stroke="#122321" stroke-opacity="0.16"/>
+        <text x="40" y="23" text-anchor="middle" fill="#122321" font-size="11" font-weight="600">Reset</text>
+        <text x="120" y="23" text-anchor="middle" fill="#1F7A70" font-size="11" font-weight="700">Simulate</text>
+        <text x="200" y="23" text-anchor="middle" fill="#122321" font-size="11" font-weight="600">Focus</text>
+      </g>
+    </g>
+
+    <!-- CENTER STAGE: BOTTOM DOCK (STATES & DART CODE) -->
+    <rect x="268" y="534" width="516" height="216" rx="20" fill="url(#glassLightProminent)" stroke="url(#rimLight)" stroke-width="1.2" filter="url(#softShadow)"/>
+    <!-- Dock Tab Header -->
+    <rect x="284" y="548" width="166" height="30" rx="15" fill="#122321" fill-opacity="0.07"/>
+    <rect x="366" y="551" width="81" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="326" y="567" text-anchor="middle" fill="#3B5250" font-size="11" font-weight="600">States</text>
+    <text x="406" y="567" text-anchor="middle" fill="#122321" font-size="11" font-weight="700">Dart Code</text>
+
+    <!-- Copy Button -->
+    <rect x="690" y="548" width="78" height="28" rx="14" fill="url(#glassTintedLight)"/>
+    <text x="729" y="566" text-anchor="middle" fill="#F7FCFB" font-size="11" font-weight="600">Copied ✓</text>
+
+    <!-- Code Snippet Box -->
+    <rect x="284" y="588" width="484" height="146" rx="12" fill="#122126" fill-opacity="0.92"/>
+    <g font-family="'SF Mono', 'JetBrains Mono', Menlo, monospace" font-size="11.5">
+      <text x="300" y="612" fill="#7AD8CD">GlassSlideToConfirm<tspan fill="#EEF6F5">(</tspan></text>
+      <text x="316" y="632" fill="#AEC2C0">label: <tspan fill="#F0BA88">'Slide to deploy release'</tspan><tspan fill="#EEF6F5">,</tspan></text>
+      <text x="316" y="652" fill="#AEC2C0">confirmingLabel: <tspan fill="#F0BA88">'Deploying…'</tspan><tspan fill="#EEF6F5">,</tspan></text>
+      <text x="316" y="672" fill="#AEC2C0">confirmedLabel: <tspan fill="#F0BA88">'Deployed ✓'</tspan><tspan fill="#EEF6F5">,</tspan></text>
+      <text x="316" y="692" fill="#AEC2C0">onConfirmed: <tspan fill="#7BB3F0">() async</tspan> <tspan fill="#EEF6F5">=&gt; deployRelease(),</tspan></text>
+      <text x="300" y="712" fill="#EEF6F5">)</text>
+    </g>
+
+    <!-- RIGHT INSPECTOR PANEL (204px scaled) -->
+    <rect x="800" y="202" width="204" height="548" rx="20" fill="url(#glassLightRegular)" stroke="url(#rimLight)" stroke-width="1.2" filter="url(#softShadow)"/>
+    <text x="818" y="232" fill="#122321" font-size="13" font-weight="700">Inspector</text>
+    <text x="986" y="232" text-anchor="end" fill="#1F7A70" font-size="11" font-weight="600">Reset</text>
+
+    <text x="818" y="264" fill="#3B5250" font-size="10" font-weight="700">MATERIAL TIER</text>
+    <rect x="818" y="274" width="168" height="30" rx="10" fill="url(#glassLightSubtle)" stroke="#FFFFFF"/>
+    <rect x="860" y="277" width="54" height="24" rx="8" fill="#FFFFFF" fill-opacity="0.88"/>
+    <text x="838" y="293" text-anchor="middle" fill="#3B5250" font-size="10">Sub</text>
+    <text x="887" y="293" text-anchor="middle" fill="#122321" font-size="10" font-weight="700">Regular</text>
+    <text x="952" y="293" text-anchor="middle" fill="#3B5250" font-size="10">Prom</text>
+
+    <text x="818" y="332" fill="#3B5250" font-size="10" font-weight="700">BLUR SIGMA</text>
+    <text x="986" y="332" text-anchor="end" fill="#122321" font-size="11" font-weight="700">16.0</text>
+    <rect x="818" y="344" width="168" height="8" rx="4" fill="#122321" fill-opacity="0.14"/>
+    <rect x="818" y="344" width="96" height="8" rx="4" fill="#1F7A70"/>
+    <circle cx="914" cy="348" r="10" fill="#FFFFFF" stroke="#1F7A70" stroke-width="2"/>
+
+    <!-- Toggle rows -->
+    <text x="818" y="394" fill="#122321" font-size="12" font-weight="500">Disabled</text>
+    <rect x="944" y="378" width="42" height="24" rx="12" fill="#122321" fill-opacity="0.16"/>
+    <circle cx="956" cy="390" r="9" fill="#FFFFFF"/>
+
+    <text x="818" y="432" fill="#122321" font-size="12" font-weight="500">Reduced Motion</text>
+    <rect x="944" y="416" width="42" height="24" rx="12" fill="#122321" fill-opacity="0.16"/>
+    <circle cx="956" cy="428" r="9" fill="#FFFFFF"/>
+
+    <text x="818" y="470" fill="#122321" font-size="12" font-weight="500">Specular Rim</text>
+    <rect x="944" y="454" width="42" height="24" rx="12" fill="#1F7A70"/>
+    <circle cx="974" cy="466" r="9" fill="#FFFFFF"/>
+
+    <!-- Mini State Checklist Preview -->
+    <text x="818" y="514" fill="#3B5250" font-size="10" font-weight="700">LIVE STATES</text>
+    <rect x="818" y="526" width="168" height="32" rx="10" fill="url(#glassLightSubtle)" stroke="#FFFFFF"/>
+    <text x="830" y="546" fill="#122321" font-size="11" font-weight="600">Idle · Ready</text>
+    <rect x="818" y="566" width="168" height="32" rx="10" fill="url(#glassLightSubtle)" stroke="#FFFFFF"/>
+    <text x="830" y="586" fill="#1F7A70" font-size="11" font-weight="600">Confirming…</text>
+    <rect x="818" y="606" width="168" height="32" rx="10" fill="#1F845A" fill-opacity="0.22" stroke="#1F845A" stroke-opacity="0.4"/>
+    <text x="830" y="626" fill="#125539" font-size="11" font-weight="700">Confirmed ✓</text>
+  </g>
+  <!-- Wide frame border -->
+  <rect x="40" y="186" width="980" height="580" rx="24" fill="none" stroke="#364C55" stroke-width="1.5"/>
+
+  <!-- ==================== NARROW MOBILE (DARK MODE) ==================== -->
+  <g clip-path="url(#narrowStageClip)">
+    <rect x="1056" y="186" width="344" height="580" fill="url(#coastalDark)"/>
+    <circle cx="1140" cy="310" r="110" fill="url(#orbTeal)"/>
+    <circle cx="1320" cy="460" r="120" fill="url(#orbAmber)"/>
+
+    <!-- Top Frosted App Bar -->
+    <rect x="1072" y="204" width="312" height="46" rx="16" fill="url(#glassDarkRegular)" stroke="url(#rimDark)" stroke-width="1.2"/>
+    <text x="1090" y="232" fill="#EEF6F5" font-size="15">☰</text>
+    <text x="1116" y="232" fill="#EEF6F5" font-size="13" font-weight="700">GlassSlider</text>
+    <rect x="1294" y="213" width="38" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.1"/>
+    <text x="1313" y="231" text-anchor="middle" fill="#EEF6F5" font-size="11">☾</text>
+    <rect x="1338" y="213" width="38" height="28" rx="14" fill="#4EC4B6" fill-opacity="0.24"/>
+    <text x="1357" y="231" text-anchor="middle" fill="#7CE8DC" font-size="11">✦</text>
+
+    <!-- Live Dark Preview Card -->
+    <rect x="1072" y="266" width="312" height="218" rx="22" fill="url(#glassDarkRegular)" stroke="url(#rimDark)" stroke-width="1.2" filter="url(#softShadow)"/>
+
+    <!-- Floating Value Bubble + Expanded Glass Lens Slider -->
+    <rect x="1224" y="302" width="56" height="26" rx="13" fill="url(#glassDarkProminent)" stroke="url(#rimDark)"/>
+    <text x="1252" y="319" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="700">72%</text>
+    <rect x="1096" y="344" width="264" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.14"/>
+    <rect x="1096" y="344" width="156" height="10" rx="5" fill="url(#glassTintedDark)"/>
+    <!-- Wide Lens Pill Thumb -->
+    <rect x="1232" y="335" width="40" height="28" rx="14" fill="url(#glassDarkProminent)" stroke="#9CF3E8" stroke-width="1.5"/>
+    <line x1="1252" y1="342" x2="1252" y2="356" stroke="#7CE8DC" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Companion GlassSwitch & GlassBadge -->
+    <rect x="1096" y="400" width="60" height="32" rx="16" fill="url(#glassTintedDark)" stroke="#9CF3E8"/>
+    <rect x="1122" y="403" width="31" height="26" rx="13" fill="#EEF6F5"/>
+    <text x="1170" y="421" fill="#EEF6F5" font-size="12" font-weight="600">Live Lens</text>
+    <rect x="1280" y="403" width="80" height="26" rx="13" fill="#4CD199" fill-opacity="0.22" stroke="#4CD199" stroke-opacity="0.5"/>
+    <circle cx="1294" cy="416" r="3.5" fill="#4CD199"/>
+    <text x="1305" y="420" fill="#A9F3D2" font-size="11" font-weight="600">Active</text>
+
+    <!-- Bottom Sheet / Segmented Controls Dock -->
+    <rect x="1072" y="500" width="312" height="250" rx="24" fill="url(#glassDarkProminent)" stroke="url(#rimDark)" stroke-width="1.2"/>
+    <rect x="1208" y="510" width="40" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.32"/>
+
+    <!-- 3-Way Narrow Switcher -->
+    <rect x="1090" y="526" width="276" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08"/>
+    <rect x="1093" y="529" width="90" height="28" rx="14" fill="url(#glassTintedDark)"/>
+    <text x="1138" y="547" text-anchor="middle" fill="#0C1E1C" font-size="11" font-weight="700">Controls</text>
+    <text x="1228" y="547" text-anchor="middle" fill="#AEC2C0" font-size="11" font-weight="600">States</text>
+    <text x="1318" y="547" text-anchor="middle" fill="#AEC2C0" font-size="11" font-weight="600">Dart</text>
+
+    <!-- Compact Narrow Controls -->
+    <text x="1094" y="590" fill="#AEC2C0" font-size="11" font-weight="600">Divisions</text>
+    <text x="1362" y="590" text-anchor="end" fill="#EEF6F5" font-size="11" font-weight="700">Continuous</text>
+    <rect x="1094" y="606" width="272" height="1" fill="#FFFFFF" fill-opacity="0.1"/>
+
+    <text x="1094" y="636" fill="#AEC2C0" font-size="11" font-weight="600">Value Bubble</text>
+    <rect x="1326" y="620" width="38" height="22" rx="11" fill="#4EC4B6"/>
+    <circle cx="1353" cy="631" r="8" fill="#0C1E1C"/>
+    <rect x="1094" y="654" width="272" height="1" fill="#FFFFFF" fill-opacity="0.1"/>
+
+    <!-- Floating GlassToast specimen at bottom -->
+    <rect x="1090" y="672" width="276" height="58" rx="16" fill="#172730" fill-opacity="0.92" stroke="#4EC4B6" stroke-opacity="0.5"/>
+    <circle cx="1114" cy="701" r="10" fill="#4CD199" fill-opacity="0.22"/>
+    <text x="1114" y="705" text-anchor="middle" fill="#4CD199" font-size="11" font-weight="700">✓</text>
+    <text x="1134" y="697" fill="#EEF6F5" font-size="11.5" font-weight="600">Snippet copied</text>
+    <text x="1134" y="714" fill="#9EB6B4" font-size="10.5">Swipe to dismiss</text>
+  </g>
+  <rect x="1056" y="186" width="344" height="580" rx="32" fill="none" stroke="#364C55" stroke-width="1.5"/>
+
+  <!-- ==================== BOTTOM ANATOMY & INTERACTION STRIP ==================== -->
+  <g transform="translate(40, 794)">
+    <!-- Panel 1: Bounded Backdrop Layer Stack -->
+    <rect x="0" y="0" width="446" height="210" rx="20" fill="#17242B" stroke="#2B3E47"/>
+    <text x="20" y="28" fill="#AEC2C0" font-size="11" font-weight="700" letter-spacing="0.8">OPTICAL LAYER STACK (ZERO TEXT BLUR)</text>
+
+    <rect x="20" y="48" width="406" height="32" rx="10" fill="none" stroke="#6CE0D2" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="34" y="68" fill="#6CE0D2" font-size="11" font-weight="600">1. Outer Focus Ring (2px offset, outside ClipRRect)</text>
+
+    <rect x="28" y="88" width="390" height="32" rx="10" fill="#21343E" stroke="#537280"/>
+    <text x="42" y="108" fill="#D5E8E6" font-size="11" font-weight="600">2. ClipRRect(Clip.antiAlias) → BackdropFilter(TileMode.clamp)</text>
+
+    <rect x="36" y="128" width="374" height="30" rx="10" fill="url(#glassDarkRegular)" stroke="url(#rimDark)"/>
+    <text x="50" y="147" fill="#EEF6F5" font-size="11" font-weight="600">3. Tinted Gradient + Hover Sheen + Top Specular Rim</text>
+
+    <rect x="44" y="164" width="358" height="30" rx="10" fill="#4EC4B6" fill-opacity="0.16" stroke="#4EC4B6" stroke-opacity="0.4"/>
+    <text x="58" y="183" fill="#EEF6F5" font-size="11" font-weight="700">4. Crisp Foreground Text &amp; Icons (scale 1.0 at rest)</text>
+
+    <!-- Panel 2: Tactile Motion & Action Morph -->
+    <rect x="466" y="0" width="446" height="210" rx="20" fill="#17242B" stroke="#2B3E47"/>
+    <text x="486" y="28" fill="#AEC2C0" font-size="11" font-weight="700" letter-spacing="0.8">SPRING MORPH · GLASSACTIONBUTTON (MERGE)</text>
+
+    <!-- Idle -->
+    <rect x="486" y="54" width="144" height="42" rx="21" fill="url(#glassTintedDark)" stroke="#9CF3E8"/>
+    <text x="542" y="80" text-anchor="middle" fill="#0C1E1C" font-size="12" font-weight="700">Deploy</text>
+    <circle cx="606" cy="75" r="14" fill="#FFFFFF" fill-opacity="0.32"/>
+    <text x="606" y="79" text-anchor="middle" fill="#0C1E1C" font-size="12" font-weight="700">→</text>
+    <text x="558" y="114" text-anchor="middle" fill="#8FA8A6" font-size="10">Idle + Droplet</text>
+
+    <!-- Busy -->
+    <rect x="646" y="54" width="124" height="42" rx="21" fill="url(#glassDarkProminent)" stroke="#4EC4B6"/>
+    <circle cx="668" cy="75" r="7" fill="none" stroke="#4EC4B6" stroke-width="2" stroke-dasharray="28 12"/>
+    <text x="716" y="80" text-anchor="middle" fill="#EEF6F5" font-size="11.5" font-weight="600">Deploying…</text>
+    <text x="708" y="114" text-anchor="middle" fill="#8FA8A6" font-size="10">Merged Busy</text>
+
+    <!-- Success -->
+    <rect x="786" y="54" width="108" height="42" rx="21" fill="#1F845A" stroke="#6BE0AE"/>
+    <text x="840" y="80" text-anchor="middle" fill="#F7FCFB" font-size="12" font-weight="700">Done ✓</text>
+    <text x="840" y="114" text-anchor="middle" fill="#8FA8A6" font-size="10">Resolved</text>
+
+    <!-- Spring specs -->
+    <text x="486" y="152" fill="#D5E8E6" font-size="11" font-weight="600">Spring Presets (flutter/physics.dart)</text>
+    <text x="486" y="172" fill="#8FA8A6" font-size="10.5">snappy (520/32) · tactile (380/26) · gentle (260/28) · rubberBand (320/22)</text>
+    <text x="486" y="191" fill="#6CE0D2" font-size="10.5">Reduced Motion: 120ms opacity/color cross-fade, zero overshoot</text>
+
+    <!-- Panel 3: Six-Platform & A11y Contract -->
+    <rect x="932" y="0" width="428" height="210" rx="20" fill="#17242B" stroke="#2B3E47"/>
+    <text x="952" y="28" fill="#AEC2C0" font-size="11" font-weight="700" letter-spacing="0.8">6-PLATFORM &amp; ACCESSIBILITY CONTRACT</text>
+
+    <g transform="translate(952, 48)">
+      <rect x="0" y="0" width="60" height="26" rx="8" fill="#21353D"/><text x="30" y="17" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="600">iOS</text>
+      <rect x="68" y="0" width="68" height="26" rx="8" fill="#21353D"/><text x="102" y="17" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="600">Android</text>
+      <rect x="144" y="0" width="66" height="26" rx="8" fill="#21353D"/><text x="177" y="17" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="600">macOS</text>
+      <rect x="218" y="0" width="70" height="26" rx="8" fill="#21353D"/><text x="253" y="17" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="600">Windows</text>
+      <rect x="296" y="0" width="48" height="26" rx="8" fill="#21353D"/><text x="320" y="17" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="600">Linux</text>
+      <rect x="352" y="0" width="42" height="26" rx="8" fill="#21353D"/><text x="373" y="17" text-anchor="middle" fill="#EEF6F5" font-size="11" font-weight="600">Web</text>
+    </g>
+
+    <text x="952" y="102" fill="#D5E8E6" font-size="11.5">• WCAG AA ≥ 4.5:1 ink contrast across Light/Dark &amp; High Contrast</text>
+    <text x="952" y="124" fill="#D5E8E6" font-size="11.5">• Touch targets ≥ 48×48dp mobile · hover sheen &amp; cursors desktop/web</text>
+    <text x="952" y="146" fill="#D5E8E6" font-size="11.5">• Full keyboard nav (Tab, Arrows, Enter/Space, Esc, ⌘K search)</text>
+    <text x="952" y="168" fill="#D5E8E6" font-size="11.5">• Complete Semantics tree + 2.0x text scaling with zero overflow</text>
+    <text x="952" y="190" fill="#F0B27A" font-size="11">• Zero third-party runtime dependencies (Pure Flutter SDK)</text>
+  </g>
+</svg>

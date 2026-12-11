@@ -26,6 +26,7 @@ class GlassTextField extends StatefulWidget {
     this.maxLines = 1,
     this.semanticLabel,
     this.useBackdropGroup = false,
+    this.borderRadius,
   });
 
   final TextEditingController? controller;
@@ -45,6 +46,7 @@ class GlassTextField extends StatefulWidget {
   final int maxLines;
   final String? semanticLabel;
   final bool useBackdropGroup;
+  final BorderRadiusGeometry? borderRadius;
 
   @override
   State<GlassTextField> createState() => _GlassTextFieldState();
@@ -146,20 +148,26 @@ class _GlassTextFieldState extends State<GlassTextField>
         ? theme.accent
         : null;
 
+    final resolvedRadius =
+        widget.borderRadius ??
+        (widget.maxLines > 1
+            ? const BorderRadius.all(Radius.circular(16))
+            : GlassRadii.pillRadius);
+
     final well = GlassSurface(
       tier: GlassMaterialTier.regular,
-      borderRadius: const BorderRadius.all(Radius.circular(14)),
+      borderRadius: resolvedRadius,
       borderColor: borderColor,
       useBackdropGroup: widget.useBackdropGroup,
       tint: widget.enabled
-          ? null
-          : theme.tierSpec(GlassMaterialTier.regular).fillColor.withValues(
-              alpha: 0.45,
-            ),
+          ? (theme.isDark ? const Color(0xB3171717) : const Color(0xB3FFFFFF))
+          : (theme.isDark
+                ? const Color(0x59171717)
+                : const Color(0x66FFFFFF)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           child: Row(
             crossAxisAlignment: widget.maxLines > 1
                 ? CrossAxisAlignment.start
@@ -285,7 +293,7 @@ class _GlassTextFieldState extends State<GlassTextField>
           Text(
             widget.label!,
             style: TextStyle(
-              color: widget.enabled ? theme.secondaryInk : theme.disabledInk,
+              color: widget.enabled ? theme.primaryInk : theme.disabledInk,
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),

@@ -1,0 +1,52 @@
+{
+  "switchStatesCheck": {
+    "initialHasOffLabel": true,
+    "mouseToggledToOn": true,
+    "mouseToggledBackToOff": true
+  },
+  "overlayChecks": {
+    "selectOpenHasItem": true,
+    "selectDismissedOnEscape": true,
+    "dialogOpenHasTitle": true,
+    "dialogDismissedOnEscape": true,
+    "bottomSheetDismissedOnEscape": true,
+    "sideSheetDismissedOnEscape": true
+  },
+  "perfMetrics": {
+    "segmentedTabs": {
+      "frames": 152,
+      "durationMs": 2583,
+      "fps": 58.5,
+      "avgMs": 17.11,
+      "p95Ms": 16.7,
+      "maxMs": 50,
+      "jankFramesOver24Ms": 2
+    },
+    "slideToConfirm": {
+      "frames": 136,
+      "durationMs": 3333,
+      "fps": 40.5,
+      "avgMs": 24.69,
+      "p95Ms": 16.8,
+      "maxMs": 583.3,
+      "jankFramesOver24Ms": 5
+    },
+    "actionButton": {
+      "frames": 120,
+      "durationMs": 1983,
+      "fps": 60,
+      "avgMs": 16.67,
+      "p95Ms": 16.8,
+      "maxMs": 16.8,
+      "jankFramesOver24Ms": 0
+    }
+  },
+  "narrowHeaderMetrics": {
+    "narrowTabsDarkPreviewTop": 221,
+    "narrowTabsLightPreviewTop": 221,
+    "narrowTabsLightStatesTop": 221,
+    "narrowBadgeLightPreviewTop": 221
+  },
+  "screencastFrames": 236,
+  "mp4Created": true
+}

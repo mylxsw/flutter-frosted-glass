@@ -1,6 +1,5 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'glass_motion.dart';
 import 'glass_surface.dart';
@@ -20,9 +19,10 @@ class GlassSheet extends StatefulWidget {
     this.showDragHandle = true,
     this.isDismissible = true,
     this.onDismissRequested,
-    this.maxWidth = 360,
+    this.maxWidth,
     this.maxHeight,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 20),
+    this.surfaceOpacity = 1.0,
   });
 
   final Widget child;
@@ -31,9 +31,10 @@ class GlassSheet extends StatefulWidget {
   final bool showDragHandle;
   final bool isDismissible;
   final VoidCallback? onDismissRequested;
-  final double maxWidth;
+  final double? maxWidth;
   final double? maxHeight;
   final EdgeInsetsGeometry padding;
+  final double surfaceOpacity;
 
   @override
   State<GlassSheet> createState() => _GlassSheetState();
@@ -106,11 +107,13 @@ class _GlassSheetState extends State<GlassSheet>
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final resolvedMaxWidth =
+            widget.maxWidth ?? (isBottom ? double.infinity : 360.0);
         final panelExtent = isBottom
             ? (widget.maxHeight ?? (constraints.hasBoundedHeight
                   ? constraints.maxHeight
                   : 320.0))
-            : widget.maxWidth;
+            : (resolvedMaxWidth.isFinite ? resolvedMaxWidth : 360.0);
 
         final handle = widget.showDragHandle
             ? GestureDetector(
@@ -169,7 +172,7 @@ class _GlassSheetState extends State<GlassSheet>
 
         final panel = ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: isBottom ? double.infinity : widget.maxWidth,
+            maxWidth: resolvedMaxWidth,
             maxHeight: widget.maxHeight ?? double.infinity,
           ),
           child: Material(
@@ -178,6 +181,7 @@ class _GlassSheetState extends State<GlassSheet>
               tier: GlassMaterialTier.prominent,
               borderRadius: radius,
               padding: widget.padding,
+              surfaceOpacity: widget.surfaceOpacity,
               child: isBottom
                   ? content
                   : Row(
@@ -223,7 +227,7 @@ Future<T?> showGlassSheet<T>({
     context: context,
     barrierDismissible: isDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x52000000),
+    barrierColor: const Color(0x4D000000),
     transitionDuration: reduced
         ? GlassMotion.reducedDuration
         : const Duration(milliseconds: 280),
@@ -232,50 +236,68 @@ Future<T?> showGlassSheet<T>({
       final maxHeight = isBottom && initialChildSize != null
           ? mediaSize.height * initialChildSize.clamp(0.25, 0.92)
           : mediaSize.height * 0.86;
+      final bottomMaxWidth = mediaSize.width >= 720 ? 560.0 : double.infinity;
 
-      return SafeArea(
-        top: isBottom,
-        bottom: false,
-        child: Align(
-          alignment: isBottom ? Alignment.bottomCenter : Alignment.centerRight,
-          child: GlassSheet(
-            side: side,
-            title: title,
-            isDismissible: isDismissible,
-            maxHeight: isBottom ? maxHeight : mediaSize.height,
-            onDismissRequested: () => Navigator.of(sheetContext).maybePop(),
-            child: builder(sheetContext),
+      return Shortcuts(
+        shortcuts: isDismissible
+            ? const <ShortcutActivator, Intent>{
+                SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+              }
+            : const <ShortcutActivator, Intent>{},
+        child: Actions(
+          actions: <Type, Action<Intent>>{
+            DismissIntent: CallbackAction<DismissIntent>(
+              onInvoke: (_) {
+                if (isDismissible) {
+                  Navigator.of(sheetContext).maybePop();
+                }
+                return null;
+              },
+            ),
+          },
+          child: Focus(
+            autofocus: true,
+            child: SafeArea(
+              top: isBottom,
+              bottom: false,
+              child: Align(
+                alignment:
+                    isBottom ? Alignment.bottomCenter : Alignment.centerRight,
+                child: AnimatedBuilder(
+                  animation: animation,
+                  builder: (ctx, _) => GlassSheet(
+                    side: side,
+                    title: title,
+                    isDismissible: isDismissible,
+                    maxWidth: isBottom ? bottomMaxWidth : 360,
+                    maxHeight: isBottom ? maxHeight : mediaSize.height,
+                    surfaceOpacity: reduced ? animation.value.clamp(0.0, 1.0) : 1.0,
+                    onDismissRequested: () =>
+                        Navigator.of(sheetContext).maybePop(),
+                    child: builder(sheetContext),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       );
     },
     transitionBuilder: (sheetContext, animation, secondaryAnimation, child) {
+      if (reduced) {
+        return child;
+      }
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
+        curve: const Cubic(0.32, 0.72, 0.0, 1.0),
         reverseCurve: Curves.easeInCubic,
       );
-      if (reduced) {
-        return FadeTransition(opacity: curved, child: child);
-      }
       final offsetTween = isBottom
           ? Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
           : Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero);
-      final blurSigma = 4.0 * curved.value;
-      final slid = SlideTransition(
+      return SlideTransition(
         position: offsetTween.animate(curved),
         child: child,
-      );
-      if (blurSigma <= 0.1) {
-        return slid;
-      }
-      return BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: blurSigma,
-          sigmaY: blurSigma,
-          tileMode: ui.TileMode.clamp,
-        ),
-        child: slid,
       );
     },
   );

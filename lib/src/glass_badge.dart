@@ -90,17 +90,17 @@ class _GlassBadgeState extends State<GlassBadge>
 
     final fill = isNeutral
         ? theme.tierSpec(GlassMaterialTier.subtle).fillColor
-        : toneColor.withValues(alpha: theme.isDark ? 0.24 : 0.16);
+        : toneColor.withValues(alpha: theme.isDark ? 0.86 : 0.90);
 
     final border = isNeutral
         ? theme.tierSpec(GlassMaterialTier.subtle).borderColor
-        : toneColor.withValues(alpha: theme.isDark ? 0.55 : 0.45);
+        : Colors.white.withValues(alpha: theme.isDark ? 0.34 : 0.40);
 
     final ink = isNeutral
         ? theme.primaryInk
-        : (theme.isDark
-              ? Color.lerp(toneColor, Colors.white, 0.35)!
-              : Color.lerp(toneColor, const Color(0xFF0B0B0C), 0.28)!);
+        : (toneColor.computeLuminance() > 0.52
+              ? const Color(0xFF0B0B0C)
+              : const Color(0xFFFFFFFF));
 
     return Semantics(
       label: widget.label,

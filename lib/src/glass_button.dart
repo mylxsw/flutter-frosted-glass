@@ -25,6 +25,8 @@ class GlassButton extends StatefulWidget {
     this.semanticLabel,
     this.blurSigma,
     this.useBackdropGroup = false,
+    this.tint,
+    this.foregroundColor,
   });
 
   final VoidCallback? onPressed;
@@ -38,6 +40,8 @@ class GlassButton extends StatefulWidget {
   final String? semanticLabel;
   final double? blurSigma;
   final bool useBackdropGroup;
+  final Color? tint;
+  final Color? foregroundColor;
 
   @override
   State<GlassButton> createState() => _GlassButtonState();
@@ -45,6 +49,7 @@ class GlassButton extends StatefulWidget {
 
 class _GlassButtonState extends State<GlassButton>
     with SingleTickerProviderStateMixin {
+  final GlobalKey _surfaceKey = GlobalKey();
   late final AnimationController _scaleController;
   bool _hovered = false;
   bool _pressed = false;
@@ -114,9 +119,10 @@ class _GlassButtonState extends State<GlassButton>
 
     final ink = !_enabled
         ? theme.disabledInk
-        : widget.variant == GlassButtonVariant.tinted
-        ? theme.onAccent
-        : theme.primaryInk;
+        : widget.foregroundColor ??
+              (widget.variant == GlassButtonVariant.tinted
+                  ? theme.onAccent
+                  : theme.primaryInk);
 
     final borderColor = !_enabled
         ? spec.borderColor.withValues(alpha: spec.borderColor.a * 0.5)
@@ -124,8 +130,17 @@ class _GlassButtonState extends State<GlassButton>
         ? Color.lerp(spec.borderColor, Colors.white, 0.25)
         : spec.borderColor;
 
+    final customTint = widget.tint;
     final tint = !_enabled
-        ? spec.fillColor.withValues(alpha: spec.fillColor.a * 0.65)
+        ? (customTint ?? spec.fillColor).withValues(
+            alpha: (customTint ?? spec.fillColor).a * 0.65,
+          )
+        : customTint != null
+        ? (_pressed
+              ? Color.lerp(customTint, Colors.black, 0.10)
+              : _hovered
+              ? Color.lerp(customTint, Colors.white, 0.08)
+              : customTint)
         : _pressed && widget.variant == GlassButtonVariant.tinted
         ? theme.accentPressed.withValues(alpha: spec.fillColor.a)
         : _hovered && widget.variant == GlassButtonVariant.tinted
@@ -202,11 +217,15 @@ class _GlassButtonState extends State<GlassButton>
           onTap: _enabled ? _activate : null,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final approxSize = Size(
-                constraints.hasBoundedWidth ? constraints.maxWidth : 160,
-                height,
+              final actualSize = renderedSizeOr(
+                _surfaceKey,
+                Size(
+                  constraints.hasBoundedWidth ? constraints.maxWidth : 160,
+                  height,
+                ),
               );
               final surface = GlassSurface(
+                key: _surfaceKey,
                 tier: tier,
                 blurSigma: widget.blurSigma ?? spec.blurSigma,
                 tint: tint,
@@ -214,7 +233,7 @@ class _GlassButtonState extends State<GlassButton>
                 borderRadius: widget.borderRadius,
                 useBackdropGroup: widget.useBackdropGroup,
                 hoverAlignment: _enabled
-                    ? normalizedPointerAlignment(_pointerPos, approxSize)
+                    ? normalizedPointerAlignment(_pointerPos, actualSize)
                     : null,
                 hoverIntensity: _hovered && _enabled ? 1.0 : 0.0,
                 child: ConstrainedBox(

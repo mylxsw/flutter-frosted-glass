@@ -59,6 +59,8 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _portalController = OverlayPortalController();
   final GlobalKey _triggerKey = GlobalKey();
+  final FocusNode _triggerFocusNode = FocusNode(debugLabel: 'GlassSelectTrigger');
+  final FocusNode _menuFocusNode = FocusNode(debugLabel: 'GlassSelectMenu');
   late final AnimationController _menuController;
 
   bool _isOpen = false;
@@ -83,6 +85,8 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
 
   @override
   void dispose() {
+    _triggerFocusNode.dispose();
+    _menuFocusNode.dispose();
     _menuController.dispose();
     super.dispose();
   }
@@ -119,6 +123,11 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
 
     setState(() => _isOpen = true);
     _portalController.show();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isOpen) {
+        _menuFocusNode.requestFocus();
+      }
+    });
     GlassMotion.animateSpring(
       _menuController,
       target: 1.0,
@@ -127,7 +136,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
     );
   }
 
-  Future<void> _closeMenu() async {
+  Future<void> _closeMenu({bool restoreFocus = true}) async {
     if (!_isOpen) {
       return;
     }
@@ -144,6 +153,9 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
     }
     _portalController.hide();
     setState(() => _isOpen = false);
+    if (restoreFocus && _triggerFocusNode.canRequestFocus) {
+      _triggerFocusNode.requestFocus();
+    }
   }
 
   void _moveHighlight(int delta) {
@@ -202,7 +214,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
           Text(
             widget.label!,
             style: TextStyle(
-              color: widget.enabled ? theme.secondaryInk : theme.disabledInk,
+              color: widget.enabled ? theme.primaryInk : theme.disabledInk,
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
@@ -220,6 +232,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
               label: widget.semanticLabel ?? widget.label ?? widget.placeholder,
               value: selected?.label ?? widget.placeholder,
               child: GlassInteractiveWrapper(
+                focusNode: _triggerFocusNode,
                 enabled: _isInteractive,
                 focused: _focused,
                 borderRadius: GlassRadii.mdRadius,
@@ -369,7 +382,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onTap: _closeMenu,
+            onTap: () => _closeMenu(restoreFocus: false),
             child: const SizedBox.expand(),
           ),
         ),
@@ -383,45 +396,85 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
               ? Alignment.bottomLeft
               : Alignment.topLeft,
           offset: Offset(0, _openUpward ? -6 : 6),
-          child: Material(
-            type: MaterialType.transparency,
-            child: AnimatedBuilder(
-              animation: _menuController,
-              builder: (context, child) {
-                final t = _menuController.value.clamp(0.0, 1.0);
-                final scale = theme.reducedMotion
-                    ? 1.0
-                    : 0.94 + 0.06 * _menuController.value;
-                return Opacity(
-                  opacity: t,
-                  child: Transform.scale(
-                    scale: scale,
-                    alignment: _openUpward
-                        ? Alignment.bottomCenter
-                        : Alignment.topCenter,
-                    child: child,
-                  ),
-                );
-              },
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: _triggerWidth,
-                  maxWidth: _triggerWidth,
-                  maxHeight: widget.maxMenuHeight,
+          child: Shortcuts(
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+              SingleActivator(LogicalKeyboardKey.period, meta: true):
+                  DismissIntent(),
+              SingleActivator(LogicalKeyboardKey.arrowDown):
+                  _SelectMoveIntent(1),
+              SingleActivator(LogicalKeyboardKey.arrowUp):
+                  _SelectMoveIntent(-1),
+              SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+              SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+            },
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                DismissIntent: CallbackAction<DismissIntent>(
+                  onInvoke: (_) {
+                    _closeMenu(restoreFocus: true);
+                    return null;
+                  },
                 ),
-                child: GlassSurface(
-                  tier: GlassMaterialTier.prominent,
-                  borderRadius: GlassRadii.mdRadius,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < widget.items.length; i++)
-                          _buildMenuItem(theme, i),
-                      ],
-                    ),
+                _SelectMoveIntent: CallbackAction<_SelectMoveIntent>(
+                  onInvoke: (intent) {
+                    _moveHighlight(intent.delta);
+                    return null;
+                  },
+                ),
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    if (_highlightedIndex >= 0) {
+                      _selectIndex(_highlightedIndex);
+                    } else {
+                      _closeMenu(restoreFocus: true);
+                    }
+                    return null;
+                  },
+                ),
+              },
+              child: Focus(
+                focusNode: _menuFocusNode,
+                autofocus: true,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: AnimatedBuilder(
+                    animation: _menuController,
+                    builder: (context, _) {
+                      final t = _menuController.value.clamp(0.0, 1.0);
+                      final scale = theme.reducedMotion
+                          ? 1.0
+                          : 0.94 + 0.06 * _menuController.value;
+                      return Transform.scale(
+                        scale: scale,
+                        alignment: _openUpward
+                            ? Alignment.bottomCenter
+                            : Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: _triggerWidth,
+                            maxWidth: _triggerWidth,
+                            maxHeight: widget.maxMenuHeight,
+                          ),
+                          child: GlassSurface(
+                            tier: GlassMaterialTier.prominent,
+                            borderRadius: GlassRadii.mdRadius,
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            surfaceOpacity: t,
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (var i = 0; i < widget.items.length; i++)
+                                    _buildMenuItem(theme, i),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -465,7 +518,9 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
               color: isSelected
                   ? theme.accent.withValues(alpha: theme.isDark ? 0.22 : 0.14)
                   : isHighlighted
-                  ? Colors.white.withValues(alpha: theme.isDark ? 0.10 : 0.35)
+                  ? (theme.isDark
+                        ? const Color(0x1FFFFFFF)
+                        : const Color(0x12000000))
                   : Colors.transparent,
             ),
             child: Row(

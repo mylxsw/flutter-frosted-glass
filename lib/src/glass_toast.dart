@@ -181,8 +181,8 @@ class _GlassToastState extends State<GlassToast>
         type: MaterialType.transparency,
         child: GlassSurface(
           tier: GlassMaterialTier.prominent,
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          borderColor: toneColor.withValues(alpha: theme.isDark ? 0.55 : 0.42),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          useBackdropGroup: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -396,14 +396,17 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
                       ? Alignment.topCenter
                       : Alignment.bottomCenter,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      isWide ? 68 : 16,
+                      16,
+                      16,
                     ),
                     child: SizedBox(
                       width: 380,
-                      height: 150,
+                      height: 230,
                       child: Stack(
+                        clipBehavior: Clip.none,
                         alignment: isWide
                             ? Alignment.topCenter
                             : Alignment.bottomCenter,
@@ -438,7 +441,7 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
       1 => 0.95,
       _ => 0.90,
     };
-    final offsetY = (isWide ? 1 : -1) * index * 12.0;
+    final offsetY = (isWide ? 1 : -1) * index * 18.0;
 
     return AnimatedPositioned(
       key: ValueKey(entry.id),

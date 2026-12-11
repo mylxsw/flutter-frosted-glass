@@ -232,4 +232,227 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('OverviewShowcase and States matrices omit enclosing BackdropGroup so local grids blur properly', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    // Overview page has no enclosing BackdropGroup over the 16 mini-specimens.
+    await tester.pumpWidget(const GalleryApp());
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(BackdropGroup), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // Every component's Preview + States matrix renders cleanly in Light and Dark themes
+    // without an enclosing BackdropGroup blocking _StateCellGridPainter blur sampling.
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      for (final spec in kComponentCatalog) {
+        await tester.pumpWidget(
+          GalleryApp(
+            key: ValueKey('${mode.name}-${spec.id}'),
+            initialThemeMode: mode,
+            initialBackdrop: GalleryBackdropKind.coastalMesh,
+            initialRouteId: spec.id,
+          ),
+        );
+        await tester.pump();
+        expect(find.byType(BackdropGroup), findsNothing);
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${spec.id} Preview ($mode) failed',
+        );
+
+        await tester.tap(find.text('States'));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(
+          find.byType(BackdropGroup),
+          findsNothing,
+          reason: '${spec.id} States must not wrap local grids in BackdropGroup',
+        );
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${spec.id} States ($mode) failed',
+        );
+      }
+    }
+  });
+
+  testWidgets('GlassSwitch States interactive samples toggle on tap and Space key while disabled ones stay locked', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const GalleryApp(
+        key: ValueKey('switch-states-check'),
+        initialThemeMode: ThemeMode.light,
+        initialBackdrop: GalleryBackdropKind.studioNeutral,
+        initialRouteId: 'switch',
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('States'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('On'), findsOneWidget);
+
+    // Tap "Off" sample -> toggles to "On" (so two switches now read "On")
+    await tester.tap(find.text('Off'));
+    await tester.pumpAndSettle();
+    expect(find.text('Off'), findsNothing);
+    expect(find.text('On'), findsNWidgets(2));
+
+    // Focus the first GlassSwitch (as keyboard Tab navigation does) and toggle back via Space
+    final switchDetector = find.descendant(
+      of: find.byType(GlassSwitch).first,
+      matching: find.byType(FocusableActionDetector),
+    );
+    final switchInner = tester.element(
+      find.descendant(
+        of: switchDetector,
+        matching: find.byType(ConstrainedBox),
+      ).first,
+    );
+    Focus.of(switchInner).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('On'), findsOneWidget);
+
+    // Tapping disabled switch does nothing
+    final disabledOff = find.byWidgetPredicate(
+      (w) => w is GlassSwitch && !w.enabled && !w.value,
+    );
+    expect(disabledOff, findsOneWidget);
+    await tester.tap(disabledOff);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<GlassSwitch>(disabledOff).value,
+      isFalse,
+    );
+  });
+
+  testWidgets('Narrow 390x844 header maintains uniform height and readable controls across short/long component names', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    for (final scale in [1.0, 2.0]) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        final heights = <double>[];
+        final bodyTops = <double>[];
+        for (final route in [
+          ('badge', 'GlassBadge'),
+          ('segmented-tabs', 'GlassSegmentedTabs'),
+          ('slide-to-confirm', 'GlassSlideToConfirm'),
+        ]) {
+          await tester.pumpWidget(
+            MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: GalleryApp(
+                key: ValueKey('narrow-${scale.toStringAsFixed(1)}-${mode.name}-${route.$1}'),
+                initialThemeMode: mode,
+                initialBackdrop: GalleryBackdropKind.editorialPattern,
+                initialRouteId: route.$1,
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'scale=$scale mode=$mode route=${route.$1}',
+          );
+
+          final barRect = tester.getRect(
+            find.byKey(const ValueKey('gallery-top-utility-bar')),
+          );
+          final scrollRect = tester.getRect(find.byType(SingleChildScrollView).first);
+          heights.add(barRect.height);
+          bodyTops.add(scrollRect.top);
+
+          // Full title renders cleanly without ellipsis or line overflow.
+          for (final textFinder in find.text(route.$2).evaluate()) {
+            final render = textFinder.renderObject;
+            if (render is RenderParagraph) {
+              expect(render.didExceedMaxLines, isFalse);
+            }
+          }
+          expect(find.bySemanticsLabel('Open inspector controls'), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(
+              mode == ThemeMode.dark
+                  ? 'Switch to light theme'
+                  : 'Switch to dark theme',
+            ),
+            findsOneWidget,
+          );
+
+          // Verify switching to States tab keeps the exact same header height.
+          await tester.ensureVisible(find.text('States'));
+          await tester.pump();
+          await tester.tap(find.text('States'));
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(
+            tester.getRect(find.byKey(const ValueKey('gallery-top-utility-bar'))).height,
+            closeTo(barRect.height, 0.5),
+          );
+        }
+
+        // Across GlassBadge vs GlassSegmentedTabs vs GlassSlideToConfirm at same scale/theme:
+        // zero header-height jump or downward body shift.
+        expect(heights[1], closeTo(heights[0], 0.5));
+        expect(heights[2], closeTo(heights[0], 0.5));
+        expect(bodyTops[1], closeTo(bodyTops[0], 0.5));
+        expect(bodyTops[2], closeTo(bodyTops[0], 0.5));
+        if (scale == 1.0) {
+          expect(heights[0], lessThanOrEqualTo(62.0));
+        }
+      }
+    }
+  });
+
+  testWidgets('GlassSlideToConfirm keeps confirmed state across 560px Row/Column responsive breakpoint', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const GalleryApp(
+        key: ValueKey('slide-breakpoint'),
+        initialRouteId: 'slide-to-confirm',
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final sliderFinder = find.byType(GlassSlideToConfirm);
+    final box = tester.getRect(sliderFinder);
+    final gesture = await tester.startGesture(
+      box.centerLeft + Offset(box.height * 0.5, 0),
+    );
+    for (var i = 0; i < 6; i++) {
+      await gesture.moveBy(Offset(box.width / 6.0, 0));
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await gesture.up();
+    for (var i = 0; i < 36; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Unplugged'), findsOneWidget);
+
+    // Resize below 560px stage breakpoint (Row -> Column switch)
+    await tester.binding.setSurfaceSize(const Size(440, 844));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Unplugged'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -51,6 +51,7 @@ class GlassButtonGroup extends StatefulWidget {
 }
 
 class _GlassButtonGroupState extends State<GlassButtonGroup> {
+  final GlobalKey _surfaceKey = GlobalKey();
   final List<FocusNode> _focusNodes = [];
   int? _hoveredIndex;
   int? _pressedIndex;
@@ -117,11 +118,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     return FocusTraversalGroup(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final approxSize = Size(
-            constraints.hasBoundedWidth ? constraints.maxWidth : 280,
-            widget.axis == Axis.horizontal
-                ? height
-                : height * widget.items.length,
+          final actualSize = renderedSizeOr(
+            _surfaceKey,
+            Size(
+              constraints.hasBoundedWidth ? constraints.maxWidth : 280,
+              widget.axis == Axis.horizontal
+                  ? height
+                  : height * widget.items.length,
+            ),
           );
 
           final children = <Widget>[];
@@ -153,12 +157,13 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                 _pointerPos = null;
               }),
               child: GlassSurface(
+                key: _surfaceKey,
                 tier: widget.tier,
                 borderRadius: radius,
                 useBackdropGroup: widget.useBackdropGroup,
                 hoverAlignment: normalizedPointerAlignment(
                   _pointerPos,
-                  approxSize,
+                  actualSize,
                 ),
                 hoverIntensity: _hoveredIndex != null ? 1.0 : 0.0,
                 child: widget.axis == Axis.horizontal
@@ -202,16 +207,20 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     final ink = !active
         ? theme.disabledInk
         : item.selected
-        ? theme.accent
-        : theme.primaryInk;
+        ? theme.primaryInk
+        : theme.primaryInk.withValues(alpha: 0.88);
 
     final bgColor = isPressed
-        ? theme.accent.withValues(alpha: theme.isDark ? 0.24 : 0.18)
+        ? (theme.isDark ? const Color(0x33FFFFFF) : const Color(0xD9FFFFFF))
         : item.selected
-        ? theme.accent.withValues(alpha: theme.isDark ? 0.18 : 0.13)
+        ? (theme.isDark ? const Color(0x2BFFFFFF) : const Color(0xF2FFFFFF))
         : isHovered
-        ? Colors.white.withValues(alpha: theme.isDark ? 0.08 : 0.24)
+        ? (theme.isDark ? const Color(0x18FFFFFF) : const Color(0x73FFFFFF))
         : Colors.transparent;
+
+    final segmentRadius = widget.axis == Axis.horizontal
+        ? GlassRadii.pillRadius
+        : GlassRadii.mdRadius;
 
     final prevKey = widget.axis == Axis.horizontal
         ? LogicalKeyboardKey.arrowLeft
@@ -289,18 +298,37 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             duration: theme.reducedMotion
                 ? GlassMotion.reducedDuration
                 : const Duration(milliseconds: 140),
+            margin: const EdgeInsets.all(3),
             constraints: BoxConstraints(
-              minHeight: height,
-              minWidth: GlassTheme.minHitExtent(context),
+              minHeight: height - 6,
+              minWidth: GlassTheme.minHitExtent(context) - 4,
             ),
             padding: EdgeInsets.symmetric(
-              horizontal: item.label != null ? 16 : 14,
-              vertical: 6,
+              horizontal: item.label != null ? 14 : 12,
+              vertical: 4,
             ),
             decoration: BoxDecoration(
               color: bgColor,
+              borderRadius: segmentRadius,
+              boxShadow: item.selected && active
+                  ? [
+                      BoxShadow(
+                        color: theme.isDark
+                            ? const Color(0x33000000)
+                            : const Color(0x14000000),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ]
+                  : null,
               border: isFocused
                   ? Border.all(color: theme.focusRingColor, width: 2)
+                  : item.selected && active
+                  ? Border.all(
+                      color: theme.isDark
+                          ? const Color(0x26FFFFFF)
+                          : const Color(0x0D000000),
+                    )
                   : null,
             ),
             child: Row(

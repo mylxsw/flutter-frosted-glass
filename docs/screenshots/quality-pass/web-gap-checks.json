@@ -1,0 +1,33 @@
+{
+  "runtimeErrors": [],
+  "toastGap": {
+    "cardClickExpanded": true,
+    "focusAfterCardExpand": "3 notifications",
+    "cardExpandEscCollapsed": true,
+    "keyboardTabbedToShowAll": true,
+    "keyboardExpanded": true,
+    "keyboardEscCollapsed": true
+  },
+  "sheetGap": {
+    "hitSheetOpenerByTab": true,
+    "openedByKeyboardSpace": true,
+    "dismissedByDrag": true,
+    "focusAfterDrag": "Open Bottom Sheet",
+    "nextSpaceReopenedSheet": true
+  },
+  "controlsGap": {
+    "actionButtonPublishedTriggered": true,
+    "buttonGroupSwitched": true,
+    "selectKeyboardArrowCommit": false,
+    "textFieldTyped": true,
+    "selectKeyboardRetest": {
+      "viewport": "390×844",
+      "theme": "dark",
+      "backdrop": "Aurora",
+      "path": "Preview → pointer opens Target Runtime → ArrowDown → Enter",
+      "highlighted": "Web CanvasKit",
+      "committed": "Web CanvasKit",
+      "focusRestoredToTrigger": true
+    }
+  }
+}

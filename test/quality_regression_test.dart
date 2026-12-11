@@ -590,16 +590,21 @@ void main() {
 
     final controller = GlassToastController();
     addTearDown(controller.dispose);
+    final openerFocus = FocusNode();
+    addTearDown(openerFocus.dispose);
 
     await tester.pumpWidget(
       _wrapWithTheme(
         GlassToastOverlay(
           controller: controller,
-          child: const Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: EdgeInsets.only(left: 280, top: 80),
-              child: Text('Component Title'),
+          child: Focus(
+            focusNode: openerFocus,
+            child: const Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: EdgeInsets.only(left: 280, top: 80),
+                child: Text('Component Title'),
+              ),
             ),
           ),
         ),
@@ -657,9 +662,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.entries.length, 2);
 
-    // Clear removes all remaining toasts cleanly.
+    // Pressing Escape when expanded collapses back to pile (while keeping 2s toasts alive).
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Show all (2)'), findsOneWidget);
+    expect(find.text('Show less'), findsNothing);
+
+    // Tapping the collapsed toast card body itself expands AND moves focus so Escape collapses again.
+    openerFocus.requestFocus();
+    await tester.pump();
+    await tester.tap(find.text('Third item'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Show less'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Show all (2)'), findsOneWidget);
+    expect(find.text('Show less'), findsNothing);
+    expect(openerFocus.hasPrimaryFocus, isTrue);
+
+    // Reopen the stack and clear the remaining toasts.
+    await tester.tap(find.text('Show all (2)'));
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('Clear'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 250));
     expect(controller.entries, isEmpty);
 
     // Narrow layout anchors at bottom away from top header.

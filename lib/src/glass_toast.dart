@@ -194,8 +194,7 @@ class GlassToast extends StatefulWidget {
   State<GlassToast> createState() => _GlassToastState();
 }
 
-class _GlassToastState extends State<GlassToast>
-    with TickerProviderStateMixin {
+class _GlassToastState extends State<GlassToast> with TickerProviderStateMixin {
   AnimationController? _progressController;
   late final AnimationController _swipeController;
   double _swipeDx = 0;
@@ -275,82 +274,82 @@ class _GlassToastState extends State<GlassToast>
                   maintainAnimation: true,
                   maintainState: true,
                   child: Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: toneColor.withValues(alpha: 0.18),
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: toneColor.withValues(alpha: 0.18),
+                        ),
+                        child: Icon(
+                          _toneIcon(widget.tone),
+                          size: 16,
+                          color: toneColor,
+                        ),
                       ),
-                      child: Icon(
-                        _toneIcon(widget.tone),
-                        size: 16,
-                        color: toneColor,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: theme.primaryInk,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (widget.message != null &&
-                              widget.message!.isNotEmpty) ...[
-                            const SizedBox(height: 2),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              widget.message!,
-                              maxLines: 2,
+                              widget.title,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: theme.secondaryInk,
-                                fontSize: 12.5,
-                                height: 1.35,
+                                color: theme.primaryInk,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
+                            if (widget.message != null &&
+                                widget.message!.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                widget.message!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: theme.secondaryInk,
+                                  fontSize: 12.5,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ),
-                    if (widget.actionLabel != null && widget.onAction != null)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: GlassButton(
-                          size: GlassControlSize.sm,
-                          variant: GlassButtonVariant.tinted,
-                          onPressed: widget.onAction,
-                          child: Text(widget.actionLabel!),
                         ),
                       ),
-                    if (widget.onDismiss != null)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: MergeSemantics(
-                          child: Semantics(
-                            label: 'Dismiss notification',
-                            child: IconButton(
-                              visualDensity: VisualDensity.compact,
-                              iconSize: 16,
-                              color: theme.secondaryInk,
-                              tooltip: 'Dismiss',
-                              onPressed: widget.onDismiss,
-                              icon: const Icon(Icons.close_rounded),
+                      if (widget.actionLabel != null && widget.onAction != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: GlassButton(
+                            size: GlassControlSize.sm,
+                            variant: GlassButtonVariant.tinted,
+                            onPressed: widget.onAction,
+                            child: Text(widget.actionLabel!),
+                          ),
+                        ),
+                      if (widget.onDismiss != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: MergeSemantics(
+                            child: Semantics(
+                              label: 'Dismiss notification',
+                              child: IconButton(
+                                visualDensity: VisualDensity.compact,
+                                iconSize: 16,
+                                color: theme.secondaryInk,
+                                tooltip: 'Dismiss',
+                                onPressed: widget.onDismiss,
+                                icon: const Icon(Icons.close_rounded),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
                 ),
               ),
               if (_progressController != null)
@@ -424,6 +423,10 @@ class GlassToastOverlay extends StatefulWidget {
 }
 
 class _GlassToastOverlayState extends State<GlassToastOverlay> {
+  final FocusNode _overlayFocusNode = FocusNode(
+    debugLabel: 'GlassToastOverlay',
+  );
+  FocusNode? _previousFocusNode;
   String? _lastAnnouncedId;
   bool _expanded = false;
   bool _hovered = false;
@@ -447,6 +450,7 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
   @override
   void dispose() {
     widget.controller.removeListener(_onChanged);
+    _overlayFocusNode.dispose();
     super.dispose();
   }
 
@@ -460,11 +464,33 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
     }
   }
 
+  void _restorePreviousFocus() {
+    final prev = _previousFocusNode;
+    _previousFocusNode = null;
+    if (prev != null && prev.canRequestFocus) {
+      prev.requestFocus();
+    }
+  }
+
   void _setExpanded(bool value) {
     if (_expanded == value) {
       return;
     }
-    setState(() => _expanded = value);
+    if (value) {
+      final currentFocus = FocusManager.instance.primaryFocus;
+      if (currentFocus != null &&
+          currentFocus != _overlayFocusNode &&
+          !_overlayFocusNode.descendants.contains(currentFocus)) {
+        _previousFocusNode = currentFocus;
+      }
+      setState(() => _expanded = true);
+      if (!_overlayFocusNode.hasFocus) {
+        _overlayFocusNode.requestFocus();
+      }
+    } else {
+      setState(() => _expanded = false);
+      _restorePreviousFocus();
+    }
     _syncPauseState();
   }
 
@@ -481,11 +507,23 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
       return;
     }
     final entries = widget.controller.entries;
+    final shouldRestore =
+        (entries.isEmpty && _overlayFocusNode.hasFocus) ||
+        (_expanded && entries.length <= 1);
     if (_expanded && entries.length <= 1) {
       _expanded = false;
     }
     _syncPauseState();
     setState(() {});
+    if (shouldRestore) {
+      _restorePreviousFocus();
+    } else if (_expanded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _expanded && !_overlayFocusNode.hasFocus) {
+          _overlayFocusNode.requestFocus();
+        }
+      });
+    }
     if (entries.isNotEmpty && entries.first.id != _lastAnnouncedId) {
       _lastAnnouncedId = entries.first.id;
       final text = entries.first.message != null
@@ -587,82 +625,96 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
                         },
                       ),
                     },
-                    child: MouseRegion(
-                      onEnter: (_) => _setHovered(true),
-                      onExit: (_) => _setHovered(false),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (entries.length >= 2) ...[
-                            _buildHeaderBar(entries.length, theme),
-                            const SizedBox(height: 8),
-                          ],
-                          if (_expanded)
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: math.max(160.0, availH - 170.0),
-                              ),
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    for (var i = 0; i < entries.length; i++) ...[
-                                      if (i > 0) const SizedBox(height: 10),
-                                      KeyedSubtree(
-                                        key: ValueKey('expanded_${entries[i].id}'),
-                                        child: GlassToast(
-                                          title: entries[i].title,
-                                          message: entries[i].message,
-                                          tone: entries[i].tone,
-                                          actionLabel: entries[i].actionLabel,
-                                          onAction: entries[i].onAction,
-                                          duration: entries[i].duration,
-                                          paused: paused,
-                                          maxWidth: cardWidth,
-                                          onDismiss: () => widget.controller.dismiss(
-                                            entries[i].id,
+                    child: Focus(
+                      focusNode: _overlayFocusNode,
+                      child: MouseRegion(
+                        onEnter: (_) => _setHovered(true),
+                        onExit: (_) => _setHovered(false),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (entries.length >= 2) ...[
+                              _buildHeaderBar(entries.length, theme),
+                              const SizedBox(height: 8),
+                            ],
+                            if (_expanded)
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: math.max(160.0, availH - 170.0),
+                                ),
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (
+                                        var i = 0;
+                                        i < entries.length;
+                                        i++
+                                      ) ...[
+                                        if (i > 0) const SizedBox(height: 10),
+                                        KeyedSubtree(
+                                          key: ValueKey(
+                                            'expanded_${entries[i].id}',
+                                          ),
+                                          child: GlassToast(
+                                            title: entries[i].title,
+                                            message: entries[i].message,
+                                            tone: entries[i].tone,
+                                            actionLabel: entries[i].actionLabel,
+                                            onAction: entries[i].onAction,
+                                            duration: entries[i].duration,
+                                            paused: paused,
+                                            maxWidth: cardWidth,
+                                            onDismiss: () => widget.controller
+                                                .dismiss(entries[i].id),
                                           ),
                                         ),
-                                      ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
+                                ),
+                              )
+                            else
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: visibleCollapsed.length <= 1
+                                      ? 0.0
+                                      : (visibleCollapsed.length - 1) * 10.0,
+                                ),
+                                child: MouseRegion(
+                                  cursor: entries.length >= 2
+                                      ? SystemMouseCursors.click
+                                      : MouseCursor.defer,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTap: entries.length >= 2
+                                        ? () => _setExpanded(true)
+                                        : null,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        for (
+                                          var i = visibleCollapsed.length - 1;
+                                          i >= 0;
+                                          i--
+                                        )
+                                          _buildStackedToast(
+                                            visibleCollapsed[i],
+                                            index: i,
+                                            reduced: reduced,
+                                            paused: paused,
+                                            maxWidth: cardWidth,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                            )
-                          else
-                            Padding(
-                              padding: EdgeInsets.only(
-                                bottom: visibleCollapsed.length <= 1
-                                    ? 0.0
-                                    : (visibleCollapsed.length - 1) * 10.0,
-                              ),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.translucent,
-                                onTap: entries.length >= 2
-                                    ? () => _setExpanded(true)
-                                    : null,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    for (
-                                      var i = visibleCollapsed.length - 1;
-                                      i >= 0;
-                                      i--
-                                    )
-                                      _buildStackedToast(
-                                        visibleCollapsed[i],
-                                        index: i,
-                                        reduced: reduced,
-                                        paused: paused,
-                                        maxWidth: cardWidth,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -706,20 +758,12 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
       transform: Matrix4.diagonal3Values(scale, scale, 1.0)
         ..setTranslationRaw(0.0, offsetY, 0.0),
       transformAlignment: Alignment.topCenter,
-      child: IgnorePointer(
-        ignoring: index > 0,
-        child: toast,
-      ),
+      child: IgnorePointer(ignoring: index > 0, child: toast),
     );
 
     if (index == 0) {
       return transformed;
     }
-    return Positioned(
-      left: 0,
-      right: 0,
-      top: 0,
-      child: transformed,
-    );
+    return Positioned(left: 0, right: 0, top: 0, child: transformed);
   }
 }

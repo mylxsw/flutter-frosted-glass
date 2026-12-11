@@ -5,7 +5,7 @@
 // Physics constants, spring choreography, and 3-point chevron-to-check morph
 // geometry adapted from Bilal Abdullah Gürşen's MIT-licensed `liquid-glass`
 // (`GlassSlideToConfirm`), re-engineered in 100% portable pure Flutter SDK
-// primitives (zero GLSL shaders, zero platform channels).
+// primitives. A LiquidBackdrop can supply a shared texture for the thumb.
 //
 // Original MIT License Notice:
 // Copyright (c) 2026 Bilal Abdullah Gürşen
@@ -20,6 +20,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'glass_focus_ring.dart';
+import 'liquid_backdrop.dart';
 import 'glass_theme.dart';
 
 /// Confirmation lifecycle state for [GlassSlideToConfirm].
@@ -1382,8 +1383,10 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
                 bulgeAmp: bulgeAmp * 0.8,
                 bulgeReach: bulgeReach,
                 fillColor: fillAccent.withValues(alpha: fillAlpha),
-                label: widget.label,
-                labelStyle: idleStyle.copyWith(color: onFillInk),
+                label: idleLabelWidget == null ? null : activeText,
+                labelStyle: idleStyle.copyWith(
+                  color: onFillInk.withValues(alpha: idleTextOpacity),
+                ),
                 textRect: Rect.fromLTWH(
                   textLeftPad + textShift,
                   0,
@@ -1693,7 +1696,7 @@ class _SlideFillPainter extends CustomPainter {
   final double bulgeAmp;
   final double bulgeReach;
   final Color fillColor;
-  final String label;
+  final String? label;
   final TextStyle labelStyle;
   final Rect textRect;
   final TextDirection textDirection;
@@ -1775,6 +1778,7 @@ class _SlideFillPainter extends CustomPainter {
     canvas.drawPath(fillPath, Paint()..color = fillColor);
 
     // Draw inverted contrast copy of label clipped strictly inside fillPath.
+    if (label == null) return;
     canvas.save();
     canvas.clipPath(fillPath);
     final tp = TextPainter(
@@ -1788,6 +1792,7 @@ class _SlideFillPainter extends CustomPainter {
     final dx = textRect.left + (textRect.width - tp.width) / 2.0;
     final dy = (height - tp.height) / 2.0;
     tp.paint(canvas, Offset(dx, dy));
+    tp.dispose();
     canvas.restore();
   }
 
@@ -1915,6 +1920,8 @@ class _GlassThumb extends StatelessWidget {
         ),
       ),
     );
+
+    lensInterior = LiquidLens.wrap(context, lensInterior);
 
     // Layer 2: Bounded optical backdrop blur only while clear/dragging.
     final bool applyBlur = clarity > 0.02 && dissolve < 0.98;

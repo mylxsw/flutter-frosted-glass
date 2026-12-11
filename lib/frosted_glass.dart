@@ -18,3 +18,4 @@ export 'src/glass_switch.dart';
 export 'src/glass_text_field.dart';
 export 'src/glass_theme.dart';
 export 'src/glass_toast.dart';
+export 'src/liquid_backdrop.dart' show LiquidBackdrop;

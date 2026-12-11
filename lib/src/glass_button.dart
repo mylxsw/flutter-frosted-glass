@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'glass_focus_ring.dart';
+import 'liquid_backdrop.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
@@ -245,20 +246,23 @@ class _GlassButtonState extends State<GlassButton>
                     ? normalizedPointerAlignment(_pointerPos, actualSize)
                     : null,
                 hoverIntensity: _hovered && _enabled ? 1.0 : 0.0,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: horizontalPad,
-                      vertical: 6,
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: ink, size: 18),
-                      child: DefaultTextStyle.merge(
-                        style: labelStyle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        child: row,
+                child: LiquidLens.wrap(
+                  context,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: height),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPad,
+                        vertical: 6,
+                      ),
+                      child: IconTheme.merge(
+                        data: IconThemeData(color: ink, size: 18),
+                        child: DefaultTextStyle.merge(
+                          style: labelStyle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          child: row,
+                        ),
                       ),
                     ),
                   ),

@@ -1,0 +1,10 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+h-focus 1 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 2 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 3 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 4 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 5 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 6 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 7 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 8 base 0 blue 0 rect (513.0, 576.0, 100.0, 44.0)
+h-focus 9 base 0 blue 218 rect (513.0, 576.0, 100.0, 44.0)

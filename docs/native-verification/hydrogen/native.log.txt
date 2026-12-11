@@ -1,0 +1,13 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+backdrop Neutral tap true
+window 1180 905
+backdrop Mosaic tap true
+window 1180 905
+backdrop Aurora tap true
+window 1180 905
+backdrop Neutral tap true
+window 1180 905
+backdrop Mosaic tap true
+window 1180 905
+backdrop Aurora tap true
+window 1180 905

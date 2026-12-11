@@ -1,0 +1,26 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+PHASE resize-and-open-vertical-group 1796995593.113883
+PHASE group-idle 1796995597.124495
+PHASE group-drag-through-Share-and-release-outside 1796995598.015181
+PHASE group-capture-after-drag 1796995599.627739
+PHASE group-Tab-down-Space 1796995599.762906
+v-focus 1 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 2 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 3 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 4 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 5 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 6 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 7 base 0 blue 0 rect (516.0, 531.0, 98.0, 44.0)
+v-focus 8 base 0 blue 224 rect (516.0, 531.0, 98.0, 44.0)
+PHASE group-capture-after-keyboard 1796995602.490253
+PHASE resize-and-open-slide 1796995602.624641
+PHASE slide-Preview-short-drag 1796995604.591278
+PHASE capture-short 1796995606.341007
+PHASE slide-Preview-long-drag-and-wait 1796995606.476152
+PHASE capture-long 1796995608.833902
+PHASE slide-reset 1796995608.9672298
+PHASE capture-reset 1796995610.15771
+PHASE open-States 1796995610.292848
+PHASE tab-to-High-Contrast 1796995612.291127
+PHASE capture-High-Contrast 1796995615.3743849
+PHASE complete 1796995615.501859

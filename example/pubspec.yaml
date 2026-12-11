@@ -1,0 +1,13 @@
+name: frosted_glass_gallery
+description: Interactive gallery for the frosted_glass Flutter package.
+version: 0.1.0+1
+publish_to: none
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  frosted_glass:
+    path: ..
+flutter:
+  uses-material-design: true

@@ -1,0 +1,18 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+PHASE resize-and-open-vertical-group 1796994846.896853
+PHASE group-idle 1796994850.905616
+PHASE group-drag-through-Share-and-release-outside 1796994851.660691
+PHASE group-capture-after-drag 1796994853.270705
+PHASE group-Tab-down-Space 1796994853.40483
+PHASE group-capture-after-keyboard 1796994854.719856
+PHASE resize-and-open-slide 1796994854.8548288
+PHASE slide-Preview-short-drag 1796994856.822568
+PHASE capture-short 1796994858.587411
+PHASE slide-Preview-long-drag-and-wait 1796994858.722279
+PHASE capture-long 1796994861.072511
+PHASE slide-reset 1796994861.2073889
+PHASE capture-reset 1796994862.407382
+PHASE open-States 1796994862.5407271
+PHASE tab-to-High-Contrast 1796994864.548003
+PHASE capture-High-Contrast 1796994867.643906
+PHASE complete 1796994867.7742438

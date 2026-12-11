@@ -163,7 +163,7 @@ The row number maps to the corresponding tile in each Preview/States grid. In th
 
 ## 7. Independent replay on mac-mini
 
-Open [the private Tailscale preview](http://mac-mini.tailaaa6be.ts.net:18090/) from an authorized tailnet device. Hostinger fetched the JavaScript asset from that address and returned the tested SHA-256. Tailscale Serve forwards only inside the tailnet to the mac-mini loopback server. The T3 Browser panel can also use `http://localhost:8090/` on mac-mini.
+The private Tailscale URL now serves the follow-up in section 9. The earlier bundle in section 6 remains available at `http://localhost:8090/` in the mac-mini T3 Browser panel.
 
 To reproduce the exact source from the pushed commit in a separate checkout on mac-mini, use the tested application SHA from section 6.
 
@@ -176,7 +176,7 @@ python3 -m http.server 8091 --bind 127.0.0.1 --directory build/web
 
 Open `http://localhost:8091/` in Chrome on mac-mini or forward port 8091 through the T3 Browser panel. The worked examples use Inspector → Mosaic or Aurora, and the Light/Dark switch. Set the browser viewport to 390×844 for the narrow cases.
 
-For native acceptance, open this repository’s T3 worktree on the linked mac-mini environment and run the command below in its terminal while signed in to the mac-mini graphical desktop. The app opens on that desktop for keyboard and mouse operation. macOS Screen Sharing is inactive. An independent reviewer needs access to the existing graphical console to operate it directly. For a clean replay, run `flutter build macos --release` in the exact-SHA checkout's `example` directory first.
+For native acceptance, open this repository’s T3 worktree on the linked mac-mini environment and run the command below in its terminal while signed in to the mac-mini graphical desktop. The app opens on that desktop for keyboard and mouse operation. See section 9 for the current Screen Sharing endpoint and its authentication requirement. For a clean replay, run `flutter build macos --release` in the exact-SHA checkout's `example` directory first.
 
 ```bash
 open example/build/macos/Build/Products/Release/frosted_glass_gallery.app
@@ -188,3 +188,28 @@ Use the sidebar to select Toast, Sheet or SlideToConfirm. Keep the pointer over 
 
 - Both runtimes cover all 16 Preview pages at 390×844. The unexecuted control paths are listed in the coverage table.
 - The six platform entry points remain in the example. This pass ran Chrome and macOS on mac-mini. The earlier iOS simulator evidence is representative. Android, Windows, Linux, physical haptics, screen readers, 120Hz, and CJK IME still need runtime coverage.
+
+## 9. Side Sheet focus after a mouse-opened route
+
+The application code tested in this follow-up is `e74d35155a078b4106fbea1aeae419afd7b7d21d`. The previous comparisons and visual grids refer to the historical application SHAs identified in their sections. The updated Web bundle SHA-256 is `2c8e59e9faa2bbbc5e1e182ed4657703724fa5076111458c6315b6735ebb29b9`. The updated macOS Release AOT SHA-256 is `3555fc0c411a7bab0a9a2bc9a177edc533696d0b755aec77761dc2692b6239d7`.
+
+In a fresh Chrome gallery at Light, Studio Neutral and 1×, we typed `GlassSheet` in the sidebar, clicked the matching page, then clicked `Open Side Sheet` without tabbing. The comparison route used Tab to reach `Open Side Sheet` and Space to open it. The left handle center was x=927 at 1265×800 and x=942 at 1280×800. We dragged right 260 CSS pixels, waited for the exit transition, then pressed Space once. Chrome DevTools Protocol drove real browser mouse press/move/release and keyboard events.
+
+| Path, at both viewport widths | Focus before drag | Focus after drag closed the sheet | Next Space |
+|---|---|---|---|
+| Previous bundle, mouse, Flutter accessibility off | Side Sheet route | Gallery route focus, outside the opener | Sheet stayed closed |
+| Previous bundle, keyboard, accessibility off | Side Sheet route | `Open Side Sheet` | Reopened |
+| Previous bundle, mouse, Flutter accessibility on | Side Sheet route | `Open Side Sheet` | Reopened |
+| Updated bundle, mouse, accessibility off or on | Side Sheet route | `Open Side Sheet` | Reopened |
+| Updated bundle, keyboard, accessibility off or on | Side Sheet route | `Open Side Sheet` | Reopened |
+
+The previous review had Flutter accessibility enabled. The browser clicked a focusable semantics element, which established opener focus before the dialog pushed its own route. The plain canvas click skipped that step. `GlassButton` now requests focus for a mouse tap before invoking the callback, so Flutter's normal route focus history includes the clicked opener. Touch and keyboard activation still use their existing paths.
+
+- **Stock Release evidence:** [original, accessibility off](screenshots/quality-pass/side-sheet-focus/before-plain.json), [original, accessibility on](screenshots/quality-pass/side-sheet-focus/before.json), [updated, accessibility off](screenshots/quality-pass/side-sheet-focus/after-plain.json), [updated, accessibility on](screenshots/quality-pass/side-sheet-focus/after.json).
+- **Screens after pressing Space** (original left, updated right): [1265 mouse](screenshots/quality-pass/side-sheet-focus/1265-mouse-space.jpg), [1265 keyboard](screenshots/quality-pass/side-sheet-focus/1265-keyboard-space.jpg), [1280 mouse](screenshots/quality-pass/side-sheet-focus/1280-mouse-space.jpg), [1280 keyboard](screenshots/quality-pass/side-sheet-focus/1280-keyboard-space.jpg).
+- **Flutter focus traces:** Without browser accessibility, DOM focus remains on the Flutter view. A separate instrumented build recorded Flutter's logical focus. The probe compares mouse focus registration disabled and enabled. With registration disabled, dragging away the mouse-opened sheet returned focus to the Gallery route scope. With registration enabled, `Open Side Sheet` gained focus before the modal push and regained it at pop. In the keyboard run the opener was focused in both cases. [Registration disabled](screenshots/quality-pass/side-sheet-focus/probe-old.json) · [Registration enabled](screenshots/quality-pass/side-sheet-focus/probe-new.json).
+- **Targeted regression:** A focused text input, mouse click on a separate Sheet opener, drag past the dismiss threshold, opener focus assertion, then Space reopen. This failed before the change and passed afterward. The targeted regression file passed 15/15 and targeted analysis was clean on mac-mini.
+
+The [private Web preview](http://mac-mini.tailaaa6be.ts.net:18090/) now serves this updated bundle. A read-only fetch from Hostinger returned the updated SHA-256. Port 8090 on mac-mini still serves the historical bundle used in section 6.
+
+The updated macOS app is open on the mac-mini console. The existing Screen Sharing endpoint at `vnc://mac-mini.tailaaa6be.ts.net:5900` responded to the RFB handshake and advertised authenticated security modes. Open it with macOS Screen Sharing on an authorized tailnet Mac and use an already-authorized mac-mini account or session. No authentication was attempted during this check. No preauthenticated remote GUI channel for OpenBot was verified.

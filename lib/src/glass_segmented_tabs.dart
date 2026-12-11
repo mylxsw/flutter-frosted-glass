@@ -231,9 +231,11 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
     final lensHeight = height - _trackPadding * 2;
     final safeIndex = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
-    final recessedBed = theme.highContrast
-        ? (theme.isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000))
-        : (theme.isDark ? const Color(0x1AFFFFFF) : const Color(0x0F000000));
+    // Keep the backdrop visible while giving labels a consistent light or
+    // dark ground even when the underlying artwork has strong contrast.
+    final trackTint = theme.isDark
+        ? const Color(0xC2151518)
+        : const Color(0xB3E2E2E6);
 
     return FocusTraversalGroup(
       child: NotificationListener<SizeChangedLayoutNotification>(
@@ -245,7 +247,7 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
           child: GlassSurface(
         tier: GlassMaterialTier.subtle,
         blurSigma: 0,
-        tint: recessedBed,
+        tint: trackTint,
         borderColor: theme.highContrast
             ? theme.primaryInk.withValues(alpha: 0.65)
             : Colors.transparent,
@@ -398,9 +400,7 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
 
     final ink = !widget.enabled || !tab.enabled
         ? theme.disabledInk
-        : selected
-        ? theme.primaryInk
-        : theme.secondaryInk;
+        : theme.primaryInk;
 
     return Semantics(
       button: true,

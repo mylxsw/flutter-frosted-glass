@@ -437,6 +437,74 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Unselected glass tabs keep contrast over light and dark backdrops', (
+    tester,
+  ) async {
+    final boundaryKey = GlobalKey();
+    for (final theme in [GlassThemeData.light(), GlassThemeData.dark()]) {
+      final grounds = <Color>[];
+      for (final backdrop in [Colors.black, Colors.white]) {
+        await tester.pumpWidget(
+          _wrapWithTheme(
+            Center(
+              child: RepaintBoundary(
+                key: boundaryKey,
+                child: ColoredBox(
+                  color: backdrop,
+                  child: GlassSegmentedTabs(
+                    tabs: const [
+                      GlassTabItem(label: 'Week'),
+                      GlassTabItem(label: 'Month'),
+                    ],
+                    selectedIndex: 0,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+            theme: theme,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final label = find.text('Month');
+        final ink = tester.widget<Text>(label).style!.color!;
+        final local = tester.getCenter(label) -
+            tester.getTopLeft(find.byKey(boundaryKey));
+        final labelLeft = local.dx - tester.getSize(label).width / 2;
+        final ground = await tester.runAsync(() async {
+          final boundary = tester.renderObject<RenderRepaintBoundary>(
+            find.byKey(boundaryKey),
+          );
+          final image = await boundary.toImage();
+          final bytes = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          final x = labelLeft.round() - 4;
+          final y = local.dy.round();
+          final index = (y * image.width + x) * 4;
+          final color = Color.fromARGB(
+            255,
+            bytes.getUint8(index),
+            bytes.getUint8(index + 1),
+            bytes.getUint8(index + 2),
+          );
+          image.dispose();
+          return color;
+        });
+
+        grounds.add(ground!);
+        final inkLuminance = ink.computeLuminance();
+        final groundLuminance = ground.computeLuminance();
+        final ratio = inkLuminance > groundLuminance
+            ? (inkLuminance + 0.05) / (groundLuminance + 0.05)
+            : (groundLuminance + 0.05) / (inkLuminance + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$theme over $backdrop');
+      }
+      expect(grounds.first, isNot(grounds.last));
+    }
+  });
+
   testWidgets('Dark disabled GlassTextField and GlassCheckbox stay darker/muted than bright white fill', (
     tester,
   ) async {

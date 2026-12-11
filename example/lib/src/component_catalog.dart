@@ -678,6 +678,7 @@ GlassSlideToConfirm(
             _StateSpecimen(
               label: '3 SEGMENTS + ICONS',
               child: GlassSegmentedTabs(
+                size: GlassControlSize.sm,
                 selectedIndex: threeIdx,
                 onChanged: (v) => setState(() => threeIdx = v),
                 tabs: const [

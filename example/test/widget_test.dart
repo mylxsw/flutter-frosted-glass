@@ -339,6 +339,29 @@ void main() {
     );
   });
 
+  testWidgets('Narrow icon tabs reserve room for their labels', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const GalleryApp(initialRouteId: 'segmented-tabs'));
+    await tester.tap(find.text('States'));
+    await tester.pumpAndSettle();
+
+    final specimen = find.byWidgetPredicate(
+      (widget) => widget is GlassSegmentedTabs && widget.tabs.length == 3,
+    );
+    // Widget tests use Ahem. Check the width budget and verify actual glyphs
+    // in the Release gallery.
+    for (final label in ['Frost', 'Motion', 'Code']) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: specimen, matching: find.text(label)),
+      );
+      expect(paragraph.size.width, greaterThanOrEqualTo(44), reason: label);
+    }
+  });
+
   testWidgets('Narrow 390x844 header maintains uniform height and readable controls across short/long component names', (
     tester,
   ) async {

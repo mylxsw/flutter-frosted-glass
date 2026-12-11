@@ -500,10 +500,22 @@ void main() {
     expect(confirmed, 1);
     expect(find.text('Unplugged'), findsOneWidget);
 
-    // Programmatic reset returns via two-stage reopen -> fly home.
+    // Programmatic reset returns via two-stage reopen -> fly home and re-enables drag.
     slideController.reset();
     await tester.pumpAndSettle();
     expect(find.text('Slide to release'), findsOneWidget);
+
+    // Drag a second time immediately after reset without external rebuilds.
+    final secondGesture = await tester.startGesture(
+      tester.getTopLeft(find.byType(GlassSlideToConfirm)) +
+          const Offset(46, 46),
+    );
+    await secondGesture.moveBy(const Offset(240, 0));
+    await secondGesture.up();
+    await tester.pumpAndSettle();
+    expect(confirmed, 2);
+    expect(find.text('Unplugged'), findsOneWidget);
+
     slideController.dispose();
   });
 

@@ -63,17 +63,18 @@ class _GalleryAppState extends State<GalleryApp> {
         final queryScale = double.tryParse(
           Uri.base.queryParameters['textScale'] ?? '',
         );
-        final effectiveScale = widget.textScaleOverride ?? queryScale;
+        final rawScale = widget.textScaleOverride ?? queryScale;
+        final double? clampedScale =
+            (rawScale != null && rawScale.isFinite && rawScale > 0)
+            ? rawScale.clamp(0.8, 3.0)
+            : null;
 
         Widget home = GalleryShell(controller: _controller);
-        if (effectiveScale != null && effectiveScale > 0) {
-          home = Builder(
-            builder: (ctx) => MediaQuery(
-              data: MediaQuery.of(ctx).copyWith(
-                textScaler: TextScaler.linear(effectiveScale),
-              ),
-              child: GalleryShell(controller: _controller),
-            ),
+        if (clampedScale != null) {
+          home = MediaQuery.withClampedTextScaling(
+            minScaleFactor: clampedScale,
+            maxScaleFactor: clampedScale,
+            child: GalleryShell(controller: _controller),
           );
         }
 

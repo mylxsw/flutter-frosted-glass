@@ -2281,10 +2281,13 @@ class _ButtonDemo extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 320),
                 child: GlassButton(
                   variant: s.buttonVariant,
-                  size: s.controlSize,
+                  size: s.controlSize == GlassControlSize.md
+                      ? GlassControlSize.lg
+                      : s.controlSize,
+                  blurSigma: 8,
                   expanded: s.expanded,
                   leading: s.showLeadingIcon
-                      ? const Icon(Icons.play_arrow_rounded, size: 18)
+                      ? const Icon(Icons.play_arrow_rounded, size: 22)
                       : null,
                   onPressed: s.disabled
                       ? null
@@ -2293,7 +2296,17 @@ class _ButtonDemo extends StatelessWidget {
                           message: 'Variant: ${s.buttonVariant.name}',
                           tone: GlassTone.accent,
                         ),
-                  child: const Text('Play'),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    child: Text(
+                      'Play',
+                      style: TextStyle(
+                        fontSize: 17.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -2379,13 +2392,14 @@ class _SemanticGlassPill extends StatelessWidget {
         borderRadius: GlassRadii.pillRadius,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12.5),
           child: Text(
             label,
             style: TextStyle(
               color: fg,
-              fontSize: 13.5,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
+              letterSpacing: -0.15,
             ),
           ),
         ),
@@ -2656,7 +2670,7 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
                 accentColor: theme.accent,
                 confirmedColor: isDark
                     ? const Color(0xFF22C55E)
-                    : const Color(0xFF16A34A),
+                    : const Color(0xFF15803D),
                 ambientTintColor: s.slideAmbientTint ? pillColor : null,
                 ambientTintAlignment: Alignment.topCenter,
                 label: s.slideShowFill ? 'Slide to release' : 'Slide to unplug',

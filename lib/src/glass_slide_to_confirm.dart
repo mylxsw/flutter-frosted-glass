@@ -564,6 +564,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     final dt = frameDt / steps;
 
     bool settled = true;
+    bool needsRebuild = false;
 
     for (var i = 0; i < steps; i++) {
       // Determine channel targets for current phase.
@@ -709,6 +710,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
       if (_reopening && _trackCollapse.value <= 0.09) {
         _reopening = false;
         _homing = true;
+        needsRebuild = true;
       }
 
       if (i == steps - 1) {
@@ -766,6 +768,10 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
 
     if (settled) {
       _physicsTicker.stop();
+      needsRebuild = true;
+    }
+    if (needsRebuild && mounted) {
+      setState(() {});
     }
   }
 
@@ -902,12 +908,14 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     final fillAccent = widget.accentColor ?? theme.accent;
     // Use solid-fill contrast greens for the default confirmed disc while still
     // honoring custom GlassThemeData.success overrides from host themes.
+    // Light #15803D paired with #FFFFFF achieves 5.02:1 WCAG contrast;
+    // Dark #22C55E paired with #0B0B0C achieves 8.63:1 WCAG contrast.
     final bool hasDefaultSuccess =
         theme.success == const Color(0xFF007044) ||
         theme.success == const Color(0xFF4FD6A0);
     final Color defaultSolidSuccess = theme.isDark
         ? const Color(0xFF22C55E)
-        : const Color(0xFF16A34A);
+        : const Color(0xFF15803D);
     final confirmedTint =
         widget.confirmedColor ??
         (hasDefaultSuccess ? defaultSolidSuccess : theme.success);
@@ -1148,9 +1156,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     final Color onFillInk = fillAccent.computeLuminance() > 0.58
         ? const Color(0xFF0B0B0C)
         : const Color(0xFFFFFFFF);
-    final Color onConfirmedInk = confirmedTint.computeLuminance() > 0.58
-        ? const Color(0xFF0B0B0C)
-        : const Color(0xFFFFFFFF);
+    final Color onConfirmedInk = _bestContrastInk(confirmedTint);
 
     // Fill alpha & lag geometry.
     final double tailVisPos = _tailPos.value.clamp(0.0, travel);
@@ -2322,6 +2328,17 @@ class _ArcSpinnerPainter extends CustomPainter {
   bool shouldRepaint(_ArcSpinnerPainter oldDelegate) {
     return oldDelegate.rotation != rotation || oldDelegate.color != color;
   }
+}
+
+Color _bestContrastInk(Color background) {
+  final bgLum = background.computeLuminance();
+  const darkInk = Color(0xFF0B0B0C);
+  const lightInk = Color(0xFFFFFFFF);
+  final darkRatio = (math.max(bgLum, darkInk.computeLuminance()) + 0.05) /
+      (math.min(bgLum, darkInk.computeLuminance()) + 0.05);
+  final lightRatio = (math.max(bgLum, lightInk.computeLuminance()) + 0.05) /
+      (math.min(bgLum, lightInk.computeLuminance()) + 0.05);
+  return darkRatio >= lightRatio ? darkInk : lightInk;
 }
 
 class _StepSlideIntent extends Intent {

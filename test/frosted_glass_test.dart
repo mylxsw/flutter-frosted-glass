@@ -1,0 +1,385 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+Widget _wrap(
+  Widget child, {
+  Brightness brightness = Brightness.light,
+  bool reducedMotion = false,
+}) {
+  return MaterialApp(
+    theme: ThemeData(
+      brightness: brightness,
+      extensions: [
+        brightness == Brightness.dark
+            ? GlassThemeData.dark(reducedMotion: reducedMotion)
+            : GlassThemeData.light(reducedMotion: reducedMotion),
+      ],
+    ),
+    home: Scaffold(body: Center(child: child)),
+  );
+}
+
+void main() {
+  testWidgets('GlassSurface preserves defaults and skips BackdropFilter at sigma 0', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(const GlassSurface(child: Text('Sharp text'))),
+    );
+    expect(find.text('Sharp text'), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(ClipRRect), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrap(const GlassSurface(blurSigma: 0, child: Text('No blur'))),
+    );
+    expect(find.text('No blur'), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
+  testWidgets('All 16 visual components render cleanly in Light and Dark themes', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      final toastController = GlassToastController();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: brightness),
+          home: Scaffold(
+            body: GlassToastOverlay(
+              controller: toastController,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const GlassSurface(child: Text('Surface')),
+                    const GlassCard(
+                      header: Text('Header'),
+                      footer: Text('Footer'),
+                      child: Text('Card'),
+                    ),
+                    GlassButton(
+                      onPressed: () {},
+                      child: const Text('Button'),
+                    ),
+                    GlassActionButton(
+                      state: GlassActionState.idle,
+                      idleLabel: 'Action',
+                      onPressed: () {},
+                    ),
+                    GlassButtonGroup(
+                      items: [
+                        GlassButtonGroupItem(label: 'One', onPressed: () {}),
+                        GlassButtonGroupItem(label: 'Two', onPressed: () {}),
+                      ],
+                    ),
+                    GlassSlideToConfirm(
+                      label: 'Slide',
+                      onConfirmed: () {},
+                    ),
+                    GlassSegmentedTabs(
+                      selectedIndex: 0,
+                      onChanged: (_) {},
+                      tabs: const [
+                        GlassTabItem(label: 'A'),
+                        GlassTabItem(label: 'B'),
+                      ],
+                    ),
+                    GlassSwitch(
+                      value: true,
+                      label: 'Switch',
+                      onChanged: (_) {},
+                    ),
+                    GlassCheckbox(
+                      value: true,
+                      label: 'Checkbox',
+                      onChanged: (_) {},
+                    ),
+                    GlassSelect<String>(
+                      value: 'a',
+                      onChanged: (_) {},
+                      items: const [
+                        GlassSelectItem(value: 'a', label: 'Option A'),
+                      ],
+                    ),
+                    const GlassTextField(hintText: 'Input'),
+                    GlassSlider(value: 0.5, onChanged: (_) {}),
+                    const GlassBadge(label: 'Badge', showDot: true),
+                    const GlassDialog(
+                      title: Text('Dialog'),
+                      content: Text('Body'),
+                    ),
+                    const GlassSheet(child: Text('Sheet')),
+                    const GlassToast(title: 'Toast', message: 'Ready'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      toastController.dispose();
+    }
+  });
+
+  testWidgets('GlassSlideToConfirm snaps back on short drag, commits past 85%, and prevents re-entry', (
+    tester,
+  ) async {
+    var confirmCalls = 0;
+    final completer = Completer<void>();
+
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 320,
+          child: GlassSlideToConfirm(
+            label: 'Slide to deploy',
+            confirmingLabel: 'Deploying…',
+            confirmedLabel: 'Deployed ✓',
+            onConfirmed: () {
+              confirmCalls++;
+              return completer.future;
+            },
+          ),
+        ),
+      ),
+    );
+
+    final track = find.byType(GlassSlideToConfirm);
+    // Short drag (~30%) should snap back without committing.
+    await tester.drag(track, const Offset(80, 0));
+    await tester.pumpAndSettle();
+    expect(confirmCalls, 0);
+    expect(find.text('Slide to deploy'), findsOneWidget);
+
+    // Full drag (>85%) commits once and blocks re-entry while confirming.
+    await tester.drag(track, const Offset(280, 0));
+    await tester.pump();
+    expect(confirmCalls, 1);
+    expect(find.text('Deploying…'), findsOneWidget);
+
+    // Attempt second drag / tap while in-flight.
+    await tester.drag(track, const Offset(280, 0));
+    await tester.pump();
+    expect(confirmCalls, 1);
+
+    completer.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Deployed ✓'), findsOneWidget);
+  });
+
+  testWidgets('GlassSlideToConfirm recovers cleanly when onConfirmed throws', (
+    tester,
+  ) async {
+    Object? caughtError;
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 320,
+          child: GlassSlideToConfirm(
+            label: 'Slide to fail',
+            onConfirmed: () async {
+              throw StateError('Boom');
+            },
+            onError: (err, _) => caughtError = err,
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(GlassSlideToConfirm), const Offset(290, 0));
+    await tester.pumpAndSettle();
+
+    expect(caughtError, isA<StateError>());
+    expect(find.text('Slide to fail'), findsOneWidget);
+  });
+
+  testWidgets('GlassActionButton ignores taps when busy or disabled', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _wrap(
+        GlassActionButton(
+          state: GlassActionState.busy,
+          idleLabel: 'Run',
+          busyLabel: 'Running…',
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+    await tester.tap(find.byType(GlassActionButton));
+    await tester.pump();
+    expect(taps, 0);
+
+    await tester.pumpWidget(
+      _wrap(
+        GlassActionButton(
+          state: GlassActionState.idle,
+          enabled: false,
+          idleLabel: 'Disabled',
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+    await tester.tap(find.byType(GlassActionButton));
+    await tester.pump();
+    expect(taps, 0);
+  });
+
+  testWidgets('GlassSegmentedTabs updates selection on tap and arrow keys', (
+    tester,
+  ) async {
+    var selected = 0;
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return GlassSegmentedTabs(
+              selectedIndex: selected,
+              onChanged: (idx) => setState(() => selected = idx),
+              tabs: const [
+                GlassTabItem(label: 'First'),
+                GlassTabItem(label: 'Second'),
+                GlassTabItem(label: 'Disabled', enabled: false),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Disabled'));
+    await tester.pumpAndSettle();
+    expect(selected, 0);
+
+    await tester.tap(find.text('Second'));
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(selected, 0);
+  });
+
+  testWidgets('GlassTextField supports clear button and error text', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: 'frost');
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 280,
+          child: GlassTextField(
+            controller: controller,
+            errorText: 'Invalid token',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Invalid token'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(controller.text, isEmpty);
+    controller.dispose();
+  });
+
+  testWidgets('GlassCheckbox tristate cycles false -> true -> null -> false', (
+    tester,
+  ) async {
+    bool? value = false;
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return GlassCheckbox(
+              tristate: true,
+              value: value,
+              label: 'Tristate',
+              onChanged: (next) => setState(() => value = next),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(GlassCheckbox));
+    await tester.pumpAndSettle();
+    expect(value, isTrue);
+
+    await tester.tap(find.byType(GlassCheckbox));
+    await tester.pumpAndSettle();
+    expect(value, isNull);
+
+    await tester.tap(find.byType(GlassCheckbox));
+    await tester.pumpAndSettle();
+    expect(value, isFalse);
+  });
+
+  testWidgets('GlassSelect opens menu and commits chosen option', (
+    tester,
+  ) async {
+    var current = 'a';
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return SizedBox(
+              width: 240,
+              child: GlassSelect<String>(
+                value: current,
+                onChanged: (v) => setState(() => current = v),
+                items: const [
+                  GlassSelectItem(value: 'a', label: 'Alpha'),
+                  GlassSelectItem(value: 'b', label: 'Beta'),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    expect(find.text('Beta'), findsOneWidget);
+
+    await tester.tap(find.text('Beta'));
+    await tester.pumpAndSettle();
+    expect(current, 'b');
+  });
+
+  testWidgets('GlassToastController stacks and dismisses toasts', (
+    tester,
+  ) async {
+    final controller = GlassToastController();
+    await tester.pumpWidget(
+      _wrap(
+        GlassToastOverlay(
+          controller: controller,
+          child: const SizedBox(width: 400, height: 400),
+        ),
+      ),
+    );
+
+    final id = controller.show(
+      title: 'Toast 1',
+      duration: Duration.zero,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Toast 1'), findsOneWidget);
+
+    controller.dismiss(id);
+    await tester.pumpAndSettle();
+    expect(find.text('Toast 1'), findsNothing);
+    controller.dispose();
+  });
+}

@@ -1,0 +1,300 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'glass_focus_ring.dart';
+import 'glass_motion.dart';
+import 'glass_surface.dart';
+import 'glass_theme.dart';
+
+/// A frosted-glass toggle switch whose glass thumb stretches softly during
+/// press and horizontal drag before snapping into position.
+class GlassSwitch extends StatefulWidget {
+  const GlassSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.semanticLabel,
+    this.accentColor,
+    this.enabled = true,
+    this.useBackdropGroup = false,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String? label;
+  final String? semanticLabel;
+  final Color? accentColor;
+  final bool enabled;
+  final bool useBackdropGroup;
+
+  @override
+  State<GlassSwitch> createState() => _GlassSwitchState();
+}
+
+class _GlassSwitchState extends State<GlassSwitch>
+    with SingleTickerProviderStateMixin {
+  static const double _trackWidth = 56;
+  static const double _trackHeight = 32;
+  static const double _thumbBase = 26;
+  static const double _thumbStretched = 32;
+  static const double _inset = 3;
+
+  late final AnimationController _positionController;
+  bool _pressed = false;
+  bool _dragging = false;
+  bool _focused = false;
+  bool _hovered = false;
+
+  bool get _isInteractive => widget.enabled && widget.onChanged != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _positionController = AnimationController(
+      vsync: this,
+      value: widget.value ? 1.0 : 0.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(GlassSwitch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value && !_dragging) {
+      GlassMotion.animateSpring(
+        _positionController,
+        target: widget.value ? 1.0 : 0.0,
+        spring: GlassMotion.snappy,
+        reducedMotion: GlassMotion.shouldReduceMotion(context),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _positionController.dispose();
+    super.dispose();
+  }
+
+  void _toggle([bool? nextValue]) {
+    if (!_isInteractive) {
+      return;
+    }
+    final target = nextValue ?? !widget.value;
+    if (GlassTheme.isTouchPlatform(context)) {
+      HapticFeedback.selectionClick();
+    }
+    widget.onChanged?.call(target);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final accent = widget.accentColor ?? theme.accent;
+    final reduced = theme.reducedMotion;
+
+    final track = AnimatedBuilder(
+      animation: _positionController,
+      builder: (context, _) {
+        final t = _positionController.value.clamp(0.0, 1.0);
+        final stretched = !reduced && (_pressed || _dragging);
+        final thumbWidth = stretched ? _thumbStretched : _thumbBase;
+        final maxTravel = _trackWidth - thumbWidth - _inset * 2;
+        final thumbLeft = _inset + t * maxTravel;
+
+        final offFill = theme.tierSpec(GlassMaterialTier.subtle).fillColor;
+        final onFill = accent.withValues(alpha: theme.isDark ? 0.78 : 0.85);
+        final trackFill = Color.lerp(offFill, onFill, t)!;
+        final effectiveFill = _isInteractive
+            ? trackFill
+            : trackFill.withValues(alpha: trackFill.a * 0.55);
+
+        final borderColor = t > 0.5
+            ? Color.lerp(
+                accent,
+                Colors.white,
+                _hovered && _isInteractive ? 0.55 : 0.35,
+              )!
+            : (_hovered && _isInteractive
+                  ? Color.lerp(
+                      theme.tierSpec(GlassMaterialTier.subtle).borderColor,
+                      Colors.white,
+                      0.25,
+                    )!
+                  : theme.tierSpec(GlassMaterialTier.subtle).borderColor);
+
+        return SizedBox(
+          width: _trackWidth,
+          height: _trackHeight,
+          child: GlassSurface(
+            tier: t > 0.5
+                ? GlassMaterialTier.tinted
+                : GlassMaterialTier.subtle,
+            blurSigma: 10,
+            tint: effectiveFill,
+            borderColor: borderColor,
+            borderRadius: GlassRadii.pillRadius,
+            useBackdropGroup: widget.useBackdropGroup,
+            showShadow: false,
+            child: Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: stretched || _dragging
+                      ? Duration.zero
+                      : (reduced
+                            ? GlassMotion.reducedDuration
+                            : const Duration(milliseconds: 110)),
+                  curve: Curves.easeOut,
+                  left: thumbLeft,
+                  top: _inset,
+                  child: AnimatedContainer(
+                    duration: reduced
+                        ? GlassMotion.reducedDuration
+                        : const Duration(milliseconds: 120),
+                    curve: Curves.easeOutBack,
+                    width: thumbWidth,
+                    height: _thumbBase,
+                    decoration: BoxDecoration(
+                      borderRadius: GlassRadii.pillRadius,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(
+                            alpha: _isInteractive ? 0.98 : 0.65,
+                          ),
+                          const Color(
+                            0xFFE6F4F2,
+                          ).withValues(alpha: _isInteractive ? 0.92 : 0.55),
+                        ],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(
+                          alpha: _isInteractive ? 0.95 : 0.5,
+                        ),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.14),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    final control = GlassInteractiveWrapper(
+      enabled: _isInteractive,
+      focused: _focused,
+      borderRadius: GlassRadii.pillRadius,
+      minHitWidth: _trackWidth,
+      minHitHeight: GlassTheme.minHitExtent(context),
+      onFocusChange: (focused) {
+        if (_focused != focused) {
+          setState(() => _focused = focused);
+        }
+      },
+      onHoverChange: (hovered) {
+        if (_hovered != hovered) {
+          setState(() => _hovered = hovered);
+        }
+      },
+      onPointerMove: (_) {},
+      onActivate: () => _toggle(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _isInteractive
+            ? (_) => setState(() => _pressed = true)
+            : null,
+        onTapUp: _isInteractive
+            ? (_) => setState(() => _pressed = false)
+            : null,
+        onTapCancel: _isInteractive
+            ? () => setState(() => _pressed = false)
+            : null,
+        onTap: _isInteractive ? () => _toggle() : null,
+        onHorizontalDragStart: _isInteractive
+            ? (_) {
+                _positionController.stop();
+                setState(() => _dragging = true);
+              }
+            : null,
+        onHorizontalDragUpdate: _isInteractive
+            ? (details) {
+                const maxTravel = _trackWidth - _thumbStretched - _inset * 2;
+                final next =
+                    (_positionController.value + details.delta.dx / maxTravel)
+                        .clamp(0.0, 1.0);
+                _positionController.value = next;
+              }
+            : null,
+        onHorizontalDragEnd: _isInteractive
+            ? (details) {
+                final target = _positionController.value >= 0.5;
+                setState(() => _dragging = false);
+                if (target != widget.value) {
+                  _toggle(target);
+                } else {
+                  GlassMotion.animateSpring(
+                    _positionController,
+                    target: widget.value ? 1.0 : 0.0,
+                    spring: GlassMotion.snappy,
+                    reducedMotion: reduced,
+                  );
+                }
+              }
+            : null,
+        onHorizontalDragCancel: _isInteractive
+            ? () {
+                setState(() => _dragging = false);
+                GlassMotion.animateSpring(
+                  _positionController,
+                  target: widget.value ? 1.0 : 0.0,
+                  spring: GlassMotion.snappy,
+                  reducedMotion: reduced,
+                );
+              }
+            : null,
+        child: Center(widthFactor: 1, heightFactor: 1, child: track),
+      ),
+    );
+
+    return Semantics(
+      toggled: widget.value,
+      enabled: _isInteractive,
+      label: widget.semanticLabel ?? widget.label,
+      child: widget.label == null
+          ? control
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _isInteractive ? () => _toggle() : null,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  control,
+                  const SizedBox(width: GlassSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      widget.label!,
+                      style: TextStyle(
+                        color: _isInteractive
+                            ? theme.primaryInk
+                            : theme.disabledInk,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}

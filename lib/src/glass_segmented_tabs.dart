@@ -1,0 +1,427 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'glass_motion.dart';
+import 'glass_surface.dart';
+import 'glass_theme.dart';
+
+/// Segment descriptor for [GlassSegmentedTabs].
+@immutable
+class GlassTabItem {
+  const GlassTabItem({
+    required this.label,
+    this.icon,
+    this.enabled = true,
+    this.semanticLabel,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool enabled;
+  final String? semanticLabel;
+}
+
+/// Frosted segmented tabs with a spring-driven floating glass lens that travels
+/// smoothly across segments and supports tap, drag-scrubbing, and arrow keys.
+class GlassSegmentedTabs extends StatefulWidget {
+  const GlassSegmentedTabs({
+    super.key,
+    required this.tabs,
+    required this.selectedIndex,
+    required this.onChanged,
+    this.size = GlassControlSize.md,
+    this.expanded = false,
+    this.enabled = true,
+    this.useBackdropGroup = false,
+  }) : assert(tabs.length > 0);
+
+  final List<GlassTabItem> tabs;
+  final int selectedIndex;
+  final ValueChanged<int>? onChanged;
+  final GlassControlSize size;
+  final bool expanded;
+  final bool enabled;
+  final bool useBackdropGroup;
+
+  @override
+  State<GlassSegmentedTabs> createState() => _GlassSegmentedTabsState();
+}
+
+class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
+    with SingleTickerProviderStateMixin {
+  static const double _trackPadding = 4;
+
+  late final AnimationController _lensController;
+  final GlobalKey _stackKey = GlobalKey();
+  late List<GlobalKey> _tabKeys;
+  late List<FocusNode> _focusNodes;
+
+  List<Rect> _tabRects = const [];
+  double _fromLeft = 0;
+  double _fromWidth = 0;
+  double _toLeft = 0;
+  double _toWidth = 0;
+  int? _focusedIndex;
+  bool _scrubbing = false;
+
+  bool get _isInteractive => widget.enabled && widget.onChanged != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _lensController = AnimationController(vsync: this, value: 1.0);
+    _tabKeys = List.generate(widget.tabs.length, (_) => GlobalKey());
+    _focusNodes = List.generate(widget.tabs.length, (_) => FocusNode());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureTabs(snap: true));
+  }
+
+  @override
+  void didUpdateWidget(GlassSegmentedTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.tabs.length != widget.tabs.length) {
+      _tabKeys = List.generate(widget.tabs.length, (_) => GlobalKey());
+      while (_focusNodes.length < widget.tabs.length) {
+        _focusNodes.add(FocusNode());
+      }
+      while (_focusNodes.length > widget.tabs.length) {
+        _focusNodes.removeLast().dispose();
+      }
+      _tabRects = const [];
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measureTabs(snap: true));
+    } else if (oldWidget.selectedIndex != widget.selectedIndex ||
+        oldWidget.expanded != widget.expanded ||
+        oldWidget.size != widget.size) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _measureTabs(snap: oldWidget.expanded != widget.expanded),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _lensController.dispose();
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _measureTabs({bool snap = false}) {
+    if (!mounted) {
+      return;
+    }
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null || !stackBox.hasSize) {
+      return;
+    }
+
+    final measured = <Rect>[];
+    for (final key in _tabKeys) {
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) {
+        return;
+      }
+      final offset = box.localToGlobal(Offset.zero, ancestor: stackBox);
+      measured.add(offset & box.size);
+    }
+
+    final safeIndex = widget.selectedIndex.clamp(0, measured.length - 1);
+    final targetRect = measured[safeIndex];
+
+    if (_tabRects.isEmpty || snap) {
+      setState(() {
+        _tabRects = measured;
+        _fromLeft = targetRect.left;
+        _fromWidth = targetRect.width;
+        _toLeft = targetRect.left;
+        _toWidth = targetRect.width;
+      });
+      _lensController.value = 1.0;
+      return;
+    }
+
+    final currentLeft =
+        _fromLeft + (_toLeft - _fromLeft) * _lensController.value;
+    final currentWidth =
+        _fromWidth + (_toWidth - _fromWidth) * _lensController.value;
+
+    setState(() {
+      _tabRects = measured;
+      _fromLeft = currentLeft;
+      _fromWidth = currentWidth;
+      _toLeft = targetRect.left;
+      _toWidth = targetRect.width;
+    });
+
+    _lensController.value = 0.0;
+    GlassMotion.animateSpring(
+      _lensController,
+      target: 1.0,
+      spring: GlassMotion.tactile,
+      reducedMotion: GlassMotion.shouldReduceMotion(context),
+    );
+  }
+
+  void _selectIndex(int index) {
+    if (!_isInteractive) {
+      return;
+    }
+    if (index < 0 || index >= widget.tabs.length) {
+      return;
+    }
+    final tab = widget.tabs[index];
+    if (!tab.enabled) {
+      return;
+    }
+    _focusNodes[index].requestFocus();
+    if (index == widget.selectedIndex) {
+      return;
+    }
+    if (GlassTheme.isTouchPlatform(context)) {
+      HapticFeedback.selectionClick();
+    }
+    widget.onChanged?.call(index);
+  }
+
+  void _stepSelection(int delta) {
+    if (!_isInteractive) {
+      return;
+    }
+    for (var step = 1; step <= widget.tabs.length; step++) {
+      final idx = (widget.selectedIndex + delta * step) % widget.tabs.length;
+      final wrapped = idx < 0 ? idx + widget.tabs.length : idx;
+      if (widget.tabs[wrapped].enabled) {
+        _focusNodes[wrapped].requestFocus();
+        _selectIndex(wrapped);
+        return;
+      }
+    }
+  }
+
+  void _handleScrub(Offset localPosition) {
+    if (!_isInteractive || _tabRects.isEmpty) {
+      return;
+    }
+    for (var i = 0; i < _tabRects.length; i++) {
+      final rect = _tabRects[i];
+      if (localPosition.dx >= rect.left && localPosition.dx <= rect.right) {
+        if (widget.tabs[i].enabled && i != widget.selectedIndex) {
+          _selectIndex(i);
+        }
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final height = GlassTheme.controlHeight(widget.size);
+    final lensHeight = height - _trackPadding * 2;
+    final safeIndex = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
+
+    return FocusTraversalGroup(
+      child: GlassSurface(
+        tier: GlassMaterialTier.subtle,
+        borderRadius: GlassRadii.pillRadius,
+        useBackdropGroup: widget.useBackdropGroup,
+        padding: const EdgeInsets.all(_trackPadding),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: _isInteractive
+              ? (details) {
+                  setState(() => _scrubbing = true);
+                  _handleScrub(details.localPosition);
+                }
+              : null,
+          onHorizontalDragUpdate: _isInteractive
+              ? (details) => _handleScrub(details.localPosition)
+              : null,
+          onHorizontalDragEnd: _isInteractive
+              ? (_) => setState(() => _scrubbing = false)
+              : null,
+          onHorizontalDragCancel: _isInteractive
+              ? () => setState(() => _scrubbing = false)
+              : null,
+          child: SizedBox(
+            height: lensHeight,
+            child: Stack(
+              key: _stackKey,
+              clipBehavior: Clip.none,
+              children: [
+                if (_tabRects.length == widget.tabs.length)
+                  AnimatedBuilder(
+                    animation: _lensController,
+                    builder: (context, _) {
+                      final t = _lensController.value;
+                      final travelProgress = (1.0 - (t - 0.5).abs() * 2)
+                          .clamp(0.0, 1.0);
+                      final travelSquash = theme.reducedMotion
+                          ? 0.0
+                          : (_scrubbing ? 1.0 : travelProgress);
+                      final left =
+                          (_fromLeft + (_toLeft - _fromLeft) * t) -
+                          travelSquash * 2;
+                      final width =
+                          (_fromWidth + (_toWidth - _fromWidth) * t) +
+                          travelSquash * 4;
+                      final top = travelSquash * 1.0;
+                      final h = (lensHeight - travelSquash * 2.0).clamp(
+                        20.0,
+                        lensHeight,
+                      );
+
+                      return Positioned(
+                        left: left,
+                        top: top,
+                        width: width.clamp(24.0, 2000.0),
+                        height: h,
+                        child: GlassSurface(
+                          tier: GlassMaterialTier.prominent,
+                          blurSigma: 12,
+                          borderRadius: GlassRadii.pillRadius,
+                          showShadow: false,
+                          borderColor: theme.isDark
+                              ? const Color(0x66FFFFFF)
+                              : Colors.white,
+                          child: const SizedBox.expand(),
+                        ),
+                      );
+                    },
+                  ),
+                Row(
+                  mainAxisSize: widget.expanded
+                      ? MainAxisSize.max
+                      : MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.tabs.length; i++)
+                      if (widget.expanded)
+                        Expanded(
+                          child: _buildTabItem(
+                            context,
+                            theme,
+                            i,
+                            i == safeIndex,
+                            lensHeight,
+                          ),
+                        )
+                      else
+                        _buildTabItem(
+                          context,
+                          theme,
+                          i,
+                          i == safeIndex,
+                          lensHeight,
+                        ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabItem(
+    BuildContext context,
+    GlassThemeData theme,
+    int index,
+    bool selected,
+    double height,
+  ) {
+    final tab = widget.tabs[index];
+    final active = _isInteractive && tab.enabled;
+    final focused =
+        _focusedIndex == index &&
+        active &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+
+    final ink = !widget.enabled || !tab.enabled
+        ? theme.disabledInk
+        : selected
+        ? theme.primaryInk
+        : theme.secondaryInk;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: active,
+      label: tab.semanticLabel ?? tab.label,
+      child: FocusableActionDetector(
+        enabled: active,
+        focusNode: _focusNodes[index],
+        mouseCursor: active
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.forbidden,
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.arrowLeft): _TabMoveIntent(-1),
+          SingleActivator(LogicalKeyboardKey.arrowRight): _TabMoveIntent(1),
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _selectIndex(index);
+              return null;
+            },
+          ),
+          _TabMoveIntent: CallbackAction<_TabMoveIntent>(
+            onInvoke: (intent) {
+              _stepSelection(intent.delta);
+              return null;
+            },
+          ),
+        },
+        onShowFocusHighlight: (hasFocus) {
+          setState(() => _focusedIndex = hasFocus ? index : null);
+        },
+        child: GestureDetector(
+          key: _tabKeys[index],
+          behavior: HitTestBehavior.opaque,
+          onTap: active ? () => _selectIndex(index) : null,
+          child: Container(
+            height: height,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.size == GlassControlSize.sm ? 12 : 16,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: GlassRadii.pillRadius,
+              border: focused
+                  ? Border.all(color: theme.focusRingColor, width: 2)
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (tab.icon != null) ...[
+                  Icon(tab.icon, size: 16, color: ink),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    tab.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: widget.size == GlassControlSize.sm ? 12.5 : 13.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabMoveIntent extends Intent {
+  const _TabMoveIntent(this.delta);
+  final int delta;
+}

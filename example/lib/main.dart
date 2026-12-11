@@ -1,45 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
+import 'src/gallery_shell.dart';
+import 'src/gallery_state.dart';
+
 void main() {
   runApp(const GalleryApp());
 }
 
-class GalleryApp extends StatelessWidget {
-  const GalleryApp({super.key});
+/// Interactive gallery application showcasing all 16 frosted glass components.
+class GalleryApp extends StatefulWidget {
+  const GalleryApp({
+    super.key,
+    this.initialThemeMode = ThemeMode.light,
+    this.initialBackdrop = GalleryBackdropKind.coastalMesh,
+    this.initialRouteId,
+  });
+
+  final ThemeMode initialThemeMode;
+  final GalleryBackdropKind initialBackdrop;
+  final String? initialRouteId;
+
+  @override
+  State<GalleryApp> createState() => _GalleryAppState();
+}
+
+class _GalleryAppState extends State<GalleryApp> {
+  late final GalleryController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = GalleryController(
+      initialThemeMode: widget.initialThemeMode,
+      initialBackdrop: widget.initialBackdrop,
+      initialRouteId: widget.initialRouteId,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Frosted Glass Gallery',
-      theme: ThemeData(colorSchemeSeed: Colors.teal),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.teal,
-        brightness: Brightness.dark,
-      ),
-      home: Scaffold(
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF27857A), Color(0xFF7099DA), Color(0xFFF0BA88)],
-            ),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final lightGlass = GlassThemeData.light(
+          reducedMotion: _controller.reducedMotion,
+        );
+        final darkGlass = GlassThemeData.dark(
+          reducedMotion: _controller.reducedMotion,
+        );
+
+        return MaterialApp(
+          title: 'Frosted Glass Gallery',
+          debugShowCheckedModeBanner: false,
+          themeMode: _controller.themeMode,
+          theme: ThemeData(
+            useMaterial3: true,
+            colorSchemeSeed: const Color(0xFF1F7A70),
+            brightness: Brightness.light,
+            extensions: [lightGlass],
           ),
-          child: Center(
-            child: GlassSurface(
-              tint: const Color(0xDDF6FAFA),
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Text(
-                  'Frosted Glass Gallery',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: const Color(0xFF152623),
-                  ),
-                ),
-              ),
-            ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            colorSchemeSeed: const Color(0xFF4EC4B6),
+            brightness: Brightness.dark,
+            extensions: [darkGlass],
           ),
-        ),
-      ),
+          home: GalleryShell(controller: _controller),
+        );
+      },
     );
   }
 }

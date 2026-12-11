@@ -1,0 +1,2693 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+import 'gallery_state.dart';
+
+/// Specification and builders for one gallery component entry.
+class ComponentSpec {
+  const ComponentSpec({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.verb,
+    required this.summary,
+    required this.buildLivePreview,
+    required this.buildStatesMatrix,
+    required this.buildInspector,
+    required this.buildSnippet,
+  });
+
+  final String id;
+  final String name;
+  final ComponentCategory category;
+  final String verb;
+  final String summary;
+  final Widget Function(BuildContext context, GalleryController controller)
+  buildLivePreview;
+  final Widget Function(BuildContext context, GalleryController controller)
+  buildStatesMatrix;
+  final List<Widget> Function(
+    BuildContext context,
+    GalleryController controller,
+  )
+  buildInspector;
+  final String Function(InspectorState state) buildSnippet;
+}
+
+/// All 16 public visual components exported by `package:frosted_glass`.
+final List<ComponentSpec> kComponentCatalog = [
+  // 1. GlassSurface
+  ComponentSpec(
+    id: 'surface',
+    name: 'GlassSurface',
+    category: ComponentCategory.surfaces,
+    verb: 'Frost',
+    summary:
+        'Bounded backdrop blur container with top specular rim and sharp foreground child.',
+    buildLivePreview: (context, controller) =>
+        _DraggableSurfaceStage(controller: controller, isCard: false),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          for (final tier in GlassMaterialTier.values)
+            _StateSpecimen(
+              label: tier.name.toUpperCase(),
+              child: GlassSurface(
+                tier: tier,
+                useBackdropGroup: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Text(
+                  '${tier.name} tier',
+                  style: TextStyle(
+                    color: tier == GlassMaterialTier.tinted
+                        ? GlassTheme.of(context).onAccent
+                        : GlassTheme.of(context).primaryInk,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          _StateSpecimen(
+            label: 'BLUR = 0',
+            child: GlassSurface(
+              blurSigma: 0,
+              useBackdropGroup: false,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Text(
+                'No BackdropFilter',
+                style: TextStyle(
+                  color: GlassTheme.of(context).primaryInk,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _TierSelector(controller: controller),
+      _BlurSlider(controller: controller),
+      _RadiusSlider(controller: controller),
+      _InspectorToggle(
+        label: 'Specular Rim',
+        value: controller.inspector.showSpecularRim,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.showSpecularRim = v),
+      ),
+      _InspectorToggle(
+        label: 'Drag Surface',
+        value: controller.inspector.dragSurface,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.dragSurface = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassSurface(
+  tier: GlassMaterialTier.${s.tier.name},
+  blurSigma: ${s.blurSigma.round()},
+  borderRadius: BorderRadius.circular(${s.borderRadius.round()}),
+  showSpecularRim: ${s.showSpecularRim},
+  padding: const EdgeInsets.all(20),
+  child: const Text('Bounded Frosted Pane'),
+)''',
+  ),
+
+  // 2. GlassCard
+  ComponentSpec(
+    id: 'card',
+    name: 'GlassCard',
+    category: ComponentCategory.surfaces,
+    verb: 'Hold',
+    summary:
+        'Structured frosted card with header/footer slots, hover sheen, and spring lift.',
+    buildLivePreview: (context, controller) =>
+        _DraggableSurfaceStage(controller: controller, isCard: true),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          const _StateSpecimen(
+            label: 'STATIC',
+            child: GlassCard(
+              useBackdropGroup: true,
+              padding: EdgeInsets.all(14),
+              child: Text('Static pane'),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'INTERACTIVE',
+            child: GlassCard(
+              useBackdropGroup: true,
+              padding: const EdgeInsets.all(14),
+              onTap: () => controller.toastController.show(
+                title: 'Card tapped',
+                tone: GlassTone.info,
+              ),
+              child: const Text('Tap or hover'),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'SELECTED',
+            child: GlassCard(
+              useBackdropGroup: true,
+              padding: const EdgeInsets.all(14),
+              selected: true,
+              onTap: () {},
+              child: const Text('Selected rim'),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: GlassCard(
+              useBackdropGroup: true,
+              padding: EdgeInsets.all(14),
+              enabled: false,
+              child: Text('Disabled'),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _TierSelector(controller: controller),
+      _BlurSlider(controller: controller),
+      _RadiusSlider(controller: controller),
+      _InspectorToggle(
+        label: 'Interactive',
+        value: controller.inspector.interactive,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.interactive = v),
+      ),
+      _InspectorToggle(
+        label: 'Selected',
+        value: controller.inspector.selected,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.selected = v),
+      ),
+      _InspectorToggle(
+        label: 'Drag Surface',
+        value: controller.inspector.dragSurface,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.dragSurface = v),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassCard(
+  tier: GlassMaterialTier.${s.tier.name},
+  blurSigma: ${s.blurSigma.round()},
+  borderRadius: BorderRadius.circular(${s.borderRadius.round()}),
+  selected: ${s.selected},
+  enabled: ${!s.disabled},
+  header: const Text('Coastal Telemetry'),
+  footer: const Text('Updated just now'),
+  onTap: ${s.interactive ? '() {}' : 'null'},
+  child: const Text('Sharp ink over bounded backdrop blur.'),
+)''',
+  ),
+
+  // 3. GlassButton
+  ComponentSpec(
+    id: 'button',
+    name: 'GlassButton',
+    category: ComponentCategory.actions,
+    verb: 'Press',
+    summary:
+        'Tactile frosted button with pointer hover sheen, snappy compression, and full keyboard support.',
+    buildLivePreview: (context, controller) {
+      final s = controller.inspector;
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: GlassButton(
+            variant: s.buttonVariant,
+            size: s.controlSize,
+            expanded: s.expanded,
+            leading: s.showLeadingIcon
+                ? const Icon(Icons.auto_awesome_rounded, size: 18)
+                : null,
+            onPressed: s.disabled
+                ? null
+                : () => controller.toastController.show(
+                    title: 'GlassButton pressed',
+                    message: 'Variant: ${s.buttonVariant.name}',
+                    tone: GlassTone.accent,
+                  ),
+            child: const Text('Deploy Glass'),
+          ),
+        ),
+      );
+    },
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'TINTED',
+            child: GlassButton(
+              variant: GlassButtonVariant.tinted,
+              useBackdropGroup: true,
+              onPressed: () {},
+              child: const Text('Primary'),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'REGULAR',
+            child: GlassButton(
+              variant: GlassButtonVariant.regular,
+              useBackdropGroup: true,
+              onPressed: () {},
+              child: const Text('Regular'),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'SUBTLE',
+            child: GlassButton(
+              variant: GlassButtonVariant.subtle,
+              useBackdropGroup: true,
+              onPressed: () {},
+              child: const Text('Subtle'),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: GlassButton(
+              variant: GlassButtonVariant.regular,
+              useBackdropGroup: true,
+              onPressed: null,
+              child: Text('Disabled'),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _VariantSelector(controller: controller),
+      _SizeSelector(controller: controller),
+      _InspectorToggle(
+        label: 'Leading Icon',
+        value: controller.inspector.showLeadingIcon,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.showLeadingIcon = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Full Width',
+        value: controller.inspector.expanded,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.expanded = v),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassButton(
+  variant: GlassButtonVariant.${s.buttonVariant.name},
+  size: GlassControlSize.${s.controlSize.name},
+  expanded: ${s.expanded},
+  ${s.showLeadingIcon ? 'leading: const Icon(Icons.auto_awesome_rounded, size: 18),' : '// leading: null,'}
+  onPressed: ${s.disabled ? 'null' : '() {}'},
+  child: const Text('Deploy Glass'),
+)''',
+  ),
+
+  // 4. GlassActionButton
+  ComponentSpec(
+    id: 'action-button',
+    name: 'GlassActionButton',
+    category: ComponentCategory.actions,
+    verb: 'Merge',
+    summary:
+        'Async morphing CTA whose droplet pill merges into a busy spinner and blocks re-entry.',
+    buildLivePreview: (context, controller) =>
+        _ActionButtonDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          for (final st in GlassActionState.values)
+            _StateSpecimen(
+              label: st.name.toUpperCase(),
+              child: GlassActionButton(
+                state: st,
+                useBackdropGroup: true,
+                idleLabel: 'Publish',
+                busyLabel: 'Publishing…',
+                successLabel: 'Published ✓',
+                errorLabel: 'Failed · Retry',
+                onPressed: () {},
+              ),
+            ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: GlassActionButton(
+              state: GlassActionState.idle,
+              useBackdropGroup: true,
+              enabled: false,
+              idleLabel: 'Disabled',
+              onPressed: null,
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _SizeSelector(controller: controller),
+      _InspectorToggle(
+        label: 'Simulated Success',
+        value: controller.inspector.actionOutcomeSuccess,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.actionOutcomeSuccess = v,
+        ),
+      ),
+      _InspectorChoice<GlassActionState?>(
+        label: 'Forced State',
+        value: controller.inspector.forcedActionState,
+        options: const [
+          (null, 'Live'),
+          (GlassActionState.idle, 'Idle'),
+          (GlassActionState.busy, 'Busy'),
+          (GlassActionState.success, 'Success'),
+          (GlassActionState.error, 'Error'),
+        ],
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.forcedActionState = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassActionButton(
+  state: GlassActionState.${(s.forcedActionState ?? GlassActionState.idle).name},
+  size: GlassControlSize.${s.controlSize.name},
+  enabled: ${!s.disabled},
+  idleLabel: 'Publish Build',
+  busyLabel: 'Publishing…',
+  successLabel: 'Published ✓',
+  errorLabel: 'Retry',
+  onPressed: ${s.disabled ? 'null' : '() {}'},
+)''',
+  ),
+
+  // 5. GlassButtonGroup
+  ComponentSpec(
+    id: 'button-group',
+    name: 'GlassButtonGroup',
+    category: ComponentCategory.actions,
+    verb: 'Share',
+    summary:
+        'Unified continuous glass toolbar sharing hairline dividers, hover sheen, and roving arrow focus.',
+    buildLivePreview: (context, controller) =>
+        _ButtonGroupDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'HORIZONTAL',
+            child: GlassButtonGroup(
+              useBackdropGroup: true,
+              items: [
+                GlassButtonGroupItem(
+                  icon: Icons.tune_rounded,
+                  label: 'Tune',
+                  selected: true,
+                  onPressed: () {},
+                ),
+                GlassButtonGroupItem(
+                  icon: Icons.layers_outlined,
+                  label: 'Layers',
+                  onPressed: () {},
+                ),
+                const GlassButtonGroupItem(
+                  icon: Icons.lock_outline_rounded,
+                  label: 'Locked',
+                  enabled: false,
+                ),
+              ],
+            ),
+          ),
+          _StateSpecimen(
+            label: 'VERTICAL',
+            child: GlassButtonGroup(
+              useBackdropGroup: true,
+              axis: Axis.vertical,
+              size: GlassControlSize.sm,
+              items: [
+                GlassButtonGroupItem(
+                  icon: Icons.wb_sunny_outlined,
+                  label: 'Light',
+                  selected: true,
+                  onPressed: () {},
+                ),
+                GlassButtonGroupItem(
+                  icon: Icons.nights_stay_outlined,
+                  label: 'Dark',
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _SizeSelector(controller: controller),
+      _InspectorToggle(
+        label: 'Vertical Axis',
+        value: controller.inspector.groupVertical,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.groupVertical = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Icon Only',
+        value: controller.inspector.groupIconOnly,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.groupIconOnly = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled Item',
+        value: controller.inspector.groupDisabledItem,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.groupDisabledItem = v,
+        ),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassButtonGroup(
+  axis: Axis.${s.groupVertical ? 'vertical' : 'horizontal'},
+  size: GlassControlSize.${s.controlSize.name},
+  items: [
+    GlassButtonGroupItem(
+      icon: Icons.auto_fix_high_rounded,
+      ${s.groupIconOnly ? '' : "label: 'Align',"}
+      selected: true,
+      onPressed: () {},
+    ),
+    GlassButtonGroupItem(
+      icon: Icons.layers_rounded,
+      ${s.groupIconOnly ? '' : "label: 'Stack',"}
+      onPressed: () {},
+    ),
+    GlassButtonGroupItem(
+      icon: Icons.share_rounded,
+      ${s.groupIconOnly ? '' : "label: 'Share',"}
+      enabled: ${!s.groupDisabledItem},
+      onPressed: () {},
+    ),
+  ],
+)''',
+  ),
+
+  // 6. GlassSlideToConfirm
+  ComponentSpec(
+    id: 'slide-to-confirm',
+    name: 'GlassSlideToConfirm',
+    category: ComponentCategory.actions,
+    verb: 'Drag',
+    summary:
+        'Slide-to-confirm track with rubber-band snap-back, async exception recovery, and re-entry lock.',
+    buildLivePreview: (context, controller) =>
+        _SlideToConfirmDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'IDLE',
+            child: SizedBox(
+              width: 240,
+              child: GlassSlideToConfirm(
+                useBackdropGroup: true,
+                label: 'Slide to confirm',
+                onConfirmed: () {},
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'CONFIRMING',
+            child: SizedBox(
+              width: 240,
+              child: GlassSlideToConfirm(
+                useBackdropGroup: true,
+                label: 'Slide',
+                state: GlassSlideState.confirming,
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'CONFIRMED',
+            child: SizedBox(
+              width: 240,
+              child: GlassSlideToConfirm(
+                useBackdropGroup: true,
+                label: 'Slide',
+                state: GlassSlideState.confirmed,
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: SizedBox(
+              width: 240,
+              child: GlassSlideToConfirm(
+                useBackdropGroup: true,
+                label: 'Disabled track',
+                enabled: false,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorToggle(
+        label: 'Async Delay (1.1s)',
+        value: controller.inspector.slideAsyncDelay,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.slideAsyncDelay = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Simulate Error',
+        value: controller.inspector.slideSimulateError,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.slideSimulateError = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassSlideToConfirm(
+  label: 'Slide to deploy release',
+  confirmingLabel: 'Deploying…',
+  confirmedLabel: 'Deployed ✓',
+  enabled: ${!s.disabled},
+  onConfirmed: () async {
+    ${s.slideAsyncDelay ? 'await Future<void>.delayed(const Duration(seconds: 1));' : '// Perform confirmation work'}
+  },
+)''',
+  ),
+
+  // 7. GlassSegmentedTabs
+  ComponentSpec(
+    id: 'segmented-tabs',
+    name: 'GlassSegmentedTabs',
+    category: ComponentCategory.selection,
+    verb: 'Travel',
+    summary:
+        'Spring-driven floating frosted lens supporting tap, drag-scrubbing, and keyboard arrows.',
+    buildLivePreview: (context, controller) =>
+        _SegmentedTabsDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: '2 SEGMENTS',
+            child: GlassSegmentedTabs(
+              useBackdropGroup: true,
+              selectedIndex: 0,
+              onChanged: (_) {},
+              tabs: const [
+                GlassTabItem(label: 'Preview'),
+                GlassTabItem(label: 'Specs'),
+              ],
+            ),
+          ),
+          _StateSpecimen(
+            label: '3 SEGMENTS + ICONS',
+            child: GlassSegmentedTabs(
+              useBackdropGroup: true,
+              selectedIndex: 1,
+              onChanged: (_) {},
+              tabs: const [
+                GlassTabItem(label: 'Frost', icon: Icons.blur_on_rounded),
+                GlassTabItem(label: 'Motion', icon: Icons.waves_rounded),
+                GlassTabItem(label: 'Code', icon: Icons.code_rounded),
+              ],
+            ),
+          ),
+          _StateSpecimen(
+            label: 'DISABLED',
+            child: GlassSegmentedTabs(
+              useBackdropGroup: true,
+              enabled: false,
+              selectedIndex: 0,
+              onChanged: (_) {},
+              tabs: const [
+                GlassTabItem(label: 'Locked'),
+                GlassTabItem(label: 'State'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _SizeSelector(controller: controller),
+      _InspectorChoice<int>(
+        label: 'Tab Count',
+        value: controller.inspector.tabCount,
+        options: const [(2, '2'), (3, '3'), (4, '4')],
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.tabCount = v),
+      ),
+      _InspectorToggle(
+        label: 'Show Icons',
+        value: controller.inspector.tabIcons,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.tabIcons = v),
+      ),
+      _InspectorToggle(
+        label: 'Expanded Width',
+        value: controller.inspector.expanded,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.expanded = v),
+      ),
+      _InspectorToggle(
+        label: 'Disable Last Tab',
+        value: controller.inspector.tabDisabledItem,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.tabDisabledItem = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassSegmentedTabs(
+  size: GlassControlSize.${s.controlSize.name},
+  expanded: ${s.expanded},
+  enabled: ${!s.disabled},
+  selectedIndex: 0,
+  onChanged: (index) {},
+  tabs: const [
+    GlassTabItem(label: 'Preview'${s.tabIcons ? ', icon: Icons.visibility_outlined' : ''}),
+    GlassTabItem(label: 'Motion'${s.tabIcons ? ', icon: Icons.waves_rounded' : ''}),
+    ${s.tabCount >= 3 ? "GlassTabItem(label: 'Tokens'${s.tabIcons ? ', icon: Icons.palette_outlined' : ''}${s.tabDisabledItem && s.tabCount == 3 ? ', enabled: false' : ''})," : ''}
+    ${s.tabCount >= 4 ? "GlassTabItem(label: 'Specs'${s.tabIcons ? ', icon: Icons.tune_rounded' : ''}${s.tabDisabledItem ? ', enabled: false' : ''})," : ''}
+  ],
+)''',
+  ),
+
+  // 8. GlassSwitch
+  ComponentSpec(
+    id: 'switch',
+    name: 'GlassSwitch',
+    category: ComponentCategory.selection,
+    verb: 'Flip',
+    summary:
+        'Frosted toggle switch whose glass thumb stretches horizontally mid-travel.',
+    buildLivePreview: (context, controller) =>
+        _SwitchDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'OFF',
+            child: GlassSwitch(
+              useBackdropGroup: true,
+              value: false,
+              onChanged: (_) {},
+              label: 'Off',
+            ),
+          ),
+          _StateSpecimen(
+            label: 'ON',
+            child: GlassSwitch(
+              useBackdropGroup: true,
+              value: true,
+              onChanged: (_) {},
+              label: 'On',
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED OFF',
+            child: GlassSwitch(
+              useBackdropGroup: true,
+              value: false,
+              enabled: false,
+              onChanged: null,
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED ON',
+            child: GlassSwitch(
+              useBackdropGroup: true,
+              value: true,
+              enabled: false,
+              onChanged: null,
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorToggle(
+        label: 'Show Label',
+        value: controller.inspector.switchWithLabel,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.switchWithLabel = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassSwitch(
+  value: true,
+  enabled: ${!s.disabled},
+  ${s.switchWithLabel ? "label: 'Bounded backdrop blur'," : '// label: null,'}
+  onChanged: ${s.disabled ? 'null' : '(value) {}'},
+)''',
+  ),
+
+  // 9. GlassCheckbox
+  ComponentSpec(
+    id: 'checkbox',
+    name: 'GlassCheckbox',
+    category: ComponentCategory.selection,
+    verb: 'Tick',
+    summary:
+        'Frosted cap with custom-drawn animated checkmark, tristate dash, and spring pop.',
+    buildLivePreview: (context, controller) =>
+        _CheckboxDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'UNCHECKED',
+            child: GlassCheckbox(
+              useBackdropGroup: true,
+              value: false,
+              onChanged: (_) {},
+              label: 'Unchecked',
+            ),
+          ),
+          _StateSpecimen(
+            label: 'CHECKED',
+            child: GlassCheckbox(
+              useBackdropGroup: true,
+              value: true,
+              onChanged: (_) {},
+              label: 'Checked',
+            ),
+          ),
+          _StateSpecimen(
+            label: 'INDETERMINATE',
+            child: GlassCheckbox(
+              useBackdropGroup: true,
+              tristate: true,
+              value: null,
+              onChanged: (_) {},
+              label: 'Mixed',
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: GlassCheckbox(
+              useBackdropGroup: true,
+              value: true,
+              enabled: false,
+              onChanged: null,
+              label: 'Disabled',
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorToggle(
+        label: 'Tristate',
+        value: controller.inspector.checkboxTristate,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.checkboxTristate = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Show Label',
+        value: controller.inspector.checkboxWithLabel,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.checkboxWithLabel = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassCheckbox(
+  value: ${s.checkboxTristate ? 'null' : 'true'},
+  tristate: ${s.checkboxTristate},
+  enabled: ${!s.disabled},
+  ${s.checkboxWithLabel ? "label: 'Enable specular rim'," : '// label: null,'}
+  onChanged: ${s.disabled ? 'null' : '(value) {}'},
+)''',
+  ),
+
+  // 10. GlassSelect
+  ComponentSpec(
+    id: 'select',
+    name: 'GlassSelect',
+    category: ComponentCategory.selection,
+    verb: 'Stretch',
+    summary:
+        'Anchored prominent frosted dropdown menu with viewport-aware flip and arrow navigation.',
+    buildLivePreview: (context, controller) =>
+        _SelectDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'PLACEHOLDER',
+            child: SizedBox(
+              width: 220,
+              child: GlassSelect<String>(
+                useBackdropGroup: true,
+                value: null,
+                placeholder: 'Choose backdrop',
+                onChanged: (_) {},
+                items: const [
+                  GlassSelectItem(value: 'coastal', label: 'Coastal Mesh'),
+                  GlassSelectItem(value: 'aurora', label: 'Drift Aurora'),
+                ],
+              ),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'SELECTED',
+            child: SizedBox(
+              width: 220,
+              child: GlassSelect<String>(
+                useBackdropGroup: true,
+                value: 'coastal',
+                onChanged: (_) {},
+                items: const [
+                  GlassSelectItem(
+                    value: 'coastal',
+                    label: 'Coastal Mesh',
+                    leading: Icon(Icons.waves_rounded),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'ERROR',
+            child: SizedBox(
+              width: 220,
+              child: GlassSelect<String>(
+                useBackdropGroup: true,
+                value: null,
+                errorText: 'Selection required',
+                onChanged: (_) {},
+                items: const [
+                  GlassSelectItem(value: 'a', label: 'Option A'),
+                ],
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: SizedBox(
+              width: 220,
+              child: GlassSelect<String>(
+                useBackdropGroup: true,
+                value: 'coastal',
+                enabled: false,
+                onChanged: null,
+                items: [
+                  GlassSelectItem(value: 'coastal', label: 'Disabled'),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorToggle(
+        label: 'Leading Icons',
+        value: controller.inspector.selectLeadingIcons,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.selectLeadingIcons = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Error State',
+        value: controller.inspector.selectHasError,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.selectHasError = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassSelect<String>(
+  label: 'Target Runtime',
+  value: 'impeller',
+  enabled: ${!s.disabled},
+  ${s.selectHasError ? "errorText: 'Please choose a supported renderer'," : '// errorText: null,'}
+  onChanged: ${s.disabled ? 'null' : '(value) {}'},
+  items: const [
+    GlassSelectItem(value: 'impeller', label: 'Impeller Metal/Vulkan'${s.selectLeadingIcons ? ', leading: Icon(Icons.bolt_rounded)' : ''}),
+    GlassSelectItem(value: 'canvaskit', label: 'Web CanvasKit'${s.selectLeadingIcons ? ', leading: Icon(Icons.public_rounded)' : ''}),
+    GlassSelectItem(value: 'skia', label: 'Skia Desktop'${s.selectLeadingIcons ? ', leading: Icon(Icons.desktop_mac_rounded)' : ''}),
+  ],
+)''',
+  ),
+
+  // 11. GlassTextField
+  ComponentSpec(
+    id: 'text-field',
+    name: 'GlassTextField',
+    category: ComponentCategory.inputs,
+    verb: 'Type',
+    summary:
+        'Frosted input well with animated focus rim, morphing clear pill, and damped error shake.',
+    buildLivePreview: (context, controller) =>
+        _TextFieldDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          const _StateSpecimen(
+            label: 'EMPTY',
+            child: SizedBox(
+              width: 220,
+              child: GlassTextField(
+                useBackdropGroup: true,
+                hintText: 'Project slug',
+              ),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'FILLED + CLEAR',
+            child: SizedBox(
+              width: 220,
+              child: GlassTextField(
+                useBackdropGroup: true,
+                controller: TextEditingController(text: 'coastal-frost'),
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'ERROR',
+            child: SizedBox(
+              width: 220,
+              child: GlassTextField(
+                useBackdropGroup: true,
+                hintText: 'API key',
+                errorText: 'Minimum 8 characters',
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: SizedBox(
+              width: 220,
+              child: GlassTextField(
+                useBackdropGroup: true,
+                hintText: 'Read-only field',
+                enabled: false,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorToggle(
+        label: 'Prefix Icon',
+        value: controller.inspector.textPrefixIcon,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.textPrefixIcon = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Clear Button',
+        value: controller.inspector.textClearButton,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.textClearButton = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Obscure Text',
+        value: controller.inspector.textObscure,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.textObscure = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Error State',
+        value: controller.inspector.textHasError,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.textHasError = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassTextField(
+  label: 'Workspace Alias',
+  hintText: 'coastal-frost-ui',
+  ${s.textPrefixIcon ? 'prefixIcon: const Icon(Icons.alternate_email_rounded),' : '// prefixIcon: null,'}
+  showClearButton: ${s.textClearButton},
+  obscureText: ${s.textObscure},
+  enabled: ${!s.disabled},
+  ${s.textHasError ? "errorText: 'Alias contains invalid characters'," : '// errorText: null,'}
+  onChanged: (value) {},
+)''',
+  ),
+
+  // 12. GlassSlider
+  ComponentSpec(
+    id: 'slider',
+    name: 'GlassSlider',
+    category: ComponentCategory.inputs,
+    verb: 'Slide',
+    summary:
+        'Frosted slider track with lens-expanding thumb, tabular value bubble, and discrete ticks.',
+    buildLivePreview: (context, controller) =>
+        _SliderDemo(controller: controller),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'CONTINUOUS',
+            child: SizedBox(
+              width: 220,
+              child: GlassSlider(
+                useBackdropGroup: true,
+                value: 0.68,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'DISCRETE (5)',
+            child: SizedBox(
+              width: 220,
+              child: GlassSlider(
+                useBackdropGroup: true,
+                value: 60,
+                min: 0,
+                max: 100,
+                divisions: 5,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+          const _StateSpecimen(
+            label: 'DISABLED',
+            child: SizedBox(
+              width: 220,
+              child: GlassSlider(
+                useBackdropGroup: true,
+                value: 0.4,
+                enabled: false,
+                onChanged: null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorToggle(
+        label: 'Discrete Steps (5)',
+        value: controller.inspector.sliderDiscrete,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.sliderDiscrete = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Value Bubble',
+        value: controller.inspector.sliderValueBubble,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.sliderValueBubble = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Disabled',
+        value: controller.inspector.disabled,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.disabled = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassSlider(
+  value: ${s.sliderDiscrete ? '60' : '0.68'},
+  min: 0,
+  max: ${s.sliderDiscrete ? '100' : '1.0'},
+  ${s.sliderDiscrete ? 'divisions: 5,' : '// divisions: null,'}
+  showValueBubble: ${s.sliderValueBubble},
+  enabled: ${!s.disabled},
+  onChanged: ${s.disabled ? 'null' : '(value) {}'},
+)''',
+  ),
+
+  // 13. GlassBadge
+  ComponentSpec(
+    id: 'badge',
+    name: 'GlassBadge',
+    category: ComponentCategory.overlays,
+    verb: 'Flow',
+    summary:
+        'Compact frosted pill badge with semantic accent tones and optional pulsing status dot.',
+    buildLivePreview: (context, controller) {
+      final s = controller.inspector;
+      return Center(
+        child: GlassBadge(
+          label: 'Coastal Release 1.0',
+          tone: s.badgeTone,
+          size: s.controlSize == GlassControlSize.lg
+              ? GlassControlSize.md
+              : s.controlSize,
+          showDot: s.badgeDot,
+          pulseDot: s.badgePulse,
+          leadingIcon: s.badgeIcon ? Icons.verified_rounded : null,
+        ),
+      );
+    },
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: const _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'NEUTRAL',
+            child: GlassBadge(
+              label: 'Neutral',
+              tone: GlassTone.neutral,
+              useBackdropGroup: true,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'ACCENT + PULSE',
+            child: GlassBadge(
+              label: 'Live',
+              tone: GlassTone.accent,
+              showDot: true,
+              pulseDot: true,
+              useBackdropGroup: true,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'SUCCESS',
+            child: GlassBadge(
+              label: 'Healthy',
+              tone: GlassTone.success,
+              showDot: true,
+              useBackdropGroup: true,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'WARNING',
+            child: GlassBadge(
+              label: 'Pending',
+              tone: GlassTone.warning,
+              leadingIcon: Icons.schedule_rounded,
+              useBackdropGroup: true,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'DANGER',
+            child: GlassBadge(
+              label: 'Blocked',
+              tone: GlassTone.danger,
+              showDot: true,
+              useBackdropGroup: true,
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      _InspectorChoice<GlassTone>(
+        label: 'Tone',
+        value: controller.inspector.badgeTone,
+        options: const [
+          (GlassTone.neutral, 'Neutral'),
+          (GlassTone.accent, 'Accent'),
+          (GlassTone.success, 'Success'),
+          (GlassTone.warning, 'Warning'),
+          (GlassTone.danger, 'Danger'),
+          (GlassTone.info, 'Info'),
+        ],
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.badgeTone = v),
+      ),
+      _SizeSelector(controller: controller),
+      _InspectorToggle(
+        label: 'Status Dot',
+        value: controller.inspector.badgeDot,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.badgeDot = v),
+      ),
+      _InspectorToggle(
+        label: 'Pulse Dot',
+        value: controller.inspector.badgePulse,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.badgePulse = v),
+      ),
+      _InspectorToggle(
+        label: 'Leading Icon',
+        value: controller.inspector.badgeIcon,
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.badgeIcon = v),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+GlassBadge(
+  label: 'Coastal Release 1.0',
+  tone: GlassTone.${s.badgeTone.name},
+  size: GlassControlSize.${s.controlSize == GlassControlSize.lg ? 'md' : s.controlSize.name},
+  showDot: ${s.badgeDot},
+  pulseDot: ${s.badgePulse},
+  ${s.badgeIcon ? 'leadingIcon: Icons.verified_rounded,' : '// leadingIcon: null,'}
+)''',
+  ),
+
+  // 14. GlassDialog
+  ComponentSpec(
+    id: 'dialog',
+    name: 'GlassDialog',
+    category: ComponentCategory.overlays,
+    verb: 'Rise',
+    summary:
+        'Prominent frosted modal dialog pane rising over a lightly blurred barrier scrim.',
+    buildLivePreview: (context, controller) => Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassDialog(
+              maxWidth: 380,
+              title: const Text('Promote Coastal Build'),
+              content: const Text(
+                'This inline GlassDialog specimen sits directly over the active backdrop. Launch the modal version to inspect the blurred barrier scrim.',
+              ),
+              actions: [
+                GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: GlassButtonVariant.subtle,
+                  onPressed: () => controller.toastController.show(
+                    title: 'Inline cancel tapped',
+                    tone: GlassTone.neutral,
+                  ),
+                  child: const Text('Dismiss'),
+                ),
+                GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: GlassButtonVariant.tinted,
+                  onPressed: () {
+                    unawaited(
+                      showGlassDialog<void>(
+                        context: context,
+                        title: const Text('Frosted Modal Dialog'),
+                        content: const Text(
+                          'Press Escape or tap outside the prominent frosted pane to dismiss.',
+                        ),
+                        actions: [
+                          GlassButton(
+                            size: GlassControlSize.sm,
+                            variant: GlassButtonVariant.subtle,
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Cancel'),
+                          ),
+                          GlassButton(
+                            size: GlassControlSize.sm,
+                            variant: GlassButtonVariant.tinted,
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                              controller.toastController.show(
+                                title: 'Modal confirmed',
+                                tone: GlassTone.success,
+                              );
+                            },
+                            child: const Text('Confirm'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  child: const Text('Launch Modal Dialog'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'STANDARD',
+            child: GlassDialog(
+              maxWidth: 250,
+              title: const Text('Sync Complete'),
+              content: const Text('All 16 components verified.'),
+              actions: [
+                GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: GlassButtonVariant.tinted,
+                  onPressed: () {},
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
+          ),
+          _StateSpecimen(
+            label: 'DESTRUCTIVE',
+            child: GlassDialog(
+              maxWidth: 250,
+              title: const Text('Revoke Token'),
+              content: const Text('Clients must re-authenticate.'),
+              actions: [
+                GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: GlassButtonVariant.subtle,
+                  onPressed: () {},
+                  child: const Text('Keep'),
+                ),
+                GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: GlassButtonVariant.tinted,
+                  onPressed: () {},
+                  child: const Text('Revoke'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: GlassButton(
+          expanded: true,
+          variant: GlassButtonVariant.tinted,
+          onPressed: () => showGlassDialog<void>(
+            context: context,
+            title: const Text('Frosted Modal Dialog'),
+            content: const Text(
+              'Prominent glass modal with gentle rise spring and Escape dismissal.',
+            ),
+            actions: [
+              GlassButton(
+                size: GlassControlSize.sm,
+                variant: GlassButtonVariant.tinted,
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+          child: const Text('Launch Modal Dialog'),
+        ),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+await showGlassDialog<void>(
+  context: context,
+  title: const Text('Promote Coastal Build'),
+  content: const Text('Publish frosted components to production.'),
+  actions: [
+    GlassButton(
+      size: GlassControlSize.sm,
+      variant: GlassButtonVariant.subtle,
+      onPressed: () => Navigator.of(context).pop(),
+      child: const Text('Cancel'),
+    ),
+    GlassButton(
+      size: GlassControlSize.sm,
+      variant: GlassButtonVariant.tinted,
+      onPressed: () => Navigator.of(context).pop(),
+      child: const Text('Confirm'),
+    ),
+  ],
+);''',
+  ),
+
+  // 15. GlassSheet
+  ComponentSpec(
+    id: 'sheet',
+    name: 'GlassSheet',
+    category: ComponentCategory.overlays,
+    verb: 'Unfold',
+    summary:
+        'Prominent frosted bottom or side sheet with drag handle, rubber-band rebound, and flick dismiss.',
+    buildLivePreview: (context, controller) => Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: [
+                GlassButton(
+                  variant: GlassButtonVariant.tinted,
+                  leading: const Icon(Icons.vertical_align_bottom_rounded),
+                  onPressed: () => showGlassSheet<void>(
+                    context: context,
+                    side: GlassSheetSide.bottom,
+                    title: const Text('Bottom Frosted Sheet'),
+                    builder: (sheetCtx) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Drag the top handle downward past 35% to dismiss, or pull upward for rubber-band rebound.',
+                        ),
+                        const SizedBox(height: 16),
+                        GlassButton(
+                          variant: GlassButtonVariant.tinted,
+                          onPressed: () => Navigator.of(sheetCtx).pop(),
+                          child: const Text('Done'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child: const Text('Open Bottom Sheet'),
+                ),
+                GlassButton(
+                  variant: GlassButtonVariant.regular,
+                  leading: const Icon(Icons.dock_rounded),
+                  onPressed: () => showGlassSheet<void>(
+                    context: context,
+                    side: GlassSheetSide.trailing,
+                    title: const Text('Side Inspector Sheet'),
+                    builder: (sheetCtx) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Side sheet anchored to the trailing edge on wide viewports.',
+                        ),
+                        const SizedBox(height: 16),
+                        GlassButton(
+                          variant: GlassButtonVariant.tinted,
+                          onPressed: () => Navigator.of(sheetCtx).pop(),
+                          child: const Text('Close Sheet'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child: const Text('Open Side Sheet'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 340,
+              child: GlassSheet(
+                title: const Text('Inline Bottom Sheet'),
+                onDismissRequested: () => controller.toastController.show(
+                  title: 'Sheet drag threshold reached',
+                  tone: GlassTone.info,
+                ),
+                child: const Text(
+                  'Grab the pill handle above to test 1:1 downward drag and 0.25x upward rubber-band resistance.',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+    buildStatesMatrix: (context, controller) => const _StateGrid(
+      children: [
+        _StateSpecimen(
+          label: 'BOTTOM SHEET',
+          child: SizedBox(
+            width: 240,
+            child: GlassSheet(
+              title: Text('Bottom'),
+              child: Text('Drag handle & rubber band.'),
+            ),
+          ),
+        ),
+        _StateSpecimen(
+          label: 'SIDE SHEET',
+          child: SizedBox(
+            width: 240,
+            height: 140,
+            child: GlassSheet(
+              side: GlassSheetSide.trailing,
+              title: Text('Trailing'),
+              child: Text('Anchored right pane.'),
+            ),
+          ),
+        ),
+      ],
+    ),
+    buildInspector: (context, controller) => [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: GlassButton(
+          expanded: true,
+          variant: GlassButtonVariant.tinted,
+          onPressed: () => showGlassSheet<void>(
+            context: context,
+            side: GlassSheetSide.bottom,
+            title: const Text('Bottom Frosted Sheet'),
+            builder: (ctx) => GlassButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Dismiss'),
+            ),
+          ),
+          child: const Text('Open Bottom Sheet'),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: GlassButton(
+          expanded: true,
+          onPressed: () => showGlassSheet<void>(
+            context: context,
+            side: GlassSheetSide.trailing,
+            title: const Text('Side Sheet'),
+            builder: (ctx) => GlassButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Dismiss'),
+            ),
+          ),
+          child: const Text('Open Side Sheet'),
+        ),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+await showGlassSheet<void>(
+  context: context,
+  side: GlassSheetSide.bottom,
+  title: const Text('Display Settings'),
+  builder: (sheetContext) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Text('Drag handle downward to dismiss.'),
+      const SizedBox(height: 16),
+      GlassButton(
+        onPressed: () => Navigator.of(sheetContext).pop(),
+        child: const Text('Done'),
+      ),
+    ],
+  ),
+);''',
+  ),
+
+  // 16. GlassToast
+  ComponentSpec(
+    id: 'toast',
+    name: 'GlassToast',
+    category: ComponentCategory.overlays,
+    verb: 'Arrive',
+    summary:
+        'Stacked prominent frosted toast notifications with auto-dismiss progress hairline and swipe-to-dismiss.',
+    buildLivePreview: (context, controller) => Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: [
+                GlassButton(
+                  variant: GlassButtonVariant.tinted,
+                  leading: const Icon(Icons.notifications_active_outlined),
+                  onPressed: () => controller.toastController.show(
+                    title: 'Snippet synced',
+                    message: 'Swipe horizontally or wait for auto-dismiss.',
+                    tone: GlassTone.success,
+                    actionLabel: 'Undo',
+                    onAction: () => controller.toastController.clear(),
+                  ),
+                  child: const Text('Show Toast'),
+                ),
+                GlassButton(
+                  variant: GlassButtonVariant.regular,
+                  leading: const Icon(Icons.layers_rounded),
+                  onPressed: () {
+                    controller.toastController.show(
+                      title: '1. Backdrop calibrated',
+                      tone: GlassTone.info,
+                    );
+                    controller.toastController.show(
+                      title: '2. High contrast checked',
+                      tone: GlassTone.warning,
+                    );
+                    controller.toastController.show(
+                      title: '3. Stack ready',
+                      message: 'Up to 3 toasts stack cleanly.',
+                      tone: GlassTone.success,
+                    );
+                  },
+                  child: const Text('Stack 3 Toasts'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const GlassToast(
+              title: 'Inline Toast Specimen',
+              message: 'Prominent frosted glass with live status tone.',
+              tone: GlassTone.accent,
+            ),
+          ],
+        ),
+      ),
+    ),
+    buildStatesMatrix: (context, controller) => BackdropGroup(
+      child: const _StateGrid(
+        children: [
+          _StateSpecimen(
+            label: 'INFO',
+            child: GlassToast(
+              maxWidth: 260,
+              title: 'Info notice',
+              message: 'Backdrop blur active.',
+              tone: GlassTone.info,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'SUCCESS',
+            child: GlassToast(
+              maxWidth: 260,
+              title: 'Build verified',
+              message: 'Zero analyzer issues.',
+              tone: GlassTone.success,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'WARNING',
+            child: GlassToast(
+              maxWidth: 260,
+              title: 'High sigma warning',
+              message: 'Keep sigma <= 28.',
+              tone: GlassTone.warning,
+            ),
+          ),
+          _StateSpecimen(
+            label: 'DANGER',
+            child: GlassToast(
+              maxWidth: 260,
+              title: 'Network timeout',
+              message: 'Retry slide confirmation.',
+              tone: GlassTone.danger,
+            ),
+          ),
+        ],
+      ),
+    ),
+    buildInspector: (context, controller) => [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: GlassButton(
+          expanded: true,
+          variant: GlassButtonVariant.tinted,
+          onPressed: () => controller.toastController.show(
+            title: 'Frosted notification',
+            message: 'Auto-dismisses in 4 seconds.',
+            tone: GlassTone.success,
+          ),
+          child: const Text('Trigger Toast'),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: GlassButton(
+          expanded: true,
+          onPressed: () => controller.toastController.clear(),
+          child: const Text('Clear Active Toasts'),
+        ),
+      ),
+    ],
+    buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+
+final toastController = GlassToastController();
+
+toastController.show(
+  title: 'Deployment complete',
+  message: 'All six platform runners generated.',
+  tone: GlassTone.success,
+  actionLabel: 'View',
+  onAction: () {},
+);''',
+  ),
+];
+
+/// Looks up a component specification by route ID.
+ComponentSpec? findComponentById(String? id) {
+  if (id == null) {
+    return null;
+  }
+  for (final spec in kComponentCatalog) {
+    if (spec.id == id) {
+      return spec;
+    }
+  }
+  return null;
+}
+
+class _DraggableSurfaceStage extends StatefulWidget {
+  const _DraggableSurfaceStage({
+    required this.controller,
+    required this.isCard,
+  });
+
+  final GalleryController controller;
+  final bool isCard;
+
+  @override
+  State<_DraggableSurfaceStage> createState() => _DraggableSurfaceStageState();
+}
+
+class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage> {
+  Offset _offset = Offset.zero;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    final theme = GlassTheme.of(context);
+    final canDrag = s.dragSurface;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxX = ((constraints.maxWidth - 260) / 2).clamp(0.0, 200.0);
+        final maxY = ((constraints.maxHeight - 170) / 2).clamp(0.0, 120.0);
+        final clamped = Offset(
+          _offset.dx.clamp(-maxX, maxX),
+          _offset.dy.clamp(-maxY, maxY),
+        );
+
+        final Widget specimen = widget.isCard
+            ? SizedBox(
+                width: 260,
+                child: GlassCard(
+                  tier: s.tier,
+                  blurSigma: s.blurSigma,
+                  borderRadius: BorderRadius.circular(s.borderRadius),
+                  selected: s.selected,
+                  enabled: !s.disabled,
+                  showSpecularRim: s.showSpecularRim,
+                  onTap: s.interactive
+                      ? () => widget.controller.toastController.show(
+                          title: 'GlassCard activated',
+                          tone: GlassTone.accent,
+                        )
+                      : null,
+                  header: Row(
+                    children: [
+                      const Text('Coastal Pane'),
+                      const Spacer(),
+                      GlassBadge(
+                        label: s.tier.name,
+                        tone: GlassTone.accent,
+                      ),
+                    ],
+                  ),
+                  footer: Text(
+                    canDrag
+                        ? 'Drag freely across the backdrop'
+                        : 'Sharp foreground ink at 1.0 scale',
+                  ),
+                  child: const Text(
+                    'Bounded blur keeps curved borders free of dark halo artifacts.',
+                  ),
+                ),
+              )
+            : SizedBox(
+                width: 256,
+                child: GlassSurface(
+                  tier: s.tier,
+                  blurSigma: s.blurSigma,
+                  borderRadius: BorderRadius.circular(s.borderRadius),
+                  showSpecularRim: s.showSpecularRim,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bounded Frost',
+                        style: TextStyle(
+                          color: s.tier == GlassMaterialTier.tinted
+                              ? theme.onAccent
+                              : theme.primaryInk,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        canDrag
+                            ? 'Drag me across orbs & grid lines (σ=${s.blurSigma.round()}).'
+                            : 'Toggle Drag Surface in Inspector to test live refraction.',
+                        style: TextStyle(
+                          color: s.tier == GlassMaterialTier.tinted
+                              ? theme.onAccent.withValues(alpha: 0.9)
+                              : theme.secondaryInk,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Transform.translate(
+              offset: clamped,
+              child: GestureDetector(
+                onPanUpdate: canDrag
+                    ? (d) {
+                        setState(() {
+                          _offset = Offset(
+                            (clamped.dx + d.delta.dx).clamp(-maxX, maxX),
+                            (clamped.dy + d.delta.dy).clamp(-maxY, maxY),
+                          );
+                        });
+                      }
+                    : null,
+                child: MouseRegion(
+                  cursor: canDrag
+                      ? SystemMouseCursors.grab
+                      : SystemMouseCursors.basic,
+                  child: specimen,
+                ),
+              ),
+            ),
+            if (canDrag && clamped != Offset.zero)
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: GlassButtonVariant.subtle,
+                  onPressed: () => setState(() => _offset = Offset.zero),
+                  child: const Text('Center'),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ActionButtonDemo extends StatefulWidget {
+  const _ActionButtonDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_ActionButtonDemo> createState() => _ActionButtonDemoState();
+}
+
+class _ActionButtonDemoState extends State<_ActionButtonDemo> {
+  GlassActionState _liveState = GlassActionState.idle;
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _triggerCycle() {
+    if (_liveState == GlassActionState.busy) {
+      return;
+    }
+    _timer?.cancel();
+    setState(() => _liveState = GlassActionState.busy);
+    _timer = Timer(const Duration(milliseconds: 1100), () {
+      if (!mounted) {
+        return;
+      }
+      final ok = widget.controller.inspector.actionOutcomeSuccess;
+      setState(() {
+        _liveState = ok ? GlassActionState.success : GlassActionState.error;
+      });
+      _timer = Timer(const Duration(milliseconds: 1600), () {
+        if (mounted) {
+          setState(() => _liveState = GlassActionState.idle);
+        }
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    final effectiveState = s.forcedActionState ?? _liveState;
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassActionButton(
+            state: effectiveState,
+            size: s.controlSize,
+            enabled: !s.disabled,
+            idleLabel: 'Publish Build',
+            busyLabel: 'Publishing…',
+            successLabel: 'Published ✓',
+            errorLabel: 'Failed · Retry',
+            onPressed: _triggerCycle,
+          ),
+          const SizedBox(height: 14),
+          GlassButton(
+            size: GlassControlSize.sm,
+            variant: GlassButtonVariant.subtle,
+            onPressed: s.disabled ? null : _triggerCycle,
+            child: const Text('Trigger Live Async Cycle'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ButtonGroupDemo extends StatefulWidget {
+  const _ButtonGroupDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_ButtonGroupDemo> createState() => _ButtonGroupDemoState();
+}
+
+class _ButtonGroupDemoState extends State<_ButtonGroupDemo> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    final icons = [
+      Icons.auto_fix_high_rounded,
+      Icons.layers_rounded,
+      Icons.share_rounded,
+    ];
+    final labels = ['Align', 'Stack', 'Share'];
+
+    return Center(
+      child: GlassButtonGroup(
+        axis: s.groupVertical ? Axis.vertical : Axis.horizontal,
+        size: s.controlSize,
+        items: [
+          for (var i = 0; i < 3; i++)
+            GlassButtonGroupItem(
+              icon: icons[i],
+              label: s.groupIconOnly ? null : labels[i],
+              selected: _selected == i,
+              enabled: !(s.groupDisabledItem && i == 2),
+              onPressed: () => setState(() => _selected = i),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SlideToConfirmDemo extends StatefulWidget {
+  const _SlideToConfirmDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_SlideToConfirmDemo> createState() => _SlideToConfirmDemoState();
+}
+
+class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
+  final GlassSlideController _slideController = GlassSlideController();
+
+  @override
+  void dispose() {
+    _slideController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassSlideToConfirm(
+              controller: _slideController,
+              label: 'Slide to deploy release',
+              confirmingLabel: 'Deploying…',
+              confirmedLabel: 'Deployed ✓',
+              enabled: !s.disabled,
+              onConfirmed: () async {
+                if (s.slideAsyncDelay) {
+                  await Future<void>.delayed(const Duration(milliseconds: 1100));
+                }
+                if (s.slideSimulateError) {
+                  throw StateError('Simulated deployment failure');
+                }
+                widget.controller.toastController.show(
+                  title: 'Deployment confirmed',
+                  tone: GlassTone.success,
+                );
+              },
+              onError: (err, _) {
+                widget.controller.toastController.show(
+                  title: 'Confirmation rolled back',
+                  message: err.toString(),
+                  tone: GlassTone.danger,
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            GlassButton(
+              size: GlassControlSize.sm,
+              variant: GlassButtonVariant.subtle,
+              leading: const Icon(Icons.refresh_rounded, size: 16),
+              onPressed: () => _slideController.reset(),
+              child: const Text('Reset Slider'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentedTabsDemo extends StatefulWidget {
+  const _SegmentedTabsDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_SegmentedTabsDemo> createState() => _SegmentedTabsDemoState();
+}
+
+class _SegmentedTabsDemoState extends State<_SegmentedTabsDemo> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    final allTabs = [
+      (label: 'Preview', icon: Icons.visibility_outlined),
+      (label: 'Motion', icon: Icons.waves_rounded),
+      (label: 'Tokens', icon: Icons.palette_outlined),
+      (label: 'Specs', icon: Icons.tune_rounded),
+    ];
+    final count = s.tabCount.clamp(2, 4);
+    final safeIndex = _index.clamp(0, count - 1);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: GlassSegmentedTabs(
+          size: s.controlSize,
+          expanded: s.expanded,
+          enabled: !s.disabled,
+          selectedIndex: safeIndex,
+          onChanged: (idx) => setState(() => _index = idx),
+          tabs: [
+            for (var i = 0; i < count; i++)
+              GlassTabItem(
+                label: allTabs[i].label,
+                icon: s.tabIcons ? allTabs[i].icon : null,
+                enabled: !(s.tabDisabledItem && i == count - 1),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchDemo extends StatefulWidget {
+  const _SwitchDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_SwitchDemo> createState() => _SwitchDemoState();
+}
+
+class _SwitchDemoState extends State<_SwitchDemo> {
+  bool _value = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    return Center(
+      child: GlassSwitch(
+        value: _value,
+        enabled: !s.disabled,
+        label: s.switchWithLabel ? 'Bounded backdrop blur' : null,
+        onChanged: s.disabled ? null : (v) => setState(() => _value = v),
+      ),
+    );
+  }
+}
+
+class _CheckboxDemo extends StatefulWidget {
+  const _CheckboxDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_CheckboxDemo> createState() => _CheckboxDemoState();
+}
+
+class _CheckboxDemoState extends State<_CheckboxDemo> {
+  bool? _value = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    final effectiveValue = s.checkboxTristate ? _value : (_value ?? false);
+
+    return Center(
+      child: GlassCheckbox(
+        value: effectiveValue,
+        tristate: s.checkboxTristate,
+        enabled: !s.disabled,
+        label: s.checkboxWithLabel ? 'Enable specular rim' : null,
+        onChanged: s.disabled ? null : (v) => setState(() => _value = v),
+      ),
+    );
+  }
+}
+
+class _SelectDemo extends StatefulWidget {
+  const _SelectDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_SelectDemo> createState() => _SelectDemoState();
+}
+
+class _SelectDemoState extends State<_SelectDemo> {
+  String? _selected = 'impeller';
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: GlassSelect<String>(
+          label: 'Target Runtime',
+          value: _selected,
+          enabled: !s.disabled,
+          errorText: s.selectHasError ? 'Please select a valid target' : null,
+          onChanged: s.disabled
+              ? null
+              : (v) => setState(() => _selected = v),
+          items: [
+            GlassSelectItem(
+              value: 'impeller',
+              label: 'Impeller Metal / Vulkan',
+              leading: s.selectLeadingIcons
+                  ? const Icon(Icons.bolt_rounded)
+                  : null,
+            ),
+            GlassSelectItem(
+              value: 'canvaskit',
+              label: 'Web CanvasKit',
+              leading: s.selectLeadingIcons
+                  ? const Icon(Icons.public_rounded)
+                  : null,
+            ),
+            GlassSelectItem(
+              value: 'skia',
+              label: 'Skia Desktop',
+              leading: s.selectLeadingIcons
+                  ? const Icon(Icons.desktop_mac_rounded)
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TextFieldDemo extends StatefulWidget {
+  const _TextFieldDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_TextFieldDemo> createState() => _TextFieldDemoState();
+}
+
+class _TextFieldDemoState extends State<_TextFieldDemo> {
+  final TextEditingController _textController = TextEditingController(
+    text: 'coastal-frost-ui',
+  );
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassTextField(
+              controller: _textController,
+              label: 'Workspace Alias',
+              hintText: 'Enter alias…',
+              helperText: 'Supports clear pill & damped shake',
+              prefixIcon: s.textPrefixIcon
+                  ? const Icon(Icons.alternate_email_rounded)
+                  : null,
+              showClearButton: s.textClearButton,
+              obscureText: s.textObscure,
+              enabled: !s.disabled,
+              errorText: s.textHasError
+                  ? 'Alias contains invalid characters'
+                  : null,
+            ),
+            const SizedBox(height: 10),
+            GlassButton(
+              size: GlassControlSize.sm,
+              variant: GlassButtonVariant.subtle,
+              onPressed: () => widget.controller.updateInspector(() {
+                widget.controller.inspector.textHasError =
+                    !widget.controller.inspector.textHasError;
+              }),
+              child: Text(s.textHasError ? 'Clear Error' : 'Trigger Shake'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SliderDemo extends StatefulWidget {
+  const _SliderDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  State<_SliderDemo> createState() => _SliderDemoState();
+}
+
+class _SliderDemoState extends State<_SliderDemo> {
+  double _value = 0.68;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.inspector;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: GlassSlider(
+          value: _value,
+          divisions: s.sliderDiscrete ? 5 : null,
+          showValueBubble: s.sliderValueBubble,
+          enabled: !s.disabled,
+          onChanged: s.disabled ? null : (v) => setState(() => _value = v),
+        ),
+      ),
+    );
+  }
+}
+
+class _StateGrid extends StatelessWidget {
+  const _StateGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(spacing: 12, runSpacing: 12, children: children);
+  }
+}
+
+class _StateSpecimen extends StatelessWidget {
+  const _StateSpecimen({required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    return GlassSurface(
+      tier: GlassMaterialTier.subtle,
+      blurSigma: 0,
+      showShadow: false,
+      borderRadius: GlassRadii.mdRadius,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: theme.secondaryInk,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 8),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _TierSelector extends StatelessWidget {
+  const _TierSelector({required this.controller});
+  final GalleryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return _InspectorChoice<GlassMaterialTier>(
+      label: 'Material Tier',
+      value: controller.inspector.tier,
+      options: const [
+        (GlassMaterialTier.subtle, 'Subtle'),
+        (GlassMaterialTier.regular, 'Regular'),
+        (GlassMaterialTier.prominent, 'Prominent'),
+        (GlassMaterialTier.tinted, 'Tinted'),
+      ],
+      onChanged: (v) =>
+          controller.updateInspector(() => controller.inspector.tier = v),
+    );
+  }
+}
+
+class _VariantSelector extends StatelessWidget {
+  const _VariantSelector({required this.controller});
+  final GalleryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return _InspectorChoice<GlassButtonVariant>(
+      label: 'Variant',
+      value: controller.inspector.buttonVariant,
+      options: const [
+        (GlassButtonVariant.regular, 'Regular'),
+        (GlassButtonVariant.tinted, 'Tinted'),
+        (GlassButtonVariant.subtle, 'Subtle'),
+      ],
+      onChanged: (v) => controller.updateInspector(
+        () => controller.inspector.buttonVariant = v,
+      ),
+    );
+  }
+}
+
+class _SizeSelector extends StatelessWidget {
+  const _SizeSelector({required this.controller});
+  final GalleryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return _InspectorChoice<GlassControlSize>(
+      label: 'Control Size',
+      value: controller.inspector.controlSize,
+      options: const [
+        (GlassControlSize.sm, 'SM'),
+        (GlassControlSize.md, 'MD'),
+        (GlassControlSize.lg, 'LG'),
+      ],
+      onChanged: (v) =>
+          controller.updateInspector(() => controller.inspector.controlSize = v),
+    );
+  }
+}
+
+class _BlurSlider extends StatelessWidget {
+  const _BlurSlider({required this.controller});
+  final GalleryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final sigma = controller.inspector.blurSigma;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                'Blur Sigma',
+                style: TextStyle(
+                  color: theme.secondaryInk,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                sigma.toStringAsFixed(0),
+                style: TextStyle(
+                  color: theme.primaryInk,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          GlassSlider(
+            value: sigma,
+            min: 0,
+            max: 28,
+            divisions: 14,
+            labelFormatter: (v) => v.toStringAsFixed(0),
+            onChanged: (v) => controller.updateInspector(
+              () => controller.inspector.blurSigma = v,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RadiusSlider extends StatelessWidget {
+  const _RadiusSlider({required this.controller});
+  final GalleryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final radius = controller.inspector.borderRadius;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                'Corner Radius',
+                style: TextStyle(
+                  color: theme.secondaryInk,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${radius.round()}px',
+                style: TextStyle(
+                  color: theme.primaryInk,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          GlassSlider(
+            value: radius,
+            min: 8,
+            max: 32,
+            divisions: 6,
+            labelFormatter: (v) => '${v.round()}',
+            onChanged: (v) => controller.updateInspector(
+              () => controller.inspector.borderRadius = v,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InspectorToggle extends StatelessWidget {
+  const _InspectorToggle({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: theme.primaryInk,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          GlassSwitch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+class _InspectorChoice<T> extends StatelessWidget {
+  const _InspectorChoice({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: theme.secondaryInk,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final (optValue, optLabel) in options)
+                GlassButton(
+                  size: GlassControlSize.sm,
+                  variant: optValue == value
+                      ? GlassButtonVariant.tinted
+                      : GlassButtonVariant.subtle,
+                  onPressed: () => onChanged(optValue),
+                  child: Text(optLabel),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

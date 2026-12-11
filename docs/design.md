@@ -1,5 +1,11 @@
 # Flutter Frosted Glass — Design & Gallery Specification
 
+> [!IMPORTANT]
+> **Authoritative Global Design Update (Supersedes Coastal Frost & Single-Exemplar Specs):**  
+> Per explicit user correction, both the original Coastal Frost teal palette below and the intermediate single-component exemplar scope have been **superseded**.  
+> **Authoritative Specification:** [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md) — restoring the full visual language, neutral monochrome + `#3291FF` accent palette, typography, weak hairline borders, and component material proportions of [`bilalgursen/liquid-glass`](https://github.com/bilalgursen/liquid-glass) (MIT — see [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)) across the entire default Demo, shared library `GlassThemeData`, and all 16 components using Flutter's built-in frosted glass.  
+> For `GlassSlideToConfirm`'s deep physics & 6-layer pure-Flutter optical thumb detail, refer to [`docs/slide-to-confirm-exemplar-design.md`](./slide-to-confirm-exemplar-design.md) §3–§5 (using the global palette tokens in `docs/reference-fidelity-global-design.md`).
+
 > **Owner:** Gemini 4 Neon (Design Lead)  
 > **Handoff Target:** Gemini 4 Hydrogen (Implementation & Verification)  
 > **Scope:** `frosted_glass` reusable Flutter package + `frosted_glass_gallery` interactive 6-platform gallery app  

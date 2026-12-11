@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 /// Displays dynamically generated, syntax-highlighted Dart usage code with a
-/// keyboard-accessible clipboard copy button.
+/// keyboard-accessible clipboard copy button, styled after `--code` (`#F6F6F7`
+/// Light / `#0D0E10` Dark).
 class DartCodePanel extends StatefulWidget {
   const DartCodePanel({super.key, required this.code});
 
@@ -50,56 +51,94 @@ class _DartCodePanelState extends State<DartCodePanel> {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
-    final codeBg = theme.isDark
-        ? const Color(0xE60C1518)
-        : const Color(0xEB122126);
+    final isDark = theme.isDark;
+    final codeBg = isDark ? const Color(0xFF0D0E10) : const Color(0xFFF6F6F7);
+    final borderColor =
+        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final pillBg = isDark ? const Color(0xFF131416) : const Color(0xFFFFFFFF);
 
-    return GlassSurface(
-      tier: GlassMaterialTier.regular,
-      borderRadius: GlassRadii.mdRadius,
-      tint: codeBg,
-      showShadow: false,
-      padding: const EdgeInsets.all(14),
+    return Container(
+      decoration: BoxDecoration(
+        color: codeBg,
+        borderRadius: GlassRadii.mdRadius,
+        border: Border.all(color: borderColor),
+      ),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const GlassBadge(
-                label: 'Dart · Live Snippet',
-                tone: GlassTone.accent,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: GlassRadii.pillRadius,
+                  border: Border.all(color: borderColor),
+                ),
+                child: Text(
+                  'Dart · Live Snippet',
+                  style: TextStyle(
+                    color: theme.secondaryInk,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'monospace',
+                  ),
+                ),
               ),
               const Spacer(),
-              GlassButton(
-                size: GlassControlSize.sm,
-                variant: _copied
-                    ? GlassButtonVariant.tinted
-                    : GlassButtonVariant.subtle,
-                leading: Icon(
-                  _copied ? Icons.check_rounded : Icons.copy_rounded,
-                  size: 15,
-                ),
+              TextButton.icon(
                 onPressed: _copyCode,
-                child: Text(_copied ? 'Copied ✓' : 'Copy'),
+                style: TextButton.styleFrom(
+                  foregroundColor: _copied ? theme.accent : theme.primaryInk,
+                  backgroundColor: pillBg,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  minimumSize: const Size(0, 34),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: GlassRadii.pillRadius,
+                    side: BorderSide(
+                      color: _copied
+                          ? theme.accent.withValues(alpha: 0.45)
+                          : borderColor,
+                    ),
+                  ),
+                ),
+                icon: Icon(
+                  _copied ? Icons.check_rounded : Icons.copy_rounded,
+                  size: 14,
+                ),
+                label: Text(
+                  _copied ? 'Copied ✓' : 'Copy',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SelectableText.rich(
-              _highlightDart(widget.code),
-              style: const TextStyle(
+              _highlightDart(widget.code, isDark: isDark),
+              style: TextStyle(
                 fontFamily: 'monospace',
-                fontFamilyFallback: [
+                fontFamilyFallback: const [
+                  'Geist Mono',
                   'SF Mono',
                   'JetBrains Mono',
-                  'Cascadia Mono',
                   'Menlo',
                 ],
-                fontSize: 12.5,
-                height: 1.5,
-                color: Color(0xFFEEF6F5),
+                fontSize: 13,
+                height: 1.55,
+                color: theme.primaryInk,
               ),
             ),
           ),
@@ -108,13 +147,19 @@ class _DartCodePanelState extends State<DartCodePanel> {
     );
   }
 
-  TextSpan _highlightDart(String source) {
-    const keywordColor = Color(0xFF7BB3F0);
-    const typeColor = Color(0xFF7AD8CD);
-    const stringColor = Color(0xFFF0BA88);
-    const numberColor = Color(0xFF9BE0B8);
-    const commentColor = Color(0xFF7F9A98);
-    const defaultColor = Color(0xFFEEF6F5);
+  TextSpan _highlightDart(String source, {required bool isDark}) {
+    final keywordColor =
+        isDark ? const Color(0xFFF37AC2) : const Color(0xFFB4237E);
+    final typeColor =
+        isDark ? const Color(0xFF7CB0FF) : const Color(0xFF2463D6);
+    final stringColor =
+        isDark ? const Color(0xFF6FD3A3) : const Color(0xFF0A7D55);
+    final numberColor =
+        isDark ? const Color(0xFFF2C27B) : const Color(0xFF8A4F00);
+    final commentColor =
+        isDark ? const Color(0xFF7B7B85) : const Color(0xFF707078);
+    final defaultColor =
+        isDark ? const Color(0xFFF4F4F5) : const Color(0xFF0B0B0C);
 
     final pattern = RegExp(
       r"(//[^\n]*|'[^']*'|\b(?:import|package|const|final|var|void|async|await|true|false|null|return|class|extends|super|required)\b|\b[A-Z][A-Za-z0-9_]*\b|\b\d+(?:\.\d+)?\b)",
@@ -128,7 +173,7 @@ class _DartCodePanelState extends State<DartCodePanel> {
         spans.add(
           TextSpan(
             text: source.substring(cursor, match.start),
-            style: const TextStyle(color: defaultColor),
+            style: TextStyle(color: defaultColor),
           ),
         );
       }
@@ -153,7 +198,7 @@ class _DartCodePanelState extends State<DartCodePanel> {
       spans.add(
         TextSpan(
           text: source.substring(cursor),
-          style: const TextStyle(color: defaultColor),
+          style: TextStyle(color: defaultColor),
         ),
       );
     }

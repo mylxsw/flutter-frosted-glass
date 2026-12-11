@@ -220,9 +220,20 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
     final lensHeight = height - _trackPadding * 2;
     final safeIndex = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
+    final recessedBed = theme.highContrast
+        ? (theme.isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000))
+        : (theme.isDark ? const Color(0x1AFFFFFF) : const Color(0x0F000000));
+
     return FocusTraversalGroup(
       child: GlassSurface(
         tier: GlassMaterialTier.subtle,
+        blurSigma: 0,
+        tint: recessedBed,
+        borderColor: theme.highContrast
+            ? theme.primaryInk.withValues(alpha: 0.65)
+            : Colors.transparent,
+        showSpecularRim: theme.highContrast,
+        showShadow: false,
         borderRadius: GlassRadii.pillRadius,
         useBackdropGroup: widget.useBackdropGroup,
         padding: const EdgeInsets.all(_trackPadding),
@@ -276,15 +287,38 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
                         top: top,
                         width: width.clamp(24.0, 2000.0),
                         height: h,
-                        child: GlassSurface(
-                          tier: GlassMaterialTier.prominent,
-                          blurSigma: 12,
-                          borderRadius: GlassRadii.pillRadius,
-                          showShadow: false,
-                          borderColor: theme.isDark
-                              ? const Color(0x66FFFFFF)
-                              : Colors.white,
-                          child: const SizedBox.expand(),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: GlassRadii.pillRadius,
+                            boxShadow: theme.isDark
+                                ? const [
+                                    BoxShadow(
+                                      color: Color(0x3D000000),
+                                      blurRadius: 6,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ]
+                                : const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      blurRadius: 3,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
+                          ),
+                          child: GlassSurface(
+                            tier: GlassMaterialTier.prominent,
+                            blurSigma: theme.isDark ? 12 : 0,
+                            tint: theme.isDark
+                                ? const Color(0xFF404040)
+                                : const Color(0xFFFFFFFF),
+                            borderRadius: GlassRadii.pillRadius,
+                            showShadow: false,
+                            borderColor: theme.isDark
+                                ? const Color(0x29FFFFFF)
+                                : const Color(0x0D000000),
+                            child: const SizedBox.expand(),
+                          ),
                         ),
                       );
                     },

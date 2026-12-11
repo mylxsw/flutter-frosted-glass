@@ -123,7 +123,8 @@ class GlassTierSpec {
       Object.hash(blurSigma, fillColor, borderColor, specularColor);
 }
 
-/// Theme extension defining the Coastal Frost Studio visual tokens.
+/// Theme extension defining the Frosted Glass visual tokens aligned with the
+/// neutral editorial surface & optical glass specification.
 @immutable
 class GlassThemeData extends ThemeExtension<GlassThemeData> {
   const GlassThemeData({
@@ -153,105 +154,105 @@ class GlassThemeData extends ThemeExtension<GlassThemeData> {
     this.highContrast = false,
   });
 
-  /// Light mode Coastal Frost tokens.
+  /// Light mode neutral optical glass tokens (`#FBFBFC` / `#ECECEE` / `#0B0B0C`, `#3291FF` semantic accent).
   factory GlassThemeData.light({
     bool reducedMotion = false,
     bool highContrast = false,
   }) {
     return GlassThemeData(
       brightness: Brightness.light,
-      primaryInk: const Color(0xFF122321),
-      secondaryInk: const Color(0xFF3B5250),
-      disabledInk: const Color(0x8C6E8280),
-      accent: const Color(0xFF1F7A70),
-      accentHover: const Color(0xFF18665D),
-      accentPressed: const Color(0xFF13524B),
-      onAccent: const Color(0xFFF7FCFB),
-      warmAccent: const Color(0xFFC97A36),
-      warmHighlight: const Color(0xFFE89E5A),
-      success: const Color(0xFF1F845A),
-      warning: const Color(0xFFB86E14),
-      danger: const Color(0xFFC63D45),
-      info: const Color(0xFF2D6BB0),
-      focusRingColor: const Color(0xFF126158),
-      shadowColor: const Color(0x1A102422),
-      shadowBlurRadius: 20,
-      shadowOffset: const Offset(0, 8),
+      primaryInk: const Color(0xFF0B0B0C),
+      secondaryInk: const Color(0xFF66666E),
+      disabledInk: const Color(0x610B0B0C),
+      accent: const Color(0xFF3291FF),
+      accentHover: const Color(0xFF1F82F5),
+      accentPressed: const Color(0xFF1672DC),
+      onAccent: const Color(0xFFFFFFFF),
+      warmAccent: const Color(0xFFFF6B00),
+      warmHighlight: const Color(0xFFFF8533),
+      success: const Color(0xFF007044),
+      warning: const Color(0xFF954F00),
+      danger: const Color(0xFFB4234A),
+      info: const Color(0xFF1B5BCC),
+      focusRingColor: const Color(0xFF2788F5),
+      shadowColor: const Color(0x14000000),
+      shadowBlurRadius: 16,
+      shadowOffset: const Offset(0, 4),
       subtle: const GlassTierSpec(
         blurSigma: 10,
-        fillColor: Color(0x66F7FBFA),
-        borderColor: Color(0x80FFFFFF),
-        specularColor: Color(0xB8FFFFFF),
+        fillColor: Color(0x7AFFFFFF),
+        borderColor: Color(0x14000000),
+        specularColor: Color(0xCCFFFFFF),
       ),
       regular: const GlassTierSpec(
         blurSigma: 16,
-        fillColor: Color(0x8CF7FBFA),
-        borderColor: Color(0xB3FFFFFF),
-        specularColor: Color(0xE6FFFFFF),
+        fillColor: Color(0x99FFFFFF),
+        borderColor: Color(0x1A000000),
+        specularColor: Color(0xEBFFFFFF),
       ),
       prominent: const GlassTierSpec(
         blurSigma: 24,
-        fillColor: Color(0xB8F8FCFB),
-        borderColor: Color(0xCCFFFFFF),
-        specularColor: Color(0xF2FFFFFF),
+        fillColor: Color(0xE0FFFFFF),
+        borderColor: Color(0x1A000000),
+        specularColor: Color(0xF5FFFFFF),
       ),
       tinted: const GlassTierSpec(
         blurSigma: 14,
-        fillColor: Color(0xCC1F7A70),
-        borderColor: Color(0x99A8F0E8),
-        specularColor: Color(0xCCF0FFFD),
+        fillColor: Color(0xEB3291FF),
+        borderColor: Color(0x4DFFFFFF),
+        specularColor: Color(0xB8FFFFFF),
       ),
       reducedMotion: reducedMotion,
       highContrast: highContrast,
     );
   }
 
-  /// Dark mode Coastal Frost tokens.
+  /// Dark mode neutral optical glass tokens (`#08090A` / `#121315` / `#F4F4F5`, `#3291FF` semantic accent).
   factory GlassThemeData.dark({
     bool reducedMotion = false,
     bool highContrast = false,
   }) {
     return GlassThemeData(
       brightness: Brightness.dark,
-      primaryInk: const Color(0xFFEEF6F5),
-      secondaryInk: const Color(0xFFAEC2C0),
-      disabledInk: const Color(0x807B908E),
-      accent: const Color(0xFF4EC4B6),
-      accentHover: const Color(0xFF63D1C4),
-      accentPressed: const Color(0xFF39AE9F),
-      onAccent: const Color(0xFF0C1E1C),
-      warmAccent: const Color(0xFFF0B27A),
-      warmHighlight: const Color(0xFFF0B27A),
-      success: const Color(0xFF4CD199),
-      warning: const Color(0xFFF2B65A),
-      danger: const Color(0xFFF2747B),
-      info: const Color(0xFF7BB3F0),
-      focusRingColor: const Color(0xFF6CE0D2),
-      shadowColor: const Color(0x52060B0D),
-      shadowBlurRadius: 24,
-      shadowOffset: const Offset(0, 10),
+      primaryInk: const Color(0xFFF4F4F5),
+      secondaryInk: const Color(0xFF8E8F98),
+      disabledInk: const Color(0x61F4F4F5),
+      accent: const Color(0xFF3291FF),
+      accentHover: const Color(0xFF4CA1FF),
+      accentPressed: const Color(0xFF2382F0),
+      onAccent: const Color(0xFFFFFFFF),
+      warmAccent: const Color(0xFFFF6B00),
+      warmHighlight: const Color(0xFFFF8533),
+      success: const Color(0xFF4FD6A0),
+      warning: const Color(0xFFF2C27B),
+      danger: const Color(0xFFF58AA6),
+      info: const Color(0xFF7CB0FF),
+      focusRingColor: const Color(0xFF3291FF),
+      shadowColor: const Color(0x52000000),
+      shadowBlurRadius: 22,
+      shadowOffset: const Offset(0, 8),
       subtle: const GlassTierSpec(
         blurSigma: 10,
-        fillColor: Color(0x4D192429),
-        borderColor: Color(0x2EFFFFFF),
-        specularColor: Color(0x4DFFFFFF),
+        fillColor: Color(0x14FFFFFF),
+        borderColor: Color(0x17FFFFFF),
+        specularColor: Color(0x38FFFFFF),
       ),
       regular: const GlassTierSpec(
         blurSigma: 16,
-        fillColor: Color(0x73182328),
-        borderColor: Color(0x3DFFFFFF),
-        specularColor: Color(0x66FFFFFF),
+        fillColor: Color(0x1AFFFFFF),
+        borderColor: Color(0x26FFFFFF),
+        specularColor: Color(0x52FFFFFF),
       ),
       prominent: const GlassTierSpec(
         blurSigma: 24,
-        fillColor: Color(0xA6141E24),
-        borderColor: Color(0x4DFFFFFF),
-        specularColor: Color(0x7AFFFFFF),
+        fillColor: Color(0xD1141518),
+        borderColor: Color(0x1FFFFFFF),
+        specularColor: Color(0x5CFFFFFF),
       ),
       tinted: const GlassTierSpec(
         blurSigma: 14,
-        fillColor: Color(0xBD4EC4B6),
-        borderColor: Color(0x80C7FFF8),
+        fillColor: Color(0xE03291FF),
+        borderColor: Color(0x59FFFFFF),
         specularColor: Color(0xB8FFFFFF),
       ),
       reducedMotion: reducedMotion,
@@ -300,12 +301,12 @@ class GlassThemeData extends ThemeExtension<GlassThemeData> {
     }
     final boostedAlpha = (base.fillColor.a + 0.22).clamp(0.0, 0.94);
     final hcBorder = isDark
-        ? const Color(0xD99FECE3)
-        : const Color(0xD91F7A70);
+        ? const Color(0xE6FFFFFF)
+        : const Color(0xD90B0B0C);
     return base.copyWith(
       fillColor: base.fillColor.withValues(alpha: boostedAlpha),
       borderColor: tier == GlassMaterialTier.tinted
-          ? (isDark ? const Color(0xE6FFFFFF) : const Color(0xE60C3530))
+          ? (isDark ? const Color(0xE6FFFFFF) : const Color(0xE60B0B0C))
           : hcBorder,
     );
   }
@@ -333,7 +334,7 @@ class GlassThemeData extends ThemeExtension<GlassThemeData> {
 
   /// Internal hairline divider color suitable for grouped surfaces.
   Color get hairlineColor =>
-      isDark ? const Color(0x26FFFFFF) : const Color(0x40122321);
+      isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
 
   /// Whether the active platform is touch-first mobile (48dp minimum hit box).
   static bool isTouchPlatform(BuildContext context) {

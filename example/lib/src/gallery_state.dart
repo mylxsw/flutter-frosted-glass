@@ -3,6 +3,7 @@ import 'package:frosted_glass/frosted_glass.dart';
 
 /// Available gallery backdrop presets.
 enum GalleryBackdropKind {
+  studioNeutral('Studio Neutral', 'Neutral'),
   coastalMesh('Coastal Mesh', 'Static'),
   driftAurora('Drift Aurora', 'Aurora'),
   editorialPattern('Editorial Pattern', 'Mosaic'),
@@ -49,8 +50,12 @@ class InspectorState {
     this.groupDisabledItem = false,
     this.slideAsyncDelay = true,
     this.slideSimulateError = false,
-    this.tabCount = 3,
-    this.tabIcons = true,
+    this.slideSize = GlassSlideSize.xl,
+    this.slideShowFill = false,
+    this.slideShimmer = true,
+    this.slideAmbientTint = true,
+    this.tabCount = 4,
+    this.tabIcons = false,
     this.tabDisabledItem = false,
     this.switchWithLabel = true,
     this.checkboxTristate = false,
@@ -64,8 +69,8 @@ class InspectorState {
     this.sliderDiscrete = false,
     this.sliderValueBubble = true,
     this.badgeTone = GlassTone.accent,
-    this.badgeDot = true,
-    this.badgePulse = true,
+    this.badgeDot = false,
+    this.badgePulse = false,
     this.badgeIcon = false,
   });
 
@@ -92,6 +97,10 @@ class InspectorState {
 
   bool slideAsyncDelay;
   bool slideSimulateError;
+  GlassSlideSize slideSize;
+  bool slideShowFill;
+  bool slideShimmer;
+  bool slideAmbientTint;
 
   int tabCount;
   bool tabIcons;
@@ -137,8 +146,12 @@ class InspectorState {
     groupDisabledItem = false;
     slideAsyncDelay = true;
     slideSimulateError = false;
-    tabCount = 3;
-    tabIcons = true;
+    slideSize = GlassSlideSize.xl;
+    slideShowFill = false;
+    slideShimmer = true;
+    slideAmbientTint = true;
+    tabCount = 4;
+    tabIcons = false;
     tabDisabledItem = false;
     switchWithLabel = true;
     checkboxTristate = false;
@@ -152,8 +165,8 @@ class InspectorState {
     sliderDiscrete = false;
     sliderValueBubble = true;
     badgeTone = GlassTone.accent;
-    badgeDot = true;
-    badgePulse = true;
+    badgeDot = false;
+    badgePulse = false;
     badgeIcon = false;
   }
 }
@@ -162,7 +175,7 @@ class InspectorState {
 class GalleryController extends ChangeNotifier {
   GalleryController({
     ThemeMode initialThemeMode = ThemeMode.light,
-    GalleryBackdropKind initialBackdrop = GalleryBackdropKind.coastalMesh,
+    GalleryBackdropKind initialBackdrop = GalleryBackdropKind.studioNeutral,
     String? initialRouteId,
   }) : _themeMode = initialThemeMode,
        _backdrop = initialBackdrop,
@@ -171,20 +184,21 @@ class GalleryController extends ChangeNotifier {
   ThemeMode _themeMode;
   GalleryBackdropKind _backdrop;
   bool _reducedMotion = false;
+  bool _highContrast = false;
   String? _selectedRouteId; // null => Overview (Showcase)
   String _searchQuery = '';
-  int _bottomDockTab = 0; // 0: States, 1: Dart Code
-  int _narrowPanelTab = 0; // 0: Controls, 1: States, 2: Dart Code
+  int _workbenchTab = 0; // 0: Preview, 1: States, 2: Code
   final InspectorState inspector = InspectorState();
   final GlassToastController toastController = GlassToastController();
+  final GlassSlideController slideController = GlassSlideController();
 
   ThemeMode get themeMode => _themeMode;
   GalleryBackdropKind get backdrop => _backdrop;
   bool get reducedMotion => _reducedMotion;
+  bool get highContrast => _highContrast;
   String? get selectedRouteId => _selectedRouteId;
   String get searchQuery => _searchQuery;
-  int get bottomDockTab => _bottomDockTab;
-  int get narrowPanelTab => _narrowPanelTab;
+  int get workbenchTab => _workbenchTab;
 
   void toggleTheme() {
     _themeMode =
@@ -213,9 +227,17 @@ class GalleryController extends ChangeNotifier {
     }
   }
 
+  void setHighContrast(bool value) {
+    if (_highContrast != value) {
+      _highContrast = value;
+      notifyListeners();
+    }
+  }
+
   void selectRoute(String? routeId) {
     if (_selectedRouteId != routeId) {
       _selectedRouteId = routeId;
+      _workbenchTab = 0;
       notifyListeners();
     }
   }
@@ -227,16 +249,9 @@ class GalleryController extends ChangeNotifier {
     }
   }
 
-  void setBottomDockTab(int index) {
-    if (_bottomDockTab != index) {
-      _bottomDockTab = index;
-      notifyListeners();
-    }
-  }
-
-  void setNarrowPanelTab(int index) {
-    if (_narrowPanelTab != index) {
-      _narrowPanelTab = index;
+  void setWorkbenchTab(int index) {
+    if (_workbenchTab != index) {
+      _workbenchTab = index;
       notifyListeners();
     }
   }
@@ -254,6 +269,7 @@ class GalleryController extends ChangeNotifier {
   @override
   void dispose() {
     toastController.dispose();
+    slideController.dispose();
     super.dispose();
   }
 }

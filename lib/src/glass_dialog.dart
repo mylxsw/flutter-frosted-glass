@@ -108,7 +108,7 @@ Future<T?> showGlassDialog<T>({
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x590B1517),
+    barrierColor: const Color(0x59000000),
     transitionDuration: reduced
         ? GlassMotion.reducedDuration
         : const Duration(milliseconds: 260),

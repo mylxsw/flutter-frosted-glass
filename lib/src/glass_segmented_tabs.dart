@@ -78,6 +78,14 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
   @override
   void didUpdateWidget(GlassSegmentedTabs oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final labelsChanged = oldWidget.tabs.length != widget.tabs.length ||
+        Iterable.generate(
+          widget.tabs.length,
+          (i) =>
+              oldWidget.tabs[i].label != widget.tabs[i].label ||
+              (oldWidget.tabs[i].icon == null) !=
+                  (widget.tabs[i].icon == null),
+        ).any((changed) => changed);
     if (oldWidget.tabs.length != widget.tabs.length) {
       _tabKeys = List.generate(widget.tabs.length, (_) => GlobalKey());
       while (_focusNodes.length < widget.tabs.length) {
@@ -88,11 +96,14 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
       }
       _tabRects = const [];
       WidgetsBinding.instance.addPostFrameCallback((_) => _measureTabs(snap: true));
-    } else if (oldWidget.selectedIndex != widget.selectedIndex ||
+    } else if (labelsChanged ||
+        oldWidget.selectedIndex != widget.selectedIndex ||
         oldWidget.expanded != widget.expanded ||
         oldWidget.size != widget.size) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _measureTabs(snap: oldWidget.expanded != widget.expanded),
+        (_) => _measureTabs(
+          snap: labelsChanged || oldWidget.expanded != widget.expanded || oldWidget.size != widget.size,
+        ),
       );
     }
   }
@@ -220,15 +231,23 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
     final lensHeight = height - _trackPadding * 2;
     final safeIndex = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
-    final recessedBed = theme.highContrast
-        ? (theme.isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000))
-        : (theme.isDark ? const Color(0x1AFFFFFF) : const Color(0x0F000000));
+    // Keep the backdrop visible while giving labels a consistent light or
+    // dark ground even when the underlying artwork has strong contrast.
+    final trackTint = theme.isDark
+        ? const Color(0xC2151518)
+        : const Color(0xB3E2E2E6);
 
     return FocusTraversalGroup(
-      child: GlassSurface(
+      child: NotificationListener<SizeChangedLayoutNotification>(
+        onNotification: (_) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measureTabs(snap: true));
+          return false;
+        },
+        child: SizeChangedLayoutNotifier(
+          child: GlassSurface(
         tier: GlassMaterialTier.subtle,
         blurSigma: 0,
-        tint: recessedBed,
+        tint: trackTint,
         borderColor: theme.highContrast
             ? theme.primaryInk.withValues(alpha: 0.65)
             : Colors.transparent,
@@ -267,58 +286,61 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
                       final t = _lensController.value;
                       final travelProgress = (1.0 - (t - 0.5).abs() * 2)
                           .clamp(0.0, 1.0);
-                      final travelSquash = theme.reducedMotion
+                      final travelMix = theme.reducedMotion
                           ? 0.0
                           : (_scrubbing ? 1.0 : travelProgress);
+                      final swellX = travelMix * 3.0;
+                      final swellY = travelMix * 1.5;
                       final left =
-                          (_fromLeft + (_toLeft - _fromLeft) * t) -
-                          travelSquash * 2;
+                          (_fromLeft + (_toLeft - _fromLeft) * t) - swellX;
                       final width =
                           (_fromWidth + (_toWidth - _fromWidth) * t) +
-                          travelSquash * 4;
-                      final top = travelSquash * 1.0;
-                      final h = (lensHeight - travelSquash * 2.0).clamp(
+                          swellX * 2;
+                      final top = -swellY;
+                      final h = (lensHeight + swellY * 2).clamp(
                         20.0,
-                        lensHeight,
+                        lensHeight + 4.0,
                       );
+
+                      final restTint = theme.isDark
+                          ? const Color(0xFF404040)
+                          : const Color(0xFFFFFFFF);
+                      final travelTint = theme.isDark
+                          ? const Color(0x52FFFFFF)
+                          : const Color(0x70FFFFFF);
+                      final lensTint = Color.lerp(
+                        restTint,
+                        travelTint,
+                        travelMix,
+                      )!;
+                      final lensSigma = travelMix > 0.02
+                          ? (theme.isDark ? 12.0 : 8.0 * travelMix)
+                          : (theme.isDark ? 10.0 : 0.0);
 
                       return Positioned(
                         left: left,
                         top: top,
                         width: width.clamp(24.0, 2000.0),
                         height: h,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: GlassRadii.pillRadius,
-                            boxShadow: theme.isDark
-                                ? const [
-                                    BoxShadow(
-                                      color: Color(0x3D000000),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 1),
-                                    ),
-                                  ]
-                                : const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      blurRadius: 3,
-                                      offset: Offset(0, 1),
-                                    ),
-                                  ],
-                          ),
-                          child: GlassSurface(
-                            tier: GlassMaterialTier.prominent,
-                            blurSigma: theme.isDark ? 12 : 0,
-                            tint: theme.isDark
-                                ? const Color(0xFF404040)
-                                : const Color(0xFFFFFFFF),
-                            borderRadius: GlassRadii.pillRadius,
-                            showShadow: false,
-                            borderColor: theme.isDark
-                                ? const Color(0x29FFFFFF)
-                                : const Color(0x0D000000),
-                            child: const SizedBox.expand(),
-                          ),
+                        child: GlassSurface(
+                          tier: GlassMaterialTier.prominent,
+                          blurSigma: lensSigma,
+                          tint: lensTint,
+                          borderRadius: GlassRadii.pillRadius,
+                          useBackdropGroup: false,
+                          showShadow: true,
+                          borderColor: theme.isDark
+                              ? Color.lerp(
+                                  const Color(0x29FFFFFF),
+                                  const Color(0x5CFFFFFF),
+                                  travelMix,
+                                )
+                              : Color.lerp(
+                                  const Color(0x0D000000),
+                                  const Color(0x33FFFFFF),
+                                  travelMix,
+                                ),
+                          child: const SizedBox.expand(),
                         ),
                       );
                     },
@@ -340,12 +362,15 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
                           ),
                         )
                       else
-                        _buildTabItem(
-                          context,
-                          theme,
-                          i,
-                          i == safeIndex,
-                          lensHeight,
+                        Flexible(
+                          fit: FlexFit.loose,
+                          child: _buildTabItem(
+                            context,
+                            theme,
+                            i,
+                            i == safeIndex,
+                            lensHeight,
+                          ),
                         ),
                   ],
                 ),
@@ -353,6 +378,8 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
             ),
           ),
         ),
+      ),
+      ),
       ),
     );
   }
@@ -373,9 +400,7 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
 
     final ink = !widget.enabled || !tab.enabled
         ? theme.disabledInk
-        : selected
-        ? theme.primaryInk
-        : theme.secondaryInk;
+        : theme.primaryInk;
 
     return Semantics(
       button: true,
@@ -420,12 +445,12 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
             padding: EdgeInsets.symmetric(
               horizontal: widget.size == GlassControlSize.sm ? 12 : 16,
             ),
-            decoration: BoxDecoration(
-              borderRadius: GlassRadii.pillRadius,
-              border: focused
-                  ? Border.all(color: theme.focusRingColor, width: 2)
-                  : null,
-            ),
+            foregroundDecoration: focused
+                ? BoxDecoration(
+                    borderRadius: GlassRadii.pillRadius,
+                    border: Border.all(color: theme.focusRingColor, width: 2),
+                  )
+                : null,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,

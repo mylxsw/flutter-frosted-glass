@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'glass_theme.dart';
@@ -23,7 +24,9 @@ class GlassSurface extends StatelessWidget {
     this.hoverIntensity = 0,
     this.useBackdropGroup = false,
     this.backdropGroupKey,
-  }) : assert(blurSigma >= 0 && blurSigma < double.infinity);
+    this.surfaceOpacity = 1.0,
+  }) : assert(blurSigma >= 0 && blurSigma < double.infinity),
+       assert(surfaceOpacity >= 0 && surfaceOpacity <= 1.0);
 
   /// The sharp foreground widget rendered on top of the blurred surface.
   final Widget child;
@@ -67,11 +70,16 @@ class GlassSurface extends StatelessWidget {
   /// Optional explicit [BackdropKey] for batched backdrop filtering.
   final BackdropKey? backdropGroupKey;
 
+  /// Opacity (`0..1`) applied to glass fill, rim, shadow, and foreground
+  /// without wrapping [BackdropFilter] in an isolating [Opacity] layer.
+  final double surfaceOpacity;
+
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
     final spec = theme.tierSpec(tier);
     final radius = borderRadius.resolve(Directionality.of(context));
+    final opacity = surfaceOpacity.clamp(0.0, 1.0);
 
     // Preserve backward compatibility when a caller keeps the default sigma
     // (16) while selecting a different tier, unless blurSigma was explicitly
@@ -80,20 +88,35 @@ class GlassSurface extends StatelessWidget {
         ? spec.blurSigma
         : blurSigma;
 
-    final baseFill = tint ?? spec.fillColor;
-    final topLuminanceBoost = theme.isDark ? 0.06 : 0.08;
+    final rawFill = tint ?? spec.fillColor;
+    final baseFill = rawFill.withValues(alpha: rawFill.a * opacity);
+    final topBoostAlpha = (rawFill.a + (theme.isDark ? 0.08 : 0.12)).clamp(
+      0.0,
+      0.94,
+    );
     final topFill = Color.lerp(
       baseFill,
-      Colors.white.withValues(alpha: (baseFill.a + 0.14).clamp(0.0, 0.96)),
-      topLuminanceBoost * 2.2,
+      Colors.white.withValues(alpha: topBoostAlpha * opacity),
+      theme.isDark ? 0.14 : 0.18,
     )!;
 
-    final effectiveBorderColor = borderColor ?? spec.borderColor;
-    final sheenAlpha = (theme.isDark ? 0.14 : 0.22) * hoverIntensity.clamp(0, 1);
+    final rawBorder = borderColor ?? spec.borderColor;
+    final effectiveBorderColor = rawBorder.withValues(
+      alpha: rawBorder.a * opacity,
+    );
+    final effectiveSpecular = spec.specularColor.withValues(
+      alpha: spec.specularColor.a * opacity,
+    );
+    final sheenAlpha =
+        (theme.isDark ? 0.14 : 0.22) * hoverIntensity.clamp(0, 1) * opacity;
 
     Widget content = padding == null
         ? child
         : Padding(padding: padding!, child: child);
+
+    if (opacity < 0.999) {
+      content = Opacity(opacity: opacity, child: content);
+    }
 
     if (showSpecularRim || sheenAlpha > 0.001) {
       content = Stack(
@@ -124,7 +147,8 @@ class GlassSurface extends StatelessWidget {
                   painter: _SpecularRimPainter(
                     borderRadius: radius,
                     borderColor: effectiveBorderColor,
-                    specularColor: spec.specularColor,
+                    specularColor: effectiveSpecular,
+                    isDark: theme.isDark,
                   ),
                 ),
               ),
@@ -146,15 +170,16 @@ class GlassSurface extends StatelessWidget {
       child: content,
     );
 
+    final scaledSigma = effectiveSigma * (opacity < 0.999 ? opacity : 1.0);
     final Widget clipped = ClipRRect(
       borderRadius: radius,
       clipBehavior: clipBehavior,
-      child: effectiveSigma == 0
+      child: scaledSigma <= 0.05
           ? panel
-          : _buildBackdropFilter(effectiveSigma, panel),
+          : _buildBackdropFilter(scaledSigma, panel),
     );
 
-    if (!showShadow) {
+    if (!showShadow || opacity <= 0.01) {
       return clipped;
     }
 
@@ -163,7 +188,15 @@ class GlassSurface extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: theme.shadowColor,
+            color: (theme.isDark ? const Color(0x3D000000) : const Color(0x0F000000))
+                .withValues(alpha: (theme.isDark ? 0.24 : 0.06) * opacity),
+            blurRadius: theme.isDark ? 4 : 3,
+            offset: Offset(0, theme.isDark ? 2 : 1),
+          ),
+          BoxShadow(
+            color: theme.shadowColor.withValues(
+              alpha: theme.shadowColor.a * opacity,
+            ),
             blurRadius: theme.shadowBlurRadius,
             offset: theme.shadowOffset,
           ),
@@ -178,7 +211,9 @@ class GlassSurface extends StatelessWidget {
       sigmaX: sigma,
       sigmaY: sigma,
       tileMode: ui.TileMode.clamp,
-      bounded: true,
+      // macOS Impeller can lose the backdrop with explicit blur bounds.
+      // The rounded clip above still limits the painted result.
+      bounded: kIsWeb || defaultTargetPlatform != TargetPlatform.macOS,
     );
 
     if (useBackdropGroup) {
@@ -197,11 +232,13 @@ class _SpecularRimPainter extends CustomPainter {
     required this.borderRadius,
     required this.borderColor,
     required this.specularColor,
+    required this.isDark,
   });
 
   final BorderRadius borderRadius;
   final Color borderColor;
   final Color specularColor;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -217,16 +254,26 @@ class _SpecularRimPainter extends CustomPainter {
       ..color = borderColor;
     canvas.drawRRect(outerRRect, outerPaint);
 
-    // Subtle top-edge luminous specular highlight fading over top 28%.
+    // Subtle top-edge luminous specular highlight + faint bottom caustic bounce.
     final highlightRect = rect.deflate(1.0);
     final innerRRect = borderRadius.toRRect(highlightRect);
+    final bottomAlpha = (specularColor.a * (isDark ? 0.28 : 0.42)).clamp(
+      0.0,
+      1.0,
+    );
     final specularPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
       ..shader = ui.Gradient.linear(
         Offset(0, highlightRect.top),
-        Offset(0, highlightRect.top + highlightRect.height * 0.30),
-        [specularColor, specularColor.withValues(alpha: 0)],
+        Offset(0, highlightRect.bottom),
+        [
+          specularColor,
+          specularColor.withValues(alpha: 0),
+          specularColor.withValues(alpha: 0),
+          specularColor.withValues(alpha: bottomAlpha),
+        ],
+        const [0.0, 0.34, 0.76, 1.0],
       );
     canvas.drawRRect(innerRRect, specularPaint);
   }
@@ -235,6 +282,7 @@ class _SpecularRimPainter extends CustomPainter {
   bool shouldRepaint(_SpecularRimPainter oldDelegate) {
     return oldDelegate.borderRadius != borderRadius ||
         oldDelegate.borderColor != borderColor ||
-        oldDelegate.specularColor != specularColor;
+        oldDelegate.specularColor != specularColor ||
+        oldDelegate.isDark != isDark;
   }
 }

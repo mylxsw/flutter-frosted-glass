@@ -37,7 +37,8 @@ class _GlassSwitchState extends State<GlassSwitch>
   static const double _trackWidth = 56;
   static const double _trackHeight = 32;
   static const double _thumbBase = 26;
-  static const double _thumbStretched = 32;
+  static const double _thumbBaseWidth = 32;
+  static const double _thumbStretched = 38;
   static const double _inset = 3;
 
   late final AnimationController _positionController;
@@ -97,31 +98,34 @@ class _GlassSwitchState extends State<GlassSwitch>
       animation: _positionController,
       builder: (context, _) {
         final t = _positionController.value.clamp(0.0, 1.0);
-        final stretched = !reduced && (_pressed || _dragging);
-        final thumbWidth = stretched ? _thumbStretched : _thumbBase;
+        final activeLens = !reduced && (_pressed || _dragging);
+        final thumbWidth = activeLens ? _thumbStretched : _thumbBaseWidth;
+        final thumbHeight = activeLens ? _thumbBase + 2 : _thumbBase;
         final maxTravel = _trackWidth - thumbWidth - _inset * 2;
         final thumbLeft = _inset + t * maxTravel;
 
-        final offFill = theme.tierSpec(GlassMaterialTier.subtle).fillColor;
-        final onFill = accent.withValues(alpha: theme.isDark ? 0.78 : 0.85);
+        final offFill = theme.isDark
+            ? const Color(0x2EFFFFFF)
+            : const Color(0x38000000);
+        final onFill = accent.withValues(alpha: theme.isDark ? 0.85 : 0.92);
         final trackFill = Color.lerp(offFill, onFill, t)!;
         final effectiveFill = _isInteractive
             ? trackFill
-            : trackFill.withValues(alpha: trackFill.a * 0.55);
+            : trackFill.withValues(alpha: trackFill.a * 0.62);
 
         final borderColor = t > 0.5
             ? Color.lerp(
                 accent,
                 Colors.white,
-                _hovered && _isInteractive ? 0.55 : 0.35,
+                _hovered && _isInteractive ? 0.45 : 0.25,
               )!
             : (_hovered && _isInteractive
-                  ? Color.lerp(
-                      theme.tierSpec(GlassMaterialTier.subtle).borderColor,
-                      Colors.white,
-                      0.25,
-                    )!
-                  : theme.tierSpec(GlassMaterialTier.subtle).borderColor);
+                  ? (theme.isDark
+                        ? const Color(0x45FFFFFF)
+                        : const Color(0x30000000))
+                  : (theme.isDark
+                        ? const Color(0x2BFFFFFF)
+                        : const Color(0x22000000)));
 
         return SizedBox(
           width: _trackWidth,
@@ -137,50 +141,58 @@ class _GlassSwitchState extends State<GlassSwitch>
             useBackdropGroup: widget.useBackdropGroup,
             showShadow: false,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 AnimatedPositioned(
-                  duration: stretched || _dragging
-                      ? Duration.zero
-                      : (reduced
-                            ? GlassMotion.reducedDuration
-                            : const Duration(milliseconds: 110)),
-                  curve: Curves.easeOut,
+                  duration: Duration.zero,
                   left: thumbLeft,
-                  top: _inset,
+                  top: (_trackHeight - thumbHeight) / 2 - 1,
                   child: AnimatedContainer(
                     duration: reduced
                         ? GlassMotion.reducedDuration
                         : const Duration(milliseconds: 120),
                     curve: Curves.easeOutBack,
                     width: thumbWidth,
-                    height: _thumbBase,
-                    decoration: BoxDecoration(
-                      borderRadius: GlassRadii.pillRadius,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(
-                            alpha: _isInteractive ? 0.98 : 0.65,
+                    height: thumbHeight,
+                    child: activeLens
+                        ? GlassSurface(
+                            tier: GlassMaterialTier.regular,
+                            blurSigma: 6,
+                            tint: Colors.white.withValues(alpha: 0.42),
+                            borderColor: Colors.white.withValues(alpha: 0.85),
+                            borderRadius: GlassRadii.pillRadius,
+                            useBackdropGroup: false,
+                            child: const SizedBox.expand(),
+                          )
+                        : DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: GlassRadii.pillRadius,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.white.withValues(
+                                    alpha: _isInteractive ? 0.99 : 0.65,
+                                  ),
+                                  const Color(0xFFECEEF2).withValues(
+                                    alpha: _isInteractive ? 0.96 : 0.55,
+                                  ),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(
+                                  alpha: _isInteractive ? 0.95 : 0.5,
+                                ),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.16),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
                           ),
-                          const Color(
-                            0xFFE6F4F2,
-                          ).withValues(alpha: _isInteractive ? 0.92 : 0.55),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(
-                          alpha: _isInteractive ? 0.95 : 0.5,
-                        ),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.14),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ],

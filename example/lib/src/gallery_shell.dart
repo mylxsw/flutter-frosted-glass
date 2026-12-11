@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,19 +83,22 @@ class _GalleryShellState extends State<GalleryShell> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.controller,
-      builder: (context, _) {
-        final theme = GlassTheme.of(context);
-        final isDark = theme.isDark;
-        final width = MediaQuery.sizeOf(context).width;
-        final isNarrow = width < 720;
-        final isWide = width >= 1080;
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, outerConstraints) {
+          final theme = GlassTheme.of(context);
+          final isDark = theme.isDark;
+          final width = outerConstraints.maxWidth.isFinite
+              ? outerConstraints.maxWidth
+              : MediaQuery.sizeOf(context).width;
+          final isNarrow = width < 720;
+          final isWide = width >= 1080;
         final borderColor =
             isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
         final isNeutral =
             widget.controller.backdrop == GalleryBackdropKind.studioNeutral;
         final sidebarBg = isNeutral
             ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
-            : (isDark ? const Color(0xCC08090A) : const Color(0xCCFBFBFC));
+            : (isDark ? const Color(0xDB08090A) : const Color(0xDBFBFBFC));
 
         return Shortcuts(
           shortcuts: const <ShortcutActivator, Intent>{
@@ -147,19 +152,43 @@ class _GalleryShellState extends State<GalleryShell> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!isNarrow)
-                          Container(
-                            width: isWide ? 240 : 216,
-                            decoration: BoxDecoration(
-                              color: sidebarBg,
-                              border: Border(
-                                right: BorderSide(color: borderColor),
-                              ),
-                            ),
-                            child: _NavigationRail(
-                              controller: widget.controller,
-                              searchController: _searchController,
-                              searchFocusNode: _searchFocusNode,
-                            ),
+                          ClipRect(
+                            child: isNeutral
+                                ? Container(
+                                    width: isWide ? 240 : 236,
+                                    decoration: BoxDecoration(
+                                      color: sidebarBg,
+                                      border: Border(
+                                        right: BorderSide(color: borderColor),
+                                      ),
+                                    ),
+                                    child: _NavigationRail(
+                                      controller: widget.controller,
+                                      searchController: _searchController,
+                                      searchFocusNode: _searchFocusNode,
+                                    ),
+                                  )
+                                : BackdropFilter(
+                                    filter: ui.ImageFilter.blur(
+                                      sigmaX: 20,
+                                      sigmaY: 20,
+                                      tileMode: ui.TileMode.clamp,
+                                    ),
+                                    child: Container(
+                                      width: isWide ? 240 : 236,
+                                      decoration: BoxDecoration(
+                                        color: sidebarBg,
+                                        border: Border(
+                                          right: BorderSide(color: borderColor),
+                                        ),
+                                      ),
+                                      child: _NavigationRail(
+                                        controller: widget.controller,
+                                        searchController: _searchController,
+                                        searchFocusNode: _searchFocusNode,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         Expanded(
                           child: _CenterEditorialStage(
@@ -179,7 +208,8 @@ class _GalleryShellState extends State<GalleryShell> {
             ),
           ),
         );
-      },
+        },
+      ),
     );
   }
 }
@@ -477,6 +507,7 @@ class _CenterEditorialStage extends StatelessWidget {
         ),
         Expanded(
           child: SingleChildScrollView(
+            key: ValueKey('stage-scroll-${spec?.id ?? 'overview'}'),
             padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 32),
             child: Center(
               child: ConstrainedBox(
@@ -598,7 +629,7 @@ class _TopUtilityBar extends StatelessWidget {
     );
 
     final Widget rightCluster = Wrap(
-      spacing: 8,
+      spacing: isNarrow ? 6 : 8,
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
@@ -609,7 +640,7 @@ class _TopUtilityBar extends StatelessWidget {
             borderColor: borderColor,
             fgColor: theme.secondaryInk,
             icon: Icons.wallpaper_rounded,
-            label: controller.backdrop.shortLabel,
+            label: isNarrow ? null : controller.backdrop.shortLabel,
             onTap: () => controller.setBackdrop(
               GalleryBackdropKind.studioNeutral,
             ),
@@ -621,7 +652,7 @@ class _TopUtilityBar extends StatelessWidget {
           borderColor: borderColor,
           fgColor: theme.primaryInk,
           icon: isDark ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
-          label: isDark ? 'Dark' : 'Light',
+          label: isNarrow ? null : (isDark ? 'Dark' : 'Light'),
           onTap: controller.toggleTheme,
         ),
         _QuietPillButton(
@@ -636,12 +667,32 @@ class _TopUtilityBar extends StatelessWidget {
       ],
     );
 
-    return Container(
+    final isNeutral =
+        controller.backdrop == GalleryBackdropKind.studioNeutral;
+    final barBg = isNeutral
+        ? Colors.transparent
+        : (isDark ? const Color(0xD908090A) : const Color(0xD9FBFBFC));
+
+    final titleWidget = Text(
+      spec?.name ?? 'Showcase',
+      maxLines: 1,
+      overflow: isNarrow ? TextOverflow.visible : TextOverflow.ellipsis,
+      style: TextStyle(
+        color: theme.primaryInk,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.25,
+      ),
+    );
+
+    final barContent = Container(
+      key: const ValueKey('gallery-top-utility-bar'),
       decoration: BoxDecoration(
+        color: barBg,
         border: Border(bottom: BorderSide(color: borderColor)),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: horizontalPadding,
+        horizontal: isNarrow ? 12 : horizontalPadding,
         vertical: 12,
       ),
       child: Center(
@@ -649,10 +700,85 @@ class _TopUtilityBar extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: spec == null ? 980 : 860),
           child: LayoutBuilder(
             builder: (context, constraints) {
+              if (isNarrow || constraints.maxWidth < 460) {
+                final leadingActions = Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _QuietPillButton(
+                      semanticLabel: 'Open component navigation',
+                      bgColor: surfaceBg,
+                      borderColor: borderColor,
+                      fgColor: theme.primaryInk,
+                      icon: Icons.menu_rounded,
+                      onTap: onOpenDrawer,
+                    ),
+                    if (spec != null) ...[
+                      const SizedBox(width: 6),
+                      _QuietPillButton(
+                        semanticLabel: 'Back to overview',
+                        bgColor: surfaceBg,
+                        borderColor: borderColor,
+                        fgColor: theme.primaryInk,
+                        icon: Icons.grid_view_rounded,
+                        onTap: () => controller.selectRoute(null),
+                      ),
+                    ],
+                  ],
+                );
+                if (textScale > 1.35) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [leadingActions, rightCluster],
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 36,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: titleWidget,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                final narrowRow = Row(
+                  children: [
+                    leadingActions,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: titleWidget,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    rightCluster,
+                  ],
+                );
+                if (constraints.maxWidth < 280) {
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(width: 340, child: narrowRow),
+                  );
+                }
+                return narrowRow;
+              }
+
               final useCenteredRow =
-                  !isNarrow &&
-                  constraints.maxWidth >= 660 &&
-                  textScale <= 1.35;
+                  constraints.maxWidth >= 660 && textScale <= 1.35;
               if (useCenteredRow) {
                 return Stack(
                   alignment: Alignment.center,
@@ -679,7 +805,7 @@ class _TopUtilityBar extends StatelessWidget {
                   alignment: WrapAlignment.spaceBetween,
                   children: [
                     leftCluster,
-                    if (!isNarrow) centerNavPill,
+                    centerNavPill,
                     rightCluster,
                   ],
                 ),
@@ -687,6 +813,20 @@ class _TopUtilityBar extends StatelessWidget {
             },
           ),
         ),
+      ),
+    );
+
+    if (isNeutral) {
+      return barContent;
+    }
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: 18,
+          sigmaY: 18,
+          tileMode: ui.TileMode.clamp,
+        ),
+        child: barContent,
       ),
     );
   }
@@ -727,23 +867,26 @@ class _TopCenterNavPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _TopNavChip(
-            label: 'Overview',
-            selected: isOverview,
-            activeBg: mutedBg,
-            onTap: onSelectOverview,
-          ),
-          const SizedBox(width: 2),
-          _TopNavChip(
-            label: 'Components',
-            selected: !isOverview,
-            activeBg: mutedBg,
-            onTap: onSelectComponents,
-          ),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _TopNavChip(
+              label: 'Overview',
+              selected: isOverview,
+              activeBg: mutedBg,
+              onTap: onSelectOverview,
+            ),
+            const SizedBox(width: 2),
+            _TopNavChip(
+              label: 'Components',
+              selected: !isOverview,
+              activeBg: mutedBg,
+              onTap: onSelectComponents,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -836,12 +979,16 @@ class _QuietPillButton extends StatelessWidget {
               Icon(icon, size: 15, color: fgColor),
               if (label != null) ...[
                 const SizedBox(width: 6),
-                Text(
-                  label!,
-                  style: TextStyle(
-                    color: fgColor,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+                Flexible(
+                  child: Text(
+                    label!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: fgColor,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -871,50 +1018,70 @@ class _ComponentShowcaseFrame extends StatelessWidget {
     final isNeutral = controller.backdrop == GalleryBackdropKind.studioNeutral;
     final borderColor =
         isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
-    final frameBg = isNeutral
-        ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
-        : (isDark ? const Color(0xB808090A) : const Color(0xB8FBFBFC));
+    final headerBarBg = isNeutral
+        ? (isDark ? const Color(0xFF0D0E10) : const Color(0xFFFFFFFF))
+        : (isDark ? const Color(0xDB0D0E10) : const Color(0xDBFFFFFF));
     final stageBg = isNeutral
         ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
         : Colors.transparent;
+    final statesBg = isNeutral
+        ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
+        : (isDark ? const Color(0x7308090A) : const Color(0x73FBFBFC));
     final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
     final activePillBg =
         isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFFFFF);
     final code = spec.buildSnippet(controller.inspector);
+
+    final headerTextBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          spec.name,
+          style: TextStyle(
+            color: theme.primaryInk,
+            fontSize: isNarrow ? 24 : 30,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.7,
+            height: 1.15,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          spec.summary,
+          style: TextStyle(
+            color: theme.secondaryInk,
+            fontSize: 15,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                spec.name,
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: isNarrow ? 24 : 30,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.7,
-                  height: 1.15,
+          child: isNeutral
+              ? headerTextBlock
+              : GlassSurface(
+                  tier: GlassMaterialTier.prominent,
+                  blurSigma: 18,
+                  tint: isDark
+                      ? const Color(0xCC08090A)
+                      : const Color(0xD9FBFBFC),
+                  borderRadius: GlassRadii.mdRadius,
+                  showShadow: false,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                  child: headerTextBlock,
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                spec.summary,
-                style: TextStyle(
-                  color: theme.secondaryInk,
-                  fontSize: 15,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
         ),
         Container(
           decoration: BoxDecoration(
-            color: frameBg,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: borderColor),
           ),
@@ -925,6 +1092,7 @@ class _ComponentShowcaseFrame extends StatelessWidget {
               // Lightweight hairline top bar: Preview | States | Code
               Container(
                 decoration: BoxDecoration(
+                  color: headerBarBg,
                   border: Border(bottom: BorderSide(color: borderColor)),
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -1019,12 +1187,14 @@ class _ComponentShowcaseFrame extends StatelessWidget {
                   ),
                 )
               else if (controller.workbenchTab == 1)
-                Padding(
+                Container(
+                  color: statesBg,
                   padding: EdgeInsets.all(isNarrow ? 16 : 24),
                   child: spec.buildStatesMatrix(context, controller),
                 )
               else
-                Padding(
+                Container(
+                  color: headerBarBg,
                   padding: EdgeInsets.all(isNarrow ? 12 : 16),
                   child: DartCodePanel(code: code),
                 ),

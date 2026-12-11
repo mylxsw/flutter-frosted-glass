@@ -46,6 +46,7 @@ class GlassActionButton extends StatefulWidget {
 
 class _GlassActionButtonState extends State<GlassActionButton>
     with SingleTickerProviderStateMixin {
+  final GlobalKey _surfaceKey = GlobalKey();
   late final AnimationController _pressController;
   bool _hovered = false;
   bool _pressed = false;
@@ -141,33 +142,26 @@ class _GlassActionButtonState extends State<GlassActionButton>
     final effectiveTint = widget.enabled
         ? tint
         : tint.withValues(alpha: tint.a * 0.55);
+    final isSplit = widget.state == GlassActionState.idle ||
+        widget.state == GlassActionState.error;
 
-    final Widget leadingOrTrailing = AnimatedSwitcher(
+    final Widget dropletGlyph = AnimatedSwitcher(
       duration: reduced
           ? GlassMotion.reducedDuration
           : const Duration(milliseconds: 220),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       child: switch (widget.state) {
-        GlassActionState.idle => Container(
-          key: const ValueKey('droplet'),
-          width: height - 14,
-          height: height - 14,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: widget.enabled ? 0.28 : 0.14),
-            border: Border.all(
-              color: Colors.white.withValues(
-                alpha: widget.enabled ? 0.45 : 0.20,
-              ),
-            ),
-          ),
-          child: Icon(widget.idleIcon, size: 16, color: effectiveInk),
+        GlassActionState.idle => Icon(
+          widget.idleIcon,
+          key: const ValueKey('idle_icon'),
+          size: 17,
+          color: effectiveInk,
         ),
         GlassActionState.busy => SizedBox(
           key: const ValueKey('busy'),
-          width: 18,
-          height: 18,
+          width: 17,
+          height: 17,
           child: CircularProgressIndicator(
             strokeWidth: 2.2,
             valueColor: AlwaysStoppedAnimation<Color>(theme.accent),
@@ -182,45 +176,22 @@ class _GlassActionButtonState extends State<GlassActionButton>
         GlassActionState.error => Icon(
           Icons.refresh_rounded,
           key: const ValueKey('error'),
-          size: 18,
+          size: 17,
           color: effectiveInk,
         ),
       },
     );
 
-    final rowChildren = widget.state == GlassActionState.idle
-        ? [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: effectiveInk,
-                  fontSize: widget.size == GlassControlSize.sm ? 13 : 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(width: GlassSpacing.sm),
-            leadingOrTrailing,
-          ]
-        : [
-            leadingOrTrailing,
-            const SizedBox(width: GlassSpacing.xs),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: effectiveInk,
-                  fontSize: widget.size == GlassControlSize.sm ? 13 : 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ];
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: effectiveInk,
+        fontSize: widget.size == GlassControlSize.sm ? 13 : 14,
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -275,46 +246,95 @@ class _GlassActionButtonState extends State<GlassActionButton>
           child: AnimatedSize(
             duration: reduced
                 ? GlassMotion.reducedDuration
-                : const Duration(milliseconds: 240),
-            curve: Curves.easeOutBack,
+                : const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final approxSize = Size(
-                  constraints.hasBoundedWidth ? constraints.maxWidth : 180,
-                  height,
+                final actualSize = renderedSizeOr(
+                  _surfaceKey,
+                  Size(
+                    constraints.hasBoundedWidth ? constraints.maxWidth : 180,
+                    height,
+                  ),
                 );
-                final surface = GlassSurface(
-                  tier: widget.state == GlassActionState.busy
-                      ? GlassMaterialTier.prominent
-                      : GlassMaterialTier.tinted,
-                  tint: effectiveTint,
-                  borderColor: borderColor,
-                  borderRadius: GlassRadii.pillRadius,
-                  useBackdropGroup: widget.useBackdropGroup,
-                  hoverAlignment: _canTap
-                      ? normalizedPointerAlignment(_pointerPos, approxSize)
-                      : null,
-                  hoverIntensity: _hovered && _canTap ? 1.0 : 0.0,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: height),
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        left: 18,
-                        right: widget.state == GlassActionState.idle ? 8 : 18,
-                        top: 6,
-                        bottom: 6,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: rowChildren,
+                final tier = widget.state == GlassActionState.busy
+                    ? GlassMaterialTier.prominent
+                    : GlassMaterialTier.tinted;
+                final hoverAlign = _canTap
+                    ? normalizedPointerAlignment(_pointerPos, actualSize)
+                    : null;
+                final hoverLevel = _hovered && _canTap ? 1.0 : 0.0;
+
+                // Idle & Error: separate floating circular glass droplet beside
+                // the main capsule; Busy & Success: droplet merges into body.
+                final Widget composite = Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: GlassSurface(
+                        key: _surfaceKey,
+                        tier: tier,
+                        tint: effectiveTint,
+                        borderColor: borderColor,
+                        borderRadius: GlassRadii.pillRadius,
+                        useBackdropGroup: widget.useBackdropGroup,
+                        hoverAlignment: hoverAlign,
+                        hoverIntensity: hoverLevel,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: height),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 6,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (!isSplit) ...[
+                                  dropletGlyph,
+                                  const SizedBox(width: GlassSpacing.xs),
+                                ],
+                                Flexible(child: labelText),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    AnimatedContainer(
+                      duration: reduced
+                          ? GlassMotion.reducedDuration
+                          : const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      width: isSplit ? 8 : 0,
+                    ),
+                    AnimatedContainer(
+                      duration: reduced
+                          ? GlassMotion.reducedDuration
+                          : const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      width: isSplit ? height : 0,
+                      height: height,
+                      child: isSplit
+                          ? GlassSurface(
+                              tier: tier,
+                              tint: effectiveTint,
+                              borderColor: borderColor,
+                              borderRadius: GlassRadii.pillRadius,
+                              useBackdropGroup: widget.useBackdropGroup,
+                              hoverAlignment: hoverAlign,
+                              hoverIntensity: hoverLevel,
+                              child: Center(child: dropletGlyph),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
                 );
 
                 if (reduced) {
-                  return surface;
+                  return composite;
                 }
                 return AnimatedBuilder(
                   animation: _pressController,
@@ -324,7 +344,7 @@ class _GlassActionButtonState extends State<GlassActionButton>
                       child: child,
                     );
                   },
-                  child: surface,
+                  child: composite,
                 );
               },
             ),

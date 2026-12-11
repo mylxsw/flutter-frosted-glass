@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'glass_motion.dart';
 import 'glass_surface.dart';
@@ -17,6 +18,7 @@ class GlassDialog extends StatelessWidget {
     this.maxWidth = 440,
     this.tier = GlassMaterialTier.prominent,
     this.semanticLabel,
+    this.surfaceOpacity = 1.0,
   });
 
   final Widget? title;
@@ -25,6 +27,7 @@ class GlassDialog extends StatelessWidget {
   final double maxWidth;
   final GlassMaterialTier tier;
   final String? semanticLabel;
+  final double surfaceOpacity;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class GlassDialog extends StatelessWidget {
             tier: tier,
             borderRadius: GlassRadii.xlRadius,
             padding: const EdgeInsets.all(GlassSpacing.lg),
+            surfaceOpacity: surfaceOpacity,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,57 +112,77 @@ Future<T?> showGlassDialog<T>({
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x59000000),
+    barrierColor: const Color(0x4D000000),
     transitionDuration: reduced
         ? GlassMotion.reducedDuration
-        : const Duration(milliseconds: 260),
+        : const Duration(milliseconds: 280),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      final dialog =
-          builder?.call(dialogContext) ??
-          GlassDialog(
-            title: title,
-            content: content,
-            actions: actions,
-            maxWidth: maxWidth,
-          );
-      return SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(GlassSpacing.lg),
-            child: dialog,
-          ),
-        ),
-      );
-    },
-    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
-      final blurSigma = reduced ? 0.0 : 6.0 * curved.value;
-
-      Widget animatedDialog = FadeTransition(opacity: curved, child: child);
-      if (!reduced) {
-        final scale = ui.lerpDouble(0.94, 1.0, curved.value) ?? 1.0;
-        final dy = ui.lerpDouble(16.0, 0.0, curved.value) ?? 0.0;
-        animatedDialog = Transform.translate(
-          offset: Offset(0, dy),
-          child: Transform.scale(scale: scale, child: animatedDialog),
-        );
+      return AnimatedBuilder(
+        animation: curved,
+        builder: (ctx, _) {
+          final dialog =
+              builder?.call(dialogContext) ??
+              GlassDialog(
+                title: title,
+                content: content,
+                actions: actions,
+                maxWidth: maxWidth,
+                surfaceOpacity: curved.value.clamp(0.0, 1.0),
+              );
+          return Shortcuts(
+            shortcuts: barrierDismissible
+                ? const <ShortcutActivator, Intent>{
+                    SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+                    SingleActivator(LogicalKeyboardKey.period, meta: true):
+                        DismissIntent(),
+                  }
+                : const <ShortcutActivator, Intent>{},
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                DismissIntent: CallbackAction<DismissIntent>(
+                  onInvoke: (_) {
+                    if (barrierDismissible) {
+                      Navigator.of(dialogContext).maybePop();
+                    }
+                    return null;
+                  },
+                ),
+              },
+              child: Focus(
+                autofocus: true,
+                child: SafeArea(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(GlassSpacing.lg),
+                      child: dialog,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
+      if (reduced) {
+        return child;
       }
-
-      if (blurSigma <= 0.1) {
-        return animatedDialog;
-      }
-
-      return BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: blurSigma,
-          sigmaY: blurSigma,
-          tileMode: ui.TileMode.clamp,
-        ),
-        child: animatedDialog,
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutBack,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final scale = ui.lerpDouble(0.92, 1.0, curved.value) ?? 1.0;
+      final dy = ui.lerpDouble(14.0, 0.0, curved.value.clamp(0.0, 1.0)) ?? 0.0;
+      return Transform.translate(
+        offset: Offset(0, dy),
+        child: Transform.scale(scale: scale, child: child),
       );
     },
   );

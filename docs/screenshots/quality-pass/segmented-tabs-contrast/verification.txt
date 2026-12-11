@@ -1,0 +1,29 @@
+mac-mini, Flutter 3.47.2, engine a804b261645ef8c13eb3d5c44a5c2fb0340c5539
+787ba68bca2bfa553a0d18ea740af92da07c2673
+e65f87428560618999916700c092ae3ff6a0d1aaeae167fd7e15b42cd68d06ff  example/build/tab-contrast-preview/main.dart.js
+13533f6b66f8efe5edfdb29475ddb943abe345829fda3c39a9d86b7b3118989c  /tmp/frosted-render-ab/tab-contrast-final.app/Contents/Frameworks/App.framework/App
+
+Contrast regression on the original component
+Expected: a value greater than or equal to <4.5>
+  Actual: <3.6463912627143285>
+00:00 +0 -1: Unselected glass tabs keep contrast over light and dark backdrops [E]
+
+Focus-width regression with the intermediate component
+Expected: <34.0>
+  Actual: <30.0>
+00:00 +0 -1: A focused segmented tab keeps its label width [E]
+
+Final targeted tests
+00:00 +0: GlassSegmentedTabs re-measures when labels change and moves indicator smoothly
+00:00 +1: A focused segmented tab keeps its label width
+00:00 +2: Unselected glass tabs keep contrast over light and dark backdrops
+00:00 +3: All tests passed!
+00:00 +0: GlassSegmentedTabs updates selection on tap and arrow keys
+00:00 +1: GlassSlideToConfirm supports keyboard End activation
+00:00 +2: All tests passed!
+00:00 +0: Narrow icon tabs reserve room for their labels
+00:00 +1: All tests passed!
+
+Final targeted analysis
+Analyzing glass_segmented_tabs.dart, quality_regression_test.dart...
+No issues found!

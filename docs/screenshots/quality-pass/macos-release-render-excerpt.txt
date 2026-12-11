@@ -1,0 +1,3 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+[ERROR:flutter/impeller/renderer/blit_pass.cc(52)] Impeller validation: The source pixel format (B10G10R10A10XR) must match the destination pixel format (B8G8R8A8UNormInt) for blits.
+[ERROR:flutter/impeller/renderer/blit_pass.cc(52)] Impeller validation: The source pixel format (B10G10R10A10XR) must match the destination pixel format (B8G8R8A8UNormInt) for blits.

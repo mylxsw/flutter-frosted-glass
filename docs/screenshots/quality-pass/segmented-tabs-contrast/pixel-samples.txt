@@ -1,0 +1,14 @@
+sRGB PNG coordinates use the upper-left origin. Each foreground/background pair is sampled at the same coordinates in both frames.
+mac 1180 Month before glyph (758, 536) (102, 102, 110) ground (759, 536) (52, 66, 63) 1.85:1
+mac 1180 Month after glyph (758, 536) (11, 11, 12) ground (759, 536) (169, 174, 175) 8.77:1
+mac 390 Year before glyph (300, 539) (102, 102, 110) ground (298, 539) (52, 66, 63) 1.85:1
+mac 390 Year after glyph (300, 539) (11, 11, 12) ground (298, 539) (178, 183, 185) 9.71:1
+web 1180 Month before glyph (723, 507) (102, 102, 110) ground (725, 507) (65, 74, 75) 1.60:1
+web 1180 Month after glyph (723, 507) (11, 11, 12) ground (725, 507) (149, 152, 154) 6.78:1
+web 390 Year before glyph (302, 487) (102, 102, 110) ground (302, 491) (52, 65, 63) 1.87:1
+web 390 Year after glyph (302, 487) (11, 11, 12) ground (302, 491) (178, 182, 184) 9.63:1
+Text-free track samples and untouched outside samples, in dark tile / light gap order:
+web 1180 before [((753, 522), (51, 64, 62)), ((774, 522), (225, 229, 228)), ((753, 535), (54, 68, 66)), ((774, 535), (240, 244, 243))]
+web 1180 after [((753, 522), (176, 180, 182)), ((774, 522), (230, 232, 234)), ((753, 535), (54, 68, 66)), ((774, 535), (240, 244, 243))]
+mac 390 before [((308, 552), (51, 65, 62)), ((289, 552), (227, 231, 230)), ((308, 570), (54, 69, 66)), ((289, 570), (240, 244, 243))]
+mac 390 after [((308, 552), (175, 179, 180)), ((289, 552), (233, 234, 235)), ((308, 570), (54, 69, 66)), ((289, 570), (240, 244, 243))]

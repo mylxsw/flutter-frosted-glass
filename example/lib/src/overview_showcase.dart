@@ -50,10 +50,10 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
         widget.controller.backdrop == GalleryBackdropKind.studioNeutral;
     final surfaceBg = isNeutral
         ? (isDark ? const Color(0xFF0D0E10) : const Color(0xFFFFFFFF))
-        : (isDark ? const Color(0xCC0D0E10) : const Color(0xCCFFFFFF));
+        : (isDark ? const Color(0xE80D0E10) : const Color(0xEDFFFFFF));
     final stageBg = isNeutral
         ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
-        : (isDark ? const Color(0x99121315) : const Color(0x99ECECEE));
+        : Colors.transparent;
     final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
     final borderColor =
         isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
@@ -95,34 +95,79 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        'Frosted glass for Flutter.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: theme.primaryInk,
-                          fontSize: isWide
-                              ? 54
-                              : width >= 520
-                              ? 42
-                              : 34,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -1.8,
-                          height: 1.05,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 500),
-                        child: Text(
-                          '16 pure-Flutter components built on bounded BackdropFilter across 6 platforms.',
+                      if (isNeutral) ...[
+                        Text(
+                          'Frosted glass for Flutter.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: theme.secondaryInk,
-                            fontSize: isWide ? 17 : 15,
-                            height: 1.6,
+                            color: theme.primaryInk,
+                            fontSize: isWide
+                                ? 54
+                                : width >= 520
+                                ? 42
+                                : 34,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -1.8,
+                            height: 1.05,
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 16),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 500),
+                          child: Text(
+                            '16 pure-Flutter components built on bounded BackdropFilter across 6 platforms.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: theme.secondaryInk,
+                              fontSize: isWide ? 17 : 15,
+                              height: 1.6,
+                            ),
+                          ),
+                        ),
+                      ] else
+                        GlassSurface(
+                          tier: GlassMaterialTier.prominent,
+                          blurSigma: 18,
+                          borderRadius: GlassRadii.xlRadius,
+                          showShadow: true,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isWide ? 32 : 20,
+                            vertical: isWide ? 24 : 18,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Frosted glass for Flutter.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: theme.primaryInk,
+                                  fontSize: isWide
+                                      ? 52
+                                      : width >= 520
+                                      ? 40
+                                      : 32,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -1.8,
+                                  height: 1.05,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 480),
+                                child: Text(
+                                  '16 pure-Flutter components built on bounded BackdropFilter across 6 platforms.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: theme.primaryInk.withValues(alpha: 0.78),
+                                    fontSize: isWide ? 16.5 : 14.5,
+                                    height: 1.55,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       const SizedBox(height: 36),
                       SizedBox(
                         width: math.min(
@@ -172,16 +217,37 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                       runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
-                          'Component Directory',
-                          style: TextStyle(
-                            color: theme.primaryInk,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.3,
-                            height: 1.25,
-                          ),
-                        ),
+                        isNeutral
+                            ? Text(
+                                'Component Directory',
+                                style: TextStyle(
+                                  color: theme.primaryInk,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.3,
+                                  height: 1.25,
+                                ),
+                              )
+                            : GlassSurface(
+                                tier: GlassMaterialTier.prominent,
+                                blurSigma: 14,
+                                borderRadius: GlassRadii.pillRadius,
+                                showShadow: false,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  'Component Directory',
+                                  style: TextStyle(
+                                    color: theme.primaryInk,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.3,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -204,8 +270,7 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                       ],
                     ),
                   ),
-                  BackdropGroup(
-                    child: Wrap(
+                  Wrap(
                       spacing: gap,
                       runSpacing: gap,
                       children: [
@@ -223,7 +288,6 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                           ),
                       ],
                     ),
-                  ),
                 ],
               ),
             ),
@@ -425,7 +489,6 @@ class _MiniSpecimen extends StatelessWidget {
           const SizedBox(
             width: 210,
             child: GlassCard(
-              useBackdropGroup: true,
               padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -453,12 +516,18 @@ class _MiniSpecimen extends StatelessWidget {
           ),
         ],
       ),
-      'button' => GlassButton(
-        size: GlassControlSize.md,
-        variant: GlassButtonVariant.regular,
-        leading: const Icon(Icons.play_arrow_rounded, size: 17),
-        onPressed: () => controller.selectRoute(spec.id),
-        child: const Text('Play'),
+      'button' => Stack(
+        alignment: Alignment.center,
+        children: [
+          _miniGrid(isDark),
+          GlassButton(
+            size: GlassControlSize.md,
+            variant: GlassButtonVariant.regular,
+            leading: const Icon(Icons.play_arrow_rounded, size: 17),
+            onPressed: () => controller.selectRoute(spec.id),
+            child: const Text('Play'),
+          ),
+        ],
       ),
       'action-button' => GlassActionButton(
         size: GlassControlSize.sm,
@@ -466,21 +535,27 @@ class _MiniSpecimen extends StatelessWidget {
         idleLabel: 'Deploy',
         onPressed: () => controller.selectRoute(spec.id),
       ),
-      'button-group' => GlassButtonGroup(
-        size: GlassControlSize.sm,
-        items: [
-          GlassButtonGroupItem(
-            icon: Icons.arrow_back_rounded,
-            onPressed: () => controller.selectRoute(spec.id),
-          ),
-          GlassButtonGroupItem(
-            icon: Icons.archive_outlined,
-            selected: true,
-            onPressed: () => controller.selectRoute(spec.id),
-          ),
-          GlassButtonGroupItem(
-            icon: Icons.flag_outlined,
-            onPressed: () => controller.selectRoute(spec.id),
+      'button-group' => Stack(
+        alignment: Alignment.center,
+        children: [
+          _miniGrid(isDark),
+          GlassButtonGroup(
+            size: GlassControlSize.sm,
+            items: [
+              GlassButtonGroupItem(
+                icon: Icons.arrow_back_rounded,
+                onPressed: () => controller.selectRoute(spec.id),
+              ),
+              GlassButtonGroupItem(
+                icon: Icons.archive_outlined,
+                selected: true,
+                onPressed: () => controller.selectRoute(spec.id),
+              ),
+              GlassButtonGroupItem(
+                icon: Icons.flag_outlined,
+                onPressed: () => controller.selectRoute(spec.id),
+              ),
+            ],
           ),
         ],
       ),
@@ -521,13 +596,13 @@ class _MiniSpecimen extends StatelessWidget {
           label: 'Remember device',
         ),
       ),
-      'select' => const IgnorePointer(
+      'select' => IgnorePointer(
         child: SizedBox(
           width: 210,
           child: GlassSelect<String>(
             value: 'express',
-            onChanged: null,
-            items: [
+            onChanged: (_) => controller.selectRoute(spec.id),
+            items: const [
               GlassSelectItem(
                 value: 'express',
                 label: 'Express',
@@ -558,19 +633,11 @@ class _MiniSpecimen extends StatelessWidget {
       'badge' => Wrap(
         spacing: 8,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-            decoration: const BoxDecoration(
-              color: Color(0xFFEA580C),
-              borderRadius: GlassRadii.pillRadius,
-            ),
-            child: const Text(
-              'New',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+          GlassTheme(
+            data: theme.copyWith(warning: const Color(0xFFEA580C)),
+            child: const GlassBadge(
+              label: 'New',
+              tone: GlassTone.warning,
             ),
           ),
           const GlassBadge(
@@ -579,89 +646,90 @@ class _MiniSpecimen extends StatelessWidget {
           ),
         ],
       ),
-      'dialog' => GlassSurface(
-        tier: GlassMaterialTier.prominent,
-        blurSigma: 12,
-        showShadow: false,
-        borderRadius: GlassRadii.mdRadius,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.edit_outlined, size: 15, color: theme.primaryInk),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Rename Board',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+      'dialog' => Stack(
+        alignment: Alignment.center,
+        children: [
+          _miniGrid(isDark),
+          GlassSurface(
+            tier: GlassMaterialTier.prominent,
+            blurSigma: 12,
+            borderRadius: GlassRadii.mdRadius,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.edit_outlined, size: 15, color: theme.primaryInk),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Rename Board',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
-      'sheet' => GlassSurface(
-        tier: GlassMaterialTier.prominent,
-        blurSigma: 12,
-        showShadow: false,
-        borderRadius: GlassRadii.mdRadius,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.drag_handle_rounded, size: 16, color: theme.primaryInk),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Trailing & Bottom',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      'toast' => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1D20) : const Color(0xFFFFFFFF),
-          borderRadius: GlassRadii.pillRadius,
-          border: Border.all(
-            color: isDark ? const Color(0x1FFFFFFF) : const Color(0x14000000),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.notifications_none_rounded, size: 15, color: theme.accent),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Event created',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+        ],
+      ),
+      'sheet' => Stack(
+        alignment: Alignment.center,
+        children: [
+          _miniGrid(isDark),
+          GlassSurface(
+            tier: GlassMaterialTier.prominent,
+            blurSigma: 12,
+            borderRadius: GlassRadii.mdRadius,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.drag_handle_rounded, size: 16, color: theme.primaryInk),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Trailing & Bottom',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+      'toast' => Stack(
+        alignment: Alignment.center,
+        children: [
+          _miniGrid(isDark),
+          const SizedBox(
+            width: 224,
+            child: GlassToast(
+              title: 'Event created',
+              tone: GlassTone.accent,
+            ),
+          ),
+        ],
       ),
       _ => const SizedBox.shrink(),
     };
+  }
+
+  Widget _miniGrid(bool isDark) {
+    return CustomPaint(
+      size: const Size(220, 84),
+      painter: _MiniGridPainter(isDark: isDark),
+    );
   }
 
   Widget _colorPill(Color color) {
@@ -674,4 +742,27 @@ class _MiniSpecimen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MiniGridPainter extends CustomPainter {
+  const _MiniGridPainter({required this.isDark});
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const step = 28.0;
+    final paint = Paint()
+      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08)
+      ..strokeWidth = 1.0;
+    for (double x = 0; x <= size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y <= size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MiniGridPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
 }

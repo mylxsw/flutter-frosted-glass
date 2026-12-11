@@ -1,0 +1,395 @@
+{
+  "result": [
+    {
+      "width": 1265,
+      "height": 800,
+      "dpr": 1,
+      "path": "mouse",
+      "before": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "whileOpen": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "didOpen": true,
+      "closed": true,
+      "after": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "reopened": true,
+      "next": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "drag": {
+        "x": 927,
+        "y": 396,
+        "end": 1187
+      }
+    },
+    {
+      "width": 1265,
+      "height": 800,
+      "dpr": 1,
+      "path": "keyboard",
+      "before": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "whileOpen": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "didOpen": true,
+      "closed": true,
+      "after": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "reopened": true,
+      "next": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "drag": {
+        "x": 927,
+        "y": 396,
+        "end": 1187
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "path": "mouse",
+      "before": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "whileOpen": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "didOpen": true,
+      "closed": true,
+      "after": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "reopened": true,
+      "next": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "drag": {
+        "x": 942,
+        "y": 396,
+        "end": 1202
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "path": "keyboard",
+      "before": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "whileOpen": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "didOpen": true,
+      "closed": true,
+      "after": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "reopened": true,
+      "next": {
+        "active": {
+          "tag": "FLUTTER-VIEW",
+          "label": null,
+          "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+        },
+        "ax": [
+          [
+            "RootWebArea",
+            "Frosted Glass Gallery"
+          ],
+          [
+            "generic",
+            ""
+          ]
+        ]
+      },
+      "drag": {
+        "x": 942,
+        "y": 396,
+        "end": 1202
+      }
+    }
+  ],
+  "focusEvents": [
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:kr | route=Null",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | Button: Open Bottom Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-old-1280-keyboard | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-old-1280-keyboard | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1265-mouse | minified:kr | route=Null",
+    "SHEET_FOCUS probe-new-1265-mouse | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-mouse | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-mouse | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-mouse | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-mouse | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1265-mouse | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-mouse | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:kr | route=Null",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | Button: Open Bottom Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1265-keyboard | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1265-keyboard | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1280-mouse | minified:kr | route=Null",
+    "SHEET_FOCUS probe-new-1280-mouse | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-mouse | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-mouse | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-mouse | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-mouse | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1280-mouse | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-mouse | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:kr | route=Null",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:kr | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | Button: Open Bottom Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:Ac<void>",
+    "SHEET_FOCUS probe-new-1280-keyboard | Button: Open Side Sheet | route=minified:hg<dynamic>",
+    "SHEET_FOCUS probe-new-1280-keyboard | minified:cG | route=minified:Ac<void>"
+  ]
+}

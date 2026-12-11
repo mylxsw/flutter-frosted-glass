@@ -1,0 +1,398 @@
+[
+  {
+    "width": 1265,
+    "height": 800,
+    "dpr": 1,
+    "path": "mouse",
+    "before": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "GlassSheet (Unfold)\nGlassSheet\nUnfold"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "GlassSheet (Unfold) GlassSheet Unfold"
+        ]
+      ]
+    },
+    "atActivation": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "GlassSheet (Unfold)\nGlassSheet\nUnfold"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "GlassSheet (Unfold) GlassSheet Unfold"
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "Open Side Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "Open Side Sheet"
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "drag": {
+      "x": 927,
+      "y": 396,
+      "end": 1187
+    }
+  },
+  {
+    "width": 1265,
+    "height": 800,
+    "dpr": 1,
+    "path": "keyboard",
+    "before": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "GlassSheet (Unfold)\nGlassSheet\nUnfold"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "GlassSheet (Unfold) GlassSheet Unfold"
+        ]
+      ]
+    },
+    "atActivation": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "Open Side Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "Open Side Sheet"
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "Open Side Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "Open Side Sheet"
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "drag": {
+      "x": 927,
+      "y": 396,
+      "end": 1187
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1,
+    "path": "mouse",
+    "before": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "GlassSheet (Unfold)\nGlassSheet\nUnfold"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "GlassSheet (Unfold) GlassSheet Unfold"
+        ]
+      ]
+    },
+    "atActivation": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "GlassSheet (Unfold)\nGlassSheet\nUnfold"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "GlassSheet (Unfold) GlassSheet Unfold"
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "Open Side Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "Open Side Sheet"
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "drag": {
+      "x": 942,
+      "y": 396,
+      "end": 1202
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1,
+    "path": "keyboard",
+    "before": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "GlassSheet (Unfold)\nGlassSheet\nUnfold"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "GlassSheet (Unfold) GlassSheet Unfold"
+        ]
+      ]
+    },
+    "atActivation": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "Open Side Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "Open Side Sheet"
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": null,
+        "text": "Open Side Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "button",
+          "Open Side Sheet"
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLT-SEMANTICS",
+        "label": "Side Inspector Sheet",
+        "text": "Side sheet anchored to the trailing edge on wide viewports.Close Sheet"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "group",
+          "Side Inspector Sheet"
+        ]
+      ]
+    },
+    "drag": {
+      "x": 942,
+      "y": 396,
+      "end": 1202
+    }
+  }
+]

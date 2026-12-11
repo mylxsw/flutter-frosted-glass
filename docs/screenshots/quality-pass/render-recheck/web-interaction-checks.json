@@ -1,0 +1,126 @@
+{
+  "tabs": {
+    "drag": [
+      "                - generic [ref=t3-4df0889b-96-e1497] [box=704,425,111,19]: Distance this year"
+    ],
+    "keyboard": [
+      "                - generic [ref=t3-4df0889b-97-e1497] [box=698,425,125,19]: Distance this month"
+    ]
+  },
+  "slider": {
+    "dragVisibleBrightness": 0,
+    "keyboardEndVisibleBrightness": 100
+  },
+  "controls": {
+    "Button": {
+      "clickTarget": "                - button \"Play\" [ref=t3-4df0889b-9t-e1520] [box=695,374,130,60]",
+      "after": [
+        "                - button \"Play\" [active] [ref=t3-4df0889b-9u-e1520] [box=695,374,130,60]"
+      ],
+      "keyboard": [
+        "                - button \"Play\" [active] [ref=t3-4df0889b-9w-e1520] [box=695,374,130,60]"
+      ]
+    },
+    "ActionButton": {
+      "clickTarget": "                - button \"Publish Build Publish Build\" [ref=t3-4df0889b-9z-e1537] [box=668,382,184,52]",
+      "after": [
+        "  - generic [box=0,0,0,0]: Published Published",
+        "                  - button \"Published Published\" [ref=t3-4df0889b-a0-e1539] [box=691,382,138,52]"
+      ],
+      "keyboard": [
+        "                - button \"Publish Build Publish Build\" [ref=t3-4df0889b-a2-e1540] [box=685,382,150,52]"
+      ]
+    },
+    "ButtonGroup": {
+      "clickTarget": "                - button \"Share Share\" [ref=t3-4df0889b-a5-e1549] [box=806,416,93,44]",
+      "after": [
+        "                - button \"Align Align\" [ref=t3-4df0889b-a6-e1547] [box=621,416,89,44]",
+        "                - button \"Stack Stack\" [ref=t3-4df0889b-a6-e1548] [box=711,416,92,44]",
+        "                - button \"Share Share\" [active] [ref=t3-4df0889b-a6-e1549] [box=804,416,95,44]"
+      ],
+      "keyboard": [
+        "                - button \"Align Align\" [ref=t3-4df0889b-a8-e1547] [box=619,416,89,44]",
+        "                - button \"Stack Stack\" [active] [ref=t3-4df0889b-a8-e1548] [box=709,416,96,44]",
+        "                - button \"Share Share\" [ref=t3-4df0889b-a8-e1549] [box=806,416,95,44]"
+      ]
+    },
+    "Switch": {
+      "clickTarget": "                - switch \"Bounded backdrop blur Bounded backdrop blur\" [checked] [ref=t3-4df0889b-ab-e1556] [box=647,418,225,40]:",
+      "after": [
+        "                - switch \"Bounded backdrop blur Bounded backdrop blur\" [ref=t3-4df0889b-ac-e1556] [box=647,418,225,40]:"
+      ],
+      "keyboard": [
+        "                - switch \"Bounded backdrop blur Bounded backdrop blur\" [ref=t3-4df0889b-ae-e1556] [box=647,418,225,40]:"
+      ]
+    },
+    "Checkbox": {
+      "clickTarget": "                - checkbox \"Enable specular rim Enable specular rim\" [checked] [ref=t3-4df0889b-ah-e1564] [box=670,416,179,44]:",
+      "after": [
+        "                - checkbox \"Enable specular rim Enable specular rim\" [ref=t3-4df0889b-ai-e1564] [box=670,416,179,44]:"
+      ],
+      "keyboard": [
+        "                - checkbox \"Enable specular rim Enable specular rim\" [ref=t3-4df0889b-ak-e1564] [box=670,416,179,44]:"
+      ]
+    },
+    "TextField": {
+      "clickTarget": null,
+      "after": [],
+      "keyboard": []
+    },
+    "Badge": {
+      "trace": [
+        "            - group \"Inspector\" [box=0,0,1280,800]:",
+        "                - button \"LG\" [active] [ref=t3-4df0889b-av-e1600] [box=1090,214,52,44]"
+      ]
+    },
+    "Sheet": {
+      "sideOpened": true,
+      "sideEscapeClosed": true
+    },
+    "Toast": {
+      "expanded": true,
+      "escaped": true
+    }
+  },
+  "spaceToggle": {
+    "Switch": {
+      "before": "                - switch \"Bounded backdrop blur Bounded backdrop blur\" [checked] [ref=t3-4df0889b-ea-e1856] [box=647,418,225,40]:",
+      "after": "                - switch \"Bounded backdrop blur Bounded backdrop blur\" [ref=t3-4df0889b-eb-e1856] [box=647,418,225,40]:",
+      "success": true
+    },
+    "Checkbox": {
+      "before": "                - checkbox \"Enable specular rim Enable specular rim\" [checked] [ref=t3-4df0889b-eo-e1865] [box=670,416,179,44]:",
+      "after": "                - checkbox \"Enable specular rim Enable specular rim\" [ref=t3-4df0889b-ep-e1865] [box=670,416,179,44]:",
+      "success": true
+    }
+  },
+  "actionKeyboardFocused": true,
+  "textField": [
+    "              - textbox \"Filter… Cmd+K\" [ref=t3-4df0889b-dq-e1765] [box=47,58,177,26]",
+    "                - button \"Preview\" [ref=t3-4df0889b-dq-e1816] [box=346,206,71,32]",
+    "                  - textbox \"Workspace Alias\" [ref=t3-4df0889b-dq-e1822] [box=646,397,238,34]",
+    "                  - textbox \"Enter alias…\" [active] [ref=t3-4df0889b-dq-e1828] [box=646,397,238,34]: review"
+  ],
+  "toast": {
+    "swipePassed": true,
+    "swipeTrace": [
+      "                - generic [ref=t3-4df0889b-dx-e1830] [box=348,137,713,23]: Stacked prominent frosted toast notifications with auto-dismiss progress hairline and swipe-to-dismiss.",
+      "              - group \"2 notifications\" [active] [box=880,590,380,190]:",
+      "                  - group \"2. High contrast checked\" [box=880,654,380,58]:"
+    ],
+    "narrowFocus": true,
+    "narrowExpanded": true,
+    "narrowEscCollapsed": true
+  },
+  "bottomSheetShortDrag": {
+    "beforeBounds": "380,636,520,36",
+    "afterBounds": "380,636,520,36",
+    "passed": true
+  },
+  "surfaceCardAndOverview": {
+    "surfaceDragShowsCenter": true,
+    "cardDragShowsCenter": true,
+    "overviewKeyboardReachedComponentDirectory": true
+  },
+  "actionKeyboardPublishedScreenshot": "web-action-key.png"
+}

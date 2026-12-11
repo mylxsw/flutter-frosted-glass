@@ -1,0 +1,37 @@
+{
+  "macosMp4Created": true,
+  "sheetGap": {
+    "openedByKeyboardSpace": true,
+    "dismissedByDrag": true,
+    "focusAfterDrag": "Open Bottom Sheet",
+    "nextSpaceReopenedSheet": true
+  },
+  "slideToConfirm": {
+    "auroraConfirmed": true,
+    "auroraResetToIdle": true,
+    "auroraShortSnapBackIdle": true,
+    "mosaicConfirmed": true,
+    "mosaicResetToIdle": true,
+    "mosaicShortSnapBackIdle": true,
+    "auroraResetVideoSeconds": 15.1
+  },
+  "toastGap": {
+    "cardTapEscCollapsed": true,
+    "cardTapExpanded": true,
+    "keyboardEscCollapsed": true,
+    "keyboardExpanded": true
+  },
+  "windowFrame": {
+    "h": 760,
+    "w": 1180,
+    "x": 370,
+    "y": 175
+  },
+  "dialogGap": {
+    "window": "1180×844",
+    "theme": "light",
+    "backdrop": "neutral",
+    "openedByClick": true,
+    "closedByEscape": true
+  }
+}

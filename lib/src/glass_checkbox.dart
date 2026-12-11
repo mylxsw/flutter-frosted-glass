@@ -135,30 +135,33 @@ class _GlassCheckboxState extends State<GlassCheckbox>
       animation: Listenable.merge([_checkController, _popController]),
       builder: (context, _) {
         final tint = _isMarked
-            ? accent.withValues(alpha: _isInteractive ? 0.88 : 0.44)
+            ? accent.withValues(alpha: _isInteractive ? 0.92 : 0.44)
             : (_isInteractive
-                  ? null
-                  : theme
-                        .tierSpec(GlassMaterialTier.regular)
-                        .fillColor
-                        .withValues(alpha: 0.45));
+                  ? (theme.isDark
+                        ? const Color(0x1EFFFFFF)
+                        : const Color(0x14000000))
+                  : (theme.isDark
+                        ? const Color(0x0DFFFFFF)
+                        : const Color(0x0A000000)));
 
         final borderColor = _isMarked
-            ? accent
+            ? Color.lerp(accent, Colors.white, _hovered ? 0.35 : 0.18)!
             : (_hovered && _isInteractive
                   ? theme.accent
-                  : theme.tierSpec(GlassMaterialTier.regular).borderColor);
+                  : (theme.isDark
+                        ? const Color(0x33FFFFFF)
+                        : const Color(0x24000000)));
 
         final surface = GlassSurface(
           tier: _isMarked
               ? GlassMaterialTier.tinted
               : GlassMaterialTier.regular,
-          blurSigma: 12,
+          blurSigma: 10,
           tint: tint,
           borderColor: borderColor,
           borderRadius: _boxRadius,
           useBackdropGroup: widget.useBackdropGroup,
-          showShadow: false,
+          showShadow: _hovered && _isInteractive,
           child: SizedBox(
             width: _boxSize,
             height: _boxSize,

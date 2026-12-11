@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,11 +46,11 @@ class GlassSlider extends StatefulWidget {
 }
 
 class _GlassSliderState extends State<GlassSlider> {
-  static const double _trackHeight = 8;
-  static const double _thumbIdleWidth = 24;
-  static const double _thumbIdleHeight = 24;
-  static const double _thumbDragWidth = 36;
-  static const double _thumbDragHeight = 26;
+  static const double _trackHeight = 10;
+  static const double _thumbIdleWidth = 36;
+  static const double _thumbIdleHeight = 22;
+  static const double _thumbDragWidth = 48;
+  static const double _thumbDragHeight = 28;
 
   bool _dragging = false;
   bool _focused = false;
@@ -291,12 +293,16 @@ class _GlassSliderState extends State<GlassSlider> {
                     ),
                     if (widget.showValueBubble && (_dragging || _focused))
                       Positioned(
-                        left: (thumbCenterX - 28).clamp(0.0, width - 56),
+                        left: (thumbCenterX - 28).clamp(
+                          0.0,
+                          math.max(0.0, width - 56),
+                        ),
                         top: -26,
                         child: GlassSurface(
                           tier: GlassMaterialTier.prominent,
                           blurSigma: 12,
                           borderRadius: GlassRadii.pillRadius,
+                          useBackdropGroup: false,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
@@ -325,25 +331,26 @@ class _GlassSliderState extends State<GlassSlider> {
                         height: thumbH,
                         child: GlassSurface(
                           tier: GlassMaterialTier.prominent,
-                          blurSigma: 12,
+                          blurSigma: expanded ? 10 : 0,
+                          tint: !_isInteractive
+                              ? theme.disabledInk
+                              : expanded
+                              ? (theme.isDark
+                                    ? const Color(0x3DFFFFFF)
+                                    : const Color(0x4DFFFFFF))
+                              : const Color(0xFFFFFFFF),
                           borderRadius: GlassRadii.pillRadius,
+                          useBackdropGroup: false,
                           borderColor: _isInteractive
-                              ? (_dragging || _hovered
-                                    ? theme.accent
-                                    : Colors.white)
+                              ? (expanded
+                                    ? Colors.white.withValues(alpha: 0.85)
+                                    : _hovered
+                                    ? theme.accent.withValues(alpha: 0.65)
+                                    : (theme.isDark
+                                          ? const Color(0x4DFFFFFF)
+                                          : const Color(0x1A000000)))
                               : theme.disabledInk,
-                          child: Center(
-                            child: Container(
-                              width: expanded ? 2.5 : 8,
-                              height: expanded ? 12 : 8,
-                              decoration: BoxDecoration(
-                                borderRadius: GlassRadii.pillRadius,
-                                color: _isInteractive
-                                    ? theme.accent
-                                    : theme.disabledInk,
-                              ),
-                            ),
-                          ),
+                          child: const SizedBox.expand(),
                         ),
                       ),
                     ),

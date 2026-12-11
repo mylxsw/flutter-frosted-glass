@@ -1135,22 +1135,29 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
               .clamp(-height * 0.06, height * 0.09);
     final double bulgeReach = 1.35 * thumbR;
 
-    // Track colors from §1.4 (flat borderless recessed neutral: black 6% / white 10%).
+    // Track colors: bounded frosted capsule bed (Mosaic/Aurora softened behind it).
     final Color trackBedBase = hc
         ? (isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000))
-        : (isDark ? const Color(0x1AFFFFFF) : const Color(0x0F000000));
+        : (isDark ? const Color(0x22FFFFFF) : const Color(0x42FFFFFF));
     final double trackOpacity =
         (widget.enabled ? 1.0 : 0.55) * (1.0 - dissolve);
+    final double trackBlurSigma = hc
+        ? 0.0
+        : theme.subtle.blurSigma.clamp(0.0, 12.0) * trackOpacity;
+    final Color? trackSoftBorder = hc
+        ? null
+        : (isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
+              .withValues(alpha: (isDark ? 0.14 : 0.09) * trackOpacity);
     final Color? trackHcBorder = hc
         ? theme.primaryInk.withValues(alpha: 0.65 * (1.0 - dissolve))
         : null;
 
-    // Label colors & typography (§1.2 --faint tokens).
+    // Label colors & typography (§1.2 --faint tokens, adjusted for Mosaic/Aurora contrast).
     final Color dimLabelColor = _hasError && widget.errorLabel != null
         ? theme.danger
         : (hc || !widget.enabled)
         ? (widget.enabled ? theme.primaryInk : theme.disabledInk)
-        : (isDark ? const Color(0xFF7C7D85) : const Color(0xFF6E6E75));
+        : (isDark ? const Color(0xFFA8AAB3) : const Color(0xFF45464D));
     final Color shimmerPeakColor = isDark
         ? const Color(0xFFFFFFFF)
         : const Color(0xFF0B0B0C);
@@ -1307,33 +1314,55 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         clarity > 0.4 &&
         dissolve < 0.8;
 
+    final Widget trackPaint = CustomPaint(
+      painter: _SlideTrackPainter(
+        trackLeft: trackLeft,
+        trackRight: trackRight,
+        height: height,
+        thumbCenterX: thumbCenterX,
+        bulgeAmp: bulgeAmp,
+        bulgeReach: bulgeReach,
+        bedColor: trackBedBase.withValues(
+          alpha: trackBedBase.a * trackOpacity,
+        ),
+        innerTopShadowColor: hc
+            ? Colors.transparent
+            : (isDark
+                  ? const Color(0x2E000000)
+                  : const Color(0x0A000000))
+                .withValues(alpha: (isDark ? 0.18 : 0.04) * trackOpacity),
+        softBorderColor: trackSoftBorder,
+        hcBorderColor: trackHcBorder,
+        hovered: _hovered && _canInteract,
+        isDark: isDark,
+      ),
+    );
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // 1. Track bed with Gaussian membrane bulge + collapse retraction.
+        // 1. Track bed with bounded backdrop blur, Gaussian membrane bulge & collapse retraction.
         Positioned.fill(
-          child: CustomPaint(
-            painter: _SlideTrackPainter(
-              trackLeft: trackLeft,
-              trackRight: trackRight,
-              height: height,
-              thumbCenterX: thumbCenterX,
-              bulgeAmp: bulgeAmp,
-              bulgeReach: bulgeReach,
-              bedColor: trackBedBase.withValues(
-                alpha: trackBedBase.a * trackOpacity,
-              ),
-              innerTopShadowColor: hc
-                  ? Colors.transparent
-                  : (isDark
-                        ? const Color(0x2E000000)
-                        : const Color(0x0A000000))
-                      .withValues(alpha: (isDark ? 0.18 : 0.04) * trackOpacity),
-              hcBorderColor: trackHcBorder,
-              hovered: _hovered && _canInteract,
-              isDark: isDark,
-            ),
-          ),
+          child: trackBlurSigma > 0.1
+              ? ClipPath(
+                  clipper: _MembraneCapsuleClipper(
+                    trackLeft: trackLeft,
+                    trackRight: trackRight,
+                    height: height,
+                    thumbCenterX: thumbCenterX,
+                    bulgeAmp: bulgeAmp,
+                    bulgeReach: bulgeReach,
+                  ),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: trackBlurSigma,
+                      sigmaY: trackBlurSigma,
+                      tileMode: ui.TileMode.clamp,
+                    ),
+                    child: trackPaint,
+                  ),
+                )
+              : trackPaint,
         ),
 
         // 2. Idle instruction label (with single-Text ShaderMask shimmer).
@@ -1497,6 +1526,46 @@ Path _buildMembraneCapsulePath({
   return path;
 }
 
+class _MembraneCapsuleClipper extends CustomClipper<Path> {
+  const _MembraneCapsuleClipper({
+    required this.trackLeft,
+    required this.trackRight,
+    required this.height,
+    required this.thumbCenterX,
+    required this.bulgeAmp,
+    required this.bulgeReach,
+  });
+
+  final double trackLeft;
+  final double trackRight;
+  final double height;
+  final double thumbCenterX;
+  final double bulgeAmp;
+  final double bulgeReach;
+
+  @override
+  Path getClip(Size size) {
+    return _buildMembraneCapsulePath(
+      left: trackLeft,
+      right: trackRight,
+      height: height,
+      thumbCenterX: thumbCenterX,
+      bulgeAmp: bulgeAmp,
+      bulgeReach: bulgeReach,
+    );
+  }
+
+  @override
+  bool shouldReclip(_MembraneCapsuleClipper oldClipper) {
+    return oldClipper.trackLeft != trackLeft ||
+        oldClipper.trackRight != trackRight ||
+        oldClipper.height != height ||
+        oldClipper.thumbCenterX != thumbCenterX ||
+        oldClipper.bulgeAmp != bulgeAmp ||
+        oldClipper.bulgeReach != bulgeReach;
+  }
+}
+
 class _SlideTrackPainter extends CustomPainter {
   const _SlideTrackPainter({
     required this.trackLeft,
@@ -1507,6 +1576,7 @@ class _SlideTrackPainter extends CustomPainter {
     required this.bulgeReach,
     required this.bedColor,
     required this.innerTopShadowColor,
+    required this.softBorderColor,
     required this.hcBorderColor,
     required this.hovered,
     required this.isDark,
@@ -1520,6 +1590,7 @@ class _SlideTrackPainter extends CustomPainter {
   final double bulgeReach;
   final Color bedColor;
   final Color innerTopShadowColor;
+  final Color? softBorderColor;
   final Color? hcBorderColor;
   final bool hovered;
   final bool isDark;
@@ -1559,6 +1630,16 @@ class _SlideTrackPainter extends CustomPainter {
       canvas.restore();
     }
 
+    if (softBorderColor != null && softBorderColor!.a > 0.002) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = softBorderColor!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
+    }
+
     if (hcBorderColor != null && hcBorderColor!.a > 0.002) {
       canvas.drawPath(
         path,
@@ -1578,6 +1659,7 @@ class _SlideTrackPainter extends CustomPainter {
         oldDelegate.thumbCenterX != thumbCenterX ||
         oldDelegate.bulgeAmp != bulgeAmp ||
         oldDelegate.bedColor != bedColor ||
+        oldDelegate.softBorderColor != softBorderColor ||
         oldDelegate.hcBorderColor != hcBorderColor ||
         oldDelegate.hovered != hovered ||
         oldDelegate.isDark != isDark;

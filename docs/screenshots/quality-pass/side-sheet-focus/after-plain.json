@@ -1,0 +1,330 @@
+[
+  {
+    "width": 1265,
+    "height": 800,
+    "dpr": 1,
+    "path": "mouse",
+    "before": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "drag": {
+      "x": 927,
+      "y": 396,
+      "end": 1187
+    }
+  },
+  {
+    "width": 1265,
+    "height": 800,
+    "dpr": 1,
+    "path": "keyboard",
+    "before": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "drag": {
+      "x": 927,
+      "y": 396,
+      "end": 1187
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1,
+    "path": "mouse",
+    "before": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "drag": {
+      "x": 942,
+      "y": 396,
+      "end": 1202
+    }
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1,
+    "path": "keyboard",
+    "before": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "whileOpen": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "didOpen": true,
+    "closed": true,
+    "after": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "reopened": true,
+    "next": {
+      "active": {
+        "tag": "FLUTTER-VIEW",
+        "label": null,
+        "text": "flutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input"
+      },
+      "ax": [
+        [
+          "RootWebArea",
+          "Frosted Glass Gallery"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    "drag": {
+      "x": 942,
+      "y": 396,
+      "end": 1202
+    }
+  }
+]

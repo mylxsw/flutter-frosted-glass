@@ -1,0 +1,60 @@
+mac-mini Release source f8d85c3e6376730a0dce5a3bb98e4e74e237678d
+5c5d7f17d8b47d557ab8db2349cbf5dc49761de2ef8c0a9fdb44c2bea56e06b9  example/build/sheet-compact-web/main.dart.js
+f31cb287eb4e19171aa1ad805b96a7f8bfb22bf31968dd6910ec175d213d8e7a  /tmp/frosted-render-ab/sheet-compact-release.app/Contents/Frameworks/App.framework/App
+
+Baseline assertions against 8f3a360b
+  Actual: ArgumentError:<Invalid argument(s): 80.0>
+00:00 +0 -1: Compact GlassSheet uses its rendered extent: 64px bottom maximum [E]
+  Actual: ArgumentError:<Invalid argument(s): 80.0>
+00:00 +0 -2: Compact GlassSheet uses its rendered extent: 64px trailing maximum [E]
+  Actual: ArgumentError:<Invalid argument(s): 80.0>
+00:00 +0 -3: Compact GlassSheet uses its rendered extent: 52px parent height [E]
+  Actual: <1>
+00:00 +0 -4: GlassSheet title drag rebounds on pointer cancel [E]
+
+Final targeted Flutter widget tests
+00:00 +0: showGlassSheet constrains desktop bottom sheet width <= 560 and dismisses on Escape
+00:00 +1: Compact GlassSheet uses its rendered extent: 64px bottom maximum
+00:01 +2: Compact GlassSheet uses its rendered extent: 64px trailing maximum
+00:01 +3: Compact GlassSheet uses its rendered extent: 52px parent height
+00:01 +4: GlassSheet title drag rebounds on pointer cancel
+00:01 +5: Bottom GlassSheet dismisses on drag past 35% of actual height and restores focus
+00:01 +6: Side sheet returns keyboard focus to a pointer-clicked opener
+00:01 +7: All tests passed!
+
+Final Web, 390×844 CSS pixels
+viewport [ 390, 844, 1 ] semantics [ -0.5, -0.5 ]
+inline long drag closed, click restored
+side short title [ 157.0000020749999, 26.999999925000047 ] [ 157.0000020749999, 26.999999925000047 ] long closed, first Space reopened, Escape closed
+bottom short title [ 105.99999785000004, 693.0000000750001 ] [ 105.99999785000004, 693.0000000750001 ] long closed, first Space reopened, Escape closed
+Live action: busy, failed, retry busy, failed again with simulated success off
+States Discrete: Tab focus, Right then Left, 60→80→60
+
+Final macOS Release, 390×844 points
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+Native viewport 390 844
+inline: long drag removed sheet; click restored
+side short restored (370.0, 207.0) (370.0, 207.0) long closed; first Space reopened; Escape closed
+bottom AX title before (390.0, 855.0, 350.0, 36.0) after (390.0, 854.0, 350.0, 37.0)
+bottom short restored (390.0, 855.0) (390.0, 854.0) long closed; first Space reopened; Escape closed
+Native bottom panel top at x=195 in screenshot: y=648 before, 670 held, 648 settled.
+
+Dark Aurora States captured in component matrix row order
+captured 1
+captured 2
+captured 3
+captured 4
+captured 5
+captured 6
+captured 7
+captured 8
+captured 9
+captured 10
+captured 11
+captured 12
+captured 13
+captured 14
+captured 15
+captured 16
+Analyzing glass_sheet.dart, quality_regression_test.dart...
+No issues found!

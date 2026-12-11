@@ -484,14 +484,14 @@ void main() {
     );
     expect(find.byType(ShaderMask), findsNothing);
 
-    // Drag mid-way: thumb BackdropFilter becomes active while dragged.
+    // Drag mid-way: track + thumb BackdropFilters are both active while dragged.
     final gesture = await tester.startGesture(
       tester.getTopLeft(find.byType(GlassSlideToConfirm)) +
           const Offset(46, 46),
     );
     await gesture.moveBy(const Offset(110, 0));
     await tester.pump(const Duration(milliseconds: 80));
-    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNWidgets(2));
 
     // Finish drag past threshold -> commit -> contracted ring + confirmedLabel.
     await gesture.moveBy(const Offset(140, 0));

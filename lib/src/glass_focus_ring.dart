@@ -70,6 +70,7 @@ class GlassInteractiveWrapper extends StatelessWidget {
     this.minHitHeight,
     this.shortcuts,
     this.actions,
+    this.focusNode,
   });
 
   final bool enabled;
@@ -85,6 +86,7 @@ class GlassInteractiveWrapper extends StatelessWidget {
   final double? minHitHeight;
   final Map<ShortcutActivator, Intent>? shortcuts;
   final Map<Type, Action<Intent>>? actions;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +116,7 @@ class GlassInteractiveWrapper extends StatelessWidget {
         };
 
     return FocusableActionDetector(
+      focusNode: focusNode,
       enabled: enabled,
       mouseCursor: effectiveCursor,
       shortcuts: resolvedShortcuts,
@@ -157,4 +160,13 @@ Alignment? normalizedPointerAlignment(Offset? localPosition, Size size) {
   final dx = ((localPosition.dx / size.width) * 2 - 1).clamp(-1.0, 1.0);
   final dy = ((localPosition.dy / size.height) * 2 - 1).clamp(-1.0, 1.0);
   return Alignment(dx, dy);
+}
+
+/// Returns the laid-out [Size] of [key] when available, or [fallback].
+Size renderedSizeOr(GlobalKey key, Size fallback) {
+  final ro = key.currentContext?.findRenderObject();
+  if (ro is RenderBox && ro.hasSize) {
+    return ro.size;
+  }
+  return fallback;
 }

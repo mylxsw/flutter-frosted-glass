@@ -1,0 +1,21 @@
+{
+  "testedCode": "f4f9b9d973cd0b5dde907e164cd9395224fcb1b9",
+  "mainDartJsSha256": "3287fe5aa727e14c502c23f36211afabe9708623ae5e572c8c364e2f2271143c",
+  "runtime": "Chrome on mac-mini, pointer event stream injected into the gallery, keyboard input through the browser",
+  "sideSheet": {
+    "viewport": "1280×800",
+    "shortHeldTravelPx": 40,
+    "settledAtOriginalEdge": true,
+    "closed": true,
+    "focusAfterLongDrag": "                    - button \"Open Side Sheet\" [active] [ref=t3-4df0889b-fg-e2090] [box=775,330,176,52]",
+    "nextSpaceReopened": true
+  },
+  "toast": {
+    "viewport": "390×844",
+    "initialThree": true,
+    "remainingTwo": true,
+    "escapeCollapsed": true,
+    "focusReachedByTab": "                - button \"Show all (2)\" [active] [ref=t3-4df0889b-fs-e2169] [box=184,702,107,44]",
+    "nextSpaceReopenedTwo": true
+  }
+}

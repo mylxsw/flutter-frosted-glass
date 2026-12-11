@@ -1,0 +1,64 @@
+{
+  "runtimeErrors": [],
+  "overlayChecks": {
+    "selectOpenHasItem": true,
+    "selectDismissedOnEscape": true,
+    "dialogOpenHasTitle": true,
+    "dialogDismissedOnEscape": true,
+    "toastTitleClearOfStack": true,
+    "toastExpandedAll3Readable": true,
+    "toastExpandedDismissCount": 3,
+    "toastDismissedOneCount": 2,
+    "toastCollapsedToShowAll2": true,
+    "toastClearedAll": true,
+    "bottomSheetDismissedByDrag": true,
+    "sideSheetDismissedOnEscape": true
+  },
+  "narrowHeaderMetrics": {
+    "narrowTabsLightPreviewTop": 221,
+    "narrowTabsLightStatesTop": 221,
+    "narrowBadgeLightPreviewTop": 221
+  },
+  "perfMetricsScreencastOff": {
+    "segmentedTabs": {
+      "frames": 138,
+      "durationMs": 2283,
+      "fps": 60,
+      "avgMs": 16.67,
+      "p95Ms": 16.8,
+      "maxMs": 17.7,
+      "jankFramesOver24Ms": 0
+    },
+    "slideToConfirmMosaic": {
+      "frames": 127,
+      "durationMs": 2117,
+      "fps": 59.5,
+      "avgMs": 16.8,
+      "p95Ms": 17.4,
+      "maxMs": 33.2,
+      "jankFramesOver24Ms": 1
+    },
+    "slideToConfirmAurora": {
+      "frames": 117,
+      "durationMs": 1933,
+      "fps": 60,
+      "avgMs": 16.67,
+      "p95Ms": 17.4,
+      "maxMs": 17.6,
+      "jankFramesOver24Ms": 0
+    }
+  },
+  "perfMetricsScreencastOn": {
+    "slideToConfirmMosaic": {
+      "frames": 114,
+      "durationMs": 1883,
+      "fps": 60,
+      "avgMs": 16.67,
+      "p95Ms": 17.6,
+      "maxMs": 17.7,
+      "jankFramesOver24Ms": 0
+    }
+  },
+  "screencastFrames": 164,
+  "mp4Created": true
+}

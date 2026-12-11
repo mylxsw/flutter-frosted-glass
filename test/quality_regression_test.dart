@@ -840,6 +840,122 @@ void main() {
     await tester.pump();
   });
 
+  for (final (name, side, parentHeight, maxWidth, maxHeight) in [
+    ('64px bottom maximum', GlassSheetSide.bottom, 120.0, null, 64.0),
+    ('64px trailing maximum', GlassSheetSide.trailing, 120.0, 64.0, null),
+    ('52px parent height', GlassSheetSide.bottom, 52.0, null, null),
+  ]) {
+    testWidgets('Compact GlassSheet uses its rendered extent: $name', (
+      tester,
+    ) async {
+      var dismissals = 0;
+      await tester.pumpWidget(
+        _wrapWithTheme(
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 160,
+                maxHeight: parentHeight,
+              ),
+              child: GlassSheet(
+                side: side,
+                padding: EdgeInsets.zero,
+                maxWidth: maxWidth,
+                maxHeight: maxHeight,
+                onDismissRequested: () => dismissals++,
+                child: const SizedBox(height: 100, width: 100),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final panel = find.byType(GlassSurface);
+      final resting = tester.getRect(panel);
+      final bottom = side == GlassSheetSide.bottom;
+      final extent = bottom ? resting.height : resting.width;
+      expect(extent, bottom && maxHeight == null ? 52 : 64);
+      final handle = bottom
+          ? Offset(resting.center.dx, resting.top + 4)
+          : Offset(resting.left + 2, resting.center.dy);
+
+      Future<TestGesture> pull(double distance) async {
+        Offset along(double value) =>
+            bottom ? Offset(0, value) : Offset(value, 0);
+        final gesture = await tester.startGesture(handle);
+        await gesture.moveBy(
+          along(-20),
+          timeStamp: const Duration(milliseconds: 200),
+        );
+        await gesture.moveBy(
+          along(distance + 5),
+          timeStamp: const Duration(milliseconds: 400),
+        );
+        await tester.pump();
+        final expected = resting.topLeft + along(distance);
+        expect((tester.getTopLeft(panel) - expected).distance, lessThan(.01));
+        return gesture;
+      }
+
+      final short = await pull(extent * .25);
+      await short.up(timeStamp: const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(dismissals, 0);
+      expect(
+        (tester.getTopLeft(panel) - resting.topLeft).distance,
+        lessThan(.01),
+      );
+
+      final canceled = await pull(extent * .4);
+      await canceled.cancel(timeStamp: const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(dismissals, 0);
+      expect(
+        (tester.getTopLeft(panel) - resting.topLeft).distance,
+        lessThan(.01),
+      );
+
+      final long = await pull(extent * .4);
+      await long.up(timeStamp: const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(dismissals, 1);
+    });
+  }
+
+  testWidgets('GlassSheet title drag rebounds on pointer cancel', (
+    tester,
+  ) async {
+    var dismissals = 0;
+    const title = 'Drag this sheet title';
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        Center(
+          child: GlassSheet(
+            maxWidth: 240,
+            maxHeight: 120,
+            title: const Text(title),
+            onDismissRequested: () => dismissals++,
+            child: const Text('Body'),
+          ),
+        ),
+      ),
+    );
+    final header = find.text(title);
+    final resting = tester.getCenter(header);
+    final gesture = await tester.startGesture(resting);
+    await gesture.moveBy(const Offset(0, 20));
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pump();
+    expect(tester.getCenter(header).dy, greaterThan(resting.dy));
+
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(dismissals, 0);
+    expect((tester.getCenter(header) - resting).distance, lessThan(.01));
+  });
+
   testWidgets('Bottom GlassSheet dismisses on drag past 35% of actual height and restores focus', (
     tester,
   ) async {

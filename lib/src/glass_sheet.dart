@@ -45,6 +45,7 @@ class _GlassSheetState extends State<GlassSheet>
   final GlobalKey _panelKey = GlobalKey();
   late final AnimationController _dragController;
   double _dragExtent = 0;
+  bool _dragCanceled = false;
 
   @override
   void initState() {
@@ -73,7 +74,7 @@ class _GlassSheetState extends State<GlassSheet>
   }
 
   void _handleDragUpdate(double delta) {
-    if (!widget.isDismissible) {
+    if (_dragCanceled || !widget.isDismissible) {
       return;
     }
     _dragController.stop();
@@ -83,23 +84,51 @@ class _GlassSheetState extends State<GlassSheet>
     _dragController.value = resisted;
   }
 
-  void _handleDragEnd(double velocity, double fallbackExtent) {
-    if (!widget.isDismissible) {
-      _reboundToZero();
-      return;
-    }
+  void _handleDragEnd(double velocity) {
     final box = _panelKey.currentContext?.findRenderObject() as RenderBox?;
-    final actualExtent = box != null && box.hasSize
-        ? (widget.side == GlassSheetSide.bottom ? box.size.height : box.size.width)
-        : fallbackExtent;
-    final threshold = actualExtent.clamp(80.0, fallbackExtent) * 0.35;
-    if (_dragExtent > threshold || velocity > 600) {
-      if (widget.onDismissRequested != null) {
-        widget.onDismissRequested!();
+    if (!_dragCanceled && widget.isDismissible && box != null && box.hasSize) {
+      final extent = widget.side == GlassSheetSide.bottom
+          ? box.size.height
+          : box.size.width;
+      final dismiss = widget.onDismissRequested;
+      if (extent > 0 &&
+          (_dragExtent > extent * 0.35 || velocity > 600) &&
+          dismiss != null) {
+        dismiss();
         return;
       }
     }
     _reboundToZero();
+  }
+
+  Widget _dragRegion({required bool isBottom, required Widget child}) {
+    if (!widget.isDismissible) {
+      return child;
+    }
+    return Listener(
+      // Flutter can report an accepted drag's pointer cancel as a drag end.
+      onPointerCancel: (_) => _dragCanceled = true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragStart: isBottom ? (_) => _dragCanceled = false : null,
+        onVerticalDragUpdate: isBottom
+            ? (details) => _handleDragUpdate(details.delta.dy)
+            : null,
+        onVerticalDragEnd: isBottom
+            ? (details) => _handleDragEnd(details.velocity.pixelsPerSecond.dy)
+            : null,
+        onVerticalDragCancel: isBottom ? _reboundToZero : null,
+        onHorizontalDragStart: isBottom ? null : (_) => _dragCanceled = false,
+        onHorizontalDragUpdate: isBottom
+            ? null
+            : (details) => _handleDragUpdate(details.delta.dx),
+        onHorizontalDragEnd: isBottom
+            ? null
+            : (details) => _handleDragEnd(details.velocity.pixelsPerSecond.dx),
+        onHorizontalDragCancel: isBottom ? null : _reboundToZero,
+        child: child,
+      ),
+    );
   }
 
   @override
@@ -110,132 +139,90 @@ class _GlassSheetState extends State<GlassSheet>
         ? const BorderRadius.vertical(top: Radius.circular(GlassRadii.xl))
         : const BorderRadius.horizontal(left: Radius.circular(GlassRadii.xl));
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final resolvedMaxWidth =
-            widget.maxWidth ?? (isBottom ? double.infinity : 360.0);
-        final panelExtent = isBottom
-            ? (widget.maxHeight ?? (constraints.hasBoundedHeight
-                  ? constraints.maxHeight
-                  : 320.0))
-            : (resolvedMaxWidth.isFinite ? resolvedMaxWidth : 360.0);
-
-        final handle = widget.showDragHandle
-            ? GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onVerticalDragUpdate: isBottom
-                    ? (d) => _handleDragUpdate(d.delta.dy)
-                    : null,
-                onVerticalDragEnd: isBottom
-                    ? (d) =>
-                          _handleDragEnd(d.velocity.pixelsPerSecond.dy, panelExtent)
-                    : null,
-                onHorizontalDragUpdate: !isBottom
-                    ? (d) => _handleDragUpdate(d.delta.dx)
-                    : null,
-                onHorizontalDragEnd: !isBottom
-                    ? (d) =>
-                          _handleDragEnd(d.velocity.pixelsPerSecond.dx, panelExtent)
-                    : null,
-                child: Padding(
-                  padding: isBottom
-                      ? const EdgeInsets.fromLTRB(24, 2, 24, 14)
-                      : const EdgeInsets.only(right: 10),
-                  child: Center(
-                    child: Container(
-                      width: isBottom ? 40 : 4,
-                      height: isBottom ? 4 : 40,
-                      decoration: BoxDecoration(
-                        borderRadius: GlassRadii.pillRadius,
-                        color: theme.secondaryInk.withValues(alpha: 0.35),
-                      ),
-                    ),
+    final resolvedMaxWidth =
+        widget.maxWidth ?? (isBottom ? double.infinity : 360.0);
+    final handle = widget.showDragHandle
+        ? _dragRegion(
+            isBottom: isBottom,
+            child: Padding(
+              padding: isBottom
+                  ? const EdgeInsets.fromLTRB(24, 2, 24, 14)
+                  : const EdgeInsets.only(right: 10),
+              child: Center(
+                child: Container(
+                  width: isBottom ? 40 : 4,
+                  height: isBottom ? 4 : 40,
+                  decoration: BoxDecoration(
+                    borderRadius: GlassRadii.pillRadius,
+                    color: theme.secondaryInk.withValues(alpha: 0.35),
                   ),
                 ),
-              )
-            : const SizedBox.shrink();
-
-        final headerBlock = (isBottom && widget.title != null && widget.isDismissible)
-            ? GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onVerticalDragUpdate: (d) => _handleDragUpdate(d.delta.dy),
-                onVerticalDragEnd: (d) =>
-                    _handleDragEnd(d.velocity.pixelsPerSecond.dy, panelExtent),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: GlassSpacing.sm),
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(
-                      color: theme.primaryInk,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    child: widget.title!,
-                  ),
-                ),
-              )
-            : (widget.title != null
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: GlassSpacing.sm),
-                      child: DefaultTextStyle.merge(
-                        style: TextStyle(
-                          color: theme.primaryInk,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        child: widget.title!,
-                      ),
-                    )
-                  : null);
-
-        final content = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (isBottom && widget.showDragHandle) handle,
-            if (headerBlock != null) headerBlock,
-            Flexible(
-              child: SingleChildScrollView(child: widget.child),
+              ),
             ),
-          ],
-        );
+          )
+        : const SizedBox.shrink();
 
-        final panel = ConstrainedBox(
-          key: _panelKey,
-          constraints: BoxConstraints(
-            maxWidth: resolvedMaxWidth,
-            maxHeight: widget.maxHeight ?? double.infinity,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: GlassSurface(
-              tier: GlassMaterialTier.prominent,
-              borderRadius: radius,
-              padding: widget.padding,
-              surfaceOpacity: widget.surfaceOpacity,
-              child: isBottom
-                  ? content
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (widget.showDragHandle) ...[
-                          handle,
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(child: content),
-                      ],
-                    ),
+    final title = widget.title;
+    final header = title == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: GlassSpacing.sm),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                color: theme.primaryInk,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+              child: title,
             ),
-          ),
-        );
+          );
+    final headerBlock = header != null && isBottom
+        ? _dragRegion(isBottom: true, child: header)
+        : header;
 
-        final offset = isBottom
-            ? Offset(0, _dragExtent)
-            : Offset(_dragExtent, 0);
-
-        return Transform.translate(offset: offset, child: panel);
-      },
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isBottom && widget.showDragHandle) handle,
+        if (headerBlock != null) headerBlock,
+        Flexible(child: SingleChildScrollView(child: widget.child)),
+      ],
     );
+
+    final panel = ConstrainedBox(
+      key: _panelKey,
+      constraints: BoxConstraints(
+        maxWidth: resolvedMaxWidth,
+        maxHeight: widget.maxHeight ?? double.infinity,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: GlassSurface(
+          tier: GlassMaterialTier.prominent,
+          borderRadius: radius,
+          padding: widget.padding,
+          surfaceOpacity: widget.surfaceOpacity,
+          child: isBottom
+              ? content
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.showDragHandle) ...[
+                      handle,
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(child: content),
+                  ],
+                ),
+        ),
+      ),
+    );
+
+    final offset = isBottom ? Offset(0, _dragExtent) : Offset(_dragExtent, 0);
+
+    return Transform.translate(offset: offset, child: panel);
   }
 }
 
@@ -291,8 +278,9 @@ Future<T?> showGlassSheet<T>({
               top: isBottom,
               bottom: false,
               child: Align(
-                alignment:
-                    isBottom ? Alignment.bottomCenter : Alignment.centerRight,
+                alignment: isBottom
+                    ? Alignment.bottomCenter
+                    : Alignment.centerRight,
                 child: AnimatedBuilder(
                   animation: animation,
                   builder: (ctx, _) => GlassSheet(
@@ -301,7 +289,9 @@ Future<T?> showGlassSheet<T>({
                     isDismissible: isDismissible,
                     maxWidth: isBottom ? bottomMaxWidth : 360,
                     maxHeight: isBottom ? maxHeight : mediaSize.height,
-                    surfaceOpacity: reduced ? animation.value.clamp(0.0, 1.0) : 1.0,
+                    surfaceOpacity: reduced
+                        ? animation.value.clamp(0.0, 1.0)
+                        : 1.0,
                     onDismissRequested: () =>
                         Navigator.of(sheetContext).maybePop(),
                     child: builder(sheetContext),

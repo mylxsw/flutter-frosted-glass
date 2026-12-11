@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -50,6 +52,7 @@ class GlassButton extends StatefulWidget {
 class _GlassButtonState extends State<GlassButton>
     with SingleTickerProviderStateMixin {
   final GlobalKey _surfaceKey = GlobalKey();
+  final FocusNode _focusNode = FocusNode(debugLabel: 'GlassButton');
   late final AnimationController _scaleController;
   bool _hovered = false;
   bool _pressed = false;
@@ -71,6 +74,7 @@ class _GlassButtonState extends State<GlassButton>
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _scaleController.dispose();
     super.dispose();
   }
@@ -174,6 +178,7 @@ class _GlassButtonState extends State<GlassButton>
       enabled: _enabled,
       label: widget.semanticLabel,
       child: GlassInteractiveWrapper(
+        focusNode: _focusNode,
         enabled: _enabled,
         focused: _focused,
         borderRadius: widget.borderRadius,
@@ -203,7 +208,11 @@ class _GlassButtonState extends State<GlassButton>
                 }
               : null,
           onTapUp: _enabled
-              ? (_) {
+              ? (details) {
+                  if (details.kind == PointerDeviceKind.mouse) {
+                    // Record the mouse opener before its callback pushes a route.
+                    _focusNode.requestFocus();
+                  }
                   setState(() => _pressed = false);
                   _updateScale();
                 }

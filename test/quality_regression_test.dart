@@ -791,4 +791,54 @@ void main() {
     expect(find.text('Bottom Frosted Sheet'), findsNothing);
     expect(FocusManager.instance.primaryFocus, equals(focusBeforeOpen));
   });
+
+  testWidgets('Side sheet returns keyboard focus to a pointer-clicked opener', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1265, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final filterFocus = FocusNode();
+    addTearDown(filterFocus.dispose);
+    const title = 'Side Inspector Sheet';
+    final opener = find.text('Open Side Sheet');
+
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        Column(
+          children: [
+            TextField(focusNode: filterFocus),
+            Builder(
+              builder: (context) => GlassButton(
+                onPressed: () => showGlassSheet<void>(
+                  context: context,
+                  side: GlassSheetSide.trailing,
+                  title: const Text(title),
+                  builder: (_) => const Text('Sheet body'),
+                ),
+                child: const Text('Open Side Sheet'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    filterFocus.requestFocus();
+    await tester.pump();
+    expect(filterFocus.hasPrimaryFocus, isTrue);
+
+    await tester.tap(opener, kind: ui.PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    final sheet = tester.getRect(find.byType(GlassSheet));
+    await tester.dragFrom(
+      Offset(sheet.left + 22, sheet.center.dy),
+      Offset(sheet.width * 0.55, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(title), findsNothing);
+    expect(Focus.of(tester.element(opener)).hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(find.text(title), findsOneWidget);
+  });
 }

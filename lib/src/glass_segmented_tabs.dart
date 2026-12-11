@@ -445,12 +445,12 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
             padding: EdgeInsets.symmetric(
               horizontal: widget.size == GlassControlSize.sm ? 12 : 16,
             ),
-            decoration: BoxDecoration(
-              borderRadius: GlassRadii.pillRadius,
-              border: focused
-                  ? Border.all(color: theme.focusRingColor, width: 2)
-                  : null,
-            ),
+            foregroundDecoration: focused
+                ? BoxDecoration(
+                    borderRadius: GlassRadii.pillRadius,
+                    border: Border.all(color: theme.focusRingColor, width: 2),
+                  )
+                : null,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,

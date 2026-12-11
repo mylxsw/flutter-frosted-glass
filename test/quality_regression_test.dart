@@ -437,6 +437,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('A focused segmented tab keeps its label width', (tester) async {
+    final manager = FocusManager.instance;
+    final previousStrategy = manager.highlightStrategy;
+    manager.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(() => manager.highlightStrategy = previousStrategy);
+
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        Center(
+          child: SizedBox(
+            width: 272,
+            child: GlassSegmentedTabs(
+              tabs: const [
+                GlassTabItem(label: 'Day'),
+                GlassTabItem(label: 'Week'),
+                GlassTabItem(label: 'Month'),
+                GlassTabItem(label: 'Year'),
+              ],
+              selectedIndex: 2,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final month = find.text('Month');
+    final initialWidth = tester.getSize(month).width;
+    await tester.tap(month);
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(month).width, initialWidth);
+  });
+
   testWidgets('Unselected glass tabs keep contrast over light and dark backdrops', (
     tester,
   ) async {

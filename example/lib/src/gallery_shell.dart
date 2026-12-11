@@ -525,6 +525,116 @@ class _TopUtilityBar extends StatelessWidget {
     final surfaceBg =
         isDark ? const Color(0xFF0D0E10) : const Color(0xFFFFFFFF);
     final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
+    final Widget leftCluster = Wrap(
+      spacing: 10,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (isNarrow)
+          _QuietPillButton(
+            semanticLabel: 'Open component navigation',
+            bgColor: surfaceBg,
+            borderColor: borderColor,
+            fgColor: theme.primaryInk,
+            icon: Icons.menu_rounded,
+            onTap: onOpenDrawer,
+          ),
+        if (spec != null)
+          _QuietPillButton(
+            semanticLabel: 'Back to overview',
+            bgColor: surfaceBg,
+            borderColor: borderColor,
+            fgColor: theme.primaryInk,
+            icon: Icons.grid_view_rounded,
+            onTap: () => controller.selectRoute(null),
+          ),
+        Text(
+          spec?.name ?? 'Showcase',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: theme.primaryInk,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.25,
+          ),
+        ),
+        if (spec != null && !isNarrow)
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 3,
+            ),
+            decoration: BoxDecoration(
+              color: mutedBg,
+              borderRadius: GlassRadii.pillRadius,
+              border: Border.all(color: borderColor),
+            ),
+            child: Text(
+              spec!.category.label,
+              style: TextStyle(
+                color: theme.secondaryInk,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+      ],
+    );
+
+    final Widget centerNavPill = _TopCenterNavPill(
+      isOverview: spec == null,
+      surfaceBg: surfaceBg,
+      mutedBg: mutedBg,
+      borderColor: borderColor,
+      onSelectOverview: () => controller.selectRoute(null),
+      onSelectComponents: () {
+        if (spec == null) {
+          controller.selectRoute(kComponentCatalog.first.id);
+        }
+      },
+    );
+
+    final Widget rightCluster = Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (controller.backdrop != GalleryBackdropKind.studioNeutral)
+          _QuietPillButton(
+            semanticLabel: 'Reset backdrop to Studio Neutral',
+            bgColor: mutedBg,
+            borderColor: borderColor,
+            fgColor: theme.secondaryInk,
+            icon: Icons.wallpaper_rounded,
+            label: controller.backdrop.shortLabel,
+            onTap: () => controller.setBackdrop(
+              GalleryBackdropKind.studioNeutral,
+            ),
+          ),
+        _QuietPillButton(
+          semanticLabel:
+              isDark ? 'Switch to light theme' : 'Switch to dark theme',
+          bgColor: surfaceBg,
+          borderColor: borderColor,
+          fgColor: theme.primaryInk,
+          icon: isDark ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
+          label: isDark ? 'Dark' : 'Light',
+          onTap: controller.toggleTheme,
+        ),
+        _QuietPillButton(
+          semanticLabel: 'Open inspector controls',
+          bgColor: surfaceBg,
+          borderColor: borderColor,
+          fgColor: theme.primaryInk,
+          icon: Icons.tune_rounded,
+          label: isNarrow ? null : 'Inspector',
+          onTap: onOpenInspector,
+        ),
+      ],
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -537,113 +647,145 @@ class _TopUtilityBar extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: spec == null ? 980 : 860),
-          child: SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
-              children: [
-              Wrap(
-                spacing: 10,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (isNarrow)
-                    _QuietPillButton(
-                      semanticLabel: 'Open component navigation',
-                      bgColor: surfaceBg,
-                      borderColor: borderColor,
-                      fgColor: theme.primaryInk,
-                      icon: Icons.menu_rounded,
-                      onTap: onOpenDrawer,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final useCenteredRow =
+                  !isNarrow &&
+                  constraints.maxWidth >= 660 &&
+                  textScale <= 1.35;
+              if (useCenteredRow) {
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Flexible(child: leftCluster),
+                        const SizedBox(width: 200),
+                        rightCluster,
+                      ],
                     ),
-                  if (spec != null)
-                    _QuietPillButton(
-                      semanticLabel: 'Back to overview',
-                      bgColor: surfaceBg,
-                      borderColor: borderColor,
-                      fgColor: theme.primaryInk,
-                      icon: Icons.grid_view_rounded,
-                      onTap: () => controller.selectRoute(null),
-                    ),
-                  Text(
-                    spec?.name ?? 'Showcase',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: theme.primaryInk,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.25,
-                    ),
-                  ),
-                  if (spec != null && !isNarrow)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: mutedBg,
-                        borderRadius: GlassRadii.pillRadius,
-                        border: Border.all(color: borderColor),
-                      ),
-                      child: Text(
-                        spec!.category.label,
-                        style: TextStyle(
-                          color: theme.secondaryInk,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (controller.backdrop != GalleryBackdropKind.studioNeutral)
-                    _QuietPillButton(
-                      semanticLabel: 'Reset backdrop to Studio Neutral',
-                      bgColor: mutedBg,
-                      borderColor: borderColor,
-                      fgColor: theme.secondaryInk,
-                      icon: Icons.wallpaper_rounded,
-                      label: controller.backdrop.shortLabel,
-                      onTap: () => controller.setBackdrop(
-                        GalleryBackdropKind.studioNeutral,
-                      ),
-                    ),
-                  _QuietPillButton(
-                    semanticLabel:
-                        isDark ? 'Switch to light theme' : 'Switch to dark theme',
-                    bgColor: surfaceBg,
-                    borderColor: borderColor,
-                    fgColor: theme.primaryInk,
-                    icon: isDark
-                        ? Icons.nights_stay_rounded
-                        : Icons.wb_sunny_rounded,
-                    label: isDark ? 'Dark' : 'Light',
-                    onTap: controller.toggleTheme,
-                  ),
-                  _QuietPillButton(
-                    semanticLabel: 'Open inspector controls',
-                    bgColor: surfaceBg,
-                    borderColor: borderColor,
-                    fgColor: theme.primaryInk,
-                    icon: Icons.tune_rounded,
-                    label: isNarrow ? null : 'Inspector',
-                    onTap: onOpenInspector,
-                  ),
-                ],
-              ),
-            ],
+                    centerNavPill,
+                  ],
+                );
+              }
+              return SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    leftCluster,
+                    if (!isNarrow) centerNavPill,
+                    rightCluster,
+                  ],
+                ),
+              );
+            },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TopCenterNavPill extends StatelessWidget {
+  const _TopCenterNavPill({
+    required this.isOverview,
+    required this.surfaceBg,
+    required this.mutedBg,
+    required this.borderColor,
+    required this.onSelectOverview,
+    required this.onSelectComponents,
+  });
+
+  final bool isOverview;
+  final Color surfaceBg;
+  final Color mutedBg;
+  final Color borderColor;
+  final VoidCallback onSelectOverview;
+  final VoidCallback onSelectComponents;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: surfaceBg,
+        borderRadius: GlassRadii.pillRadius,
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: isDark ? const Color(0x28000000) : const Color(0x0A000000),
+            blurRadius: 8,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _TopNavChip(
+            label: 'Overview',
+            selected: isOverview,
+            activeBg: mutedBg,
+            onTap: onSelectOverview,
+          ),
+          const SizedBox(width: 2),
+          _TopNavChip(
+            label: 'Components',
+            selected: !isOverview,
+            activeBg: mutedBg,
+            onTap: onSelectComponents,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopNavChip extends StatelessWidget {
+  const _TopNavChip({
+    required this.label,
+    required this.selected,
+    required this.activeBg,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color activeBg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: GlassRadii.pillRadius,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: GlassRadii.pillRadius,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? theme.primaryInk : theme.secondaryInk,
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
         ),
       ),
     );

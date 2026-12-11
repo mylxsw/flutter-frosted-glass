@@ -257,12 +257,21 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
       _effectiveState == GlassSlideState.idle;
 
   (double height, double thumb, double pad, double fontSize, double iconSize)
-  get _metrics => switch (widget.size) {
-    GlassSlideSize.sm => (40.0, 32.0, 4.0, 13.0, 16.0),
-    GlassSlideSize.md => (48.0, 40.0, 4.0, 14.0, 18.0),
-    GlassSlideSize.lg => (56.0, 48.0, 4.0, 15.0, 20.0),
-    GlassSlideSize.xl => (92.0, 84.0, 4.0, 19.0, 30.0),
-  };
+  get _metrics {
+    final base = switch (widget.size) {
+      GlassSlideSize.sm => (40.0, 32.0, 4.0, 13.0, 16.0),
+      GlassSlideSize.md => (48.0, 40.0, 4.0, 14.0, 18.0),
+      GlassSlideSize.lg => (56.0, 48.0, 4.0, 15.0, 20.0),
+      GlassSlideSize.xl => (92.0, 84.0, 4.0, 19.0, 30.0),
+    };
+    final textScale = mounted ? MediaQuery.textScalerOf(context).scale(1.0) : 1.0;
+    if (textScale >= 1.35) {
+      final (baseH, _, pad, fontSize, iconSize) = base;
+      final neededH = math.max(baseH, (fontSize * textScale * 2.35).ceilToDouble());
+      return (neededH, neededH - pad * 2.0, pad, fontSize, iconSize);
+    }
+    return base;
+  }
 
   @override
   void initState() {
@@ -1146,11 +1155,14 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         ? const Color(0xFFFFFFFF)
         : const Color(0xFF0B0B0C);
 
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final int labelMaxLines = textScale >= 1.35 ? 2 : 1;
     final TextStyle idleStyle = TextStyle(
       color: dimLabelColor,
       fontSize: fontSize,
       fontWeight: FontWeight.w500,
       letterSpacing: -0.15,
+      height: labelMaxLines > 1 ? 1.08 : null,
     );
 
     final Color onFillInk = fillAccent.computeLuminance() > 0.58
@@ -1196,8 +1208,9 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     if (state == GlassSlideState.idle && idleTextOpacity > 0.01) {
       final Widget rawText = Text(
         activeText,
-        maxLines: 1,
+        maxLines: labelMaxLines,
         overflow: TextOverflow.ellipsis,
+        softWrap: labelMaxLines > 1,
         textAlign: TextAlign.center,
         style: shouldUseShimmer
             ? idleStyle.copyWith(color: Colors.white)
@@ -1684,7 +1697,7 @@ class _SlideFillPainter extends CustomPainter {
     canvas.clipPath(fillPath);
     final tp = TextPainter(
       text: TextSpan(text: label, style: labelStyle),
-      maxLines: 1,
+      maxLines: textScaler.scale(1.0) >= 1.35 ? 2 : 1,
       ellipsis: '…',
       textAlign: TextAlign.center,
       textDirection: textDirection,

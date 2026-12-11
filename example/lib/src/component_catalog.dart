@@ -2538,9 +2538,15 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wideScene = constraints.maxWidth >= 560;
-        final double controlWidth = s.slideSize == GlassSlideSize.xl
-            ? 288.0
-            : 268.0;
+        final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+        final narrowHighScale = !wideScene && textScale >= 1.4;
+        final double controlWidth = narrowHighScale
+            ? constraints.maxWidth
+            : (s.slideSize == GlassSlideSize.xl ? 288.0 : 268.0);
+        final GlassSlideSize effectiveSlideSize =
+            (narrowHighScale && s.slideSize == GlassSlideSize.xl)
+            ? GlassSlideSize.md
+            : s.slideSize;
 
         final infoBlock = Column(
           mainAxisSize: MainAxisSize.min,
@@ -2631,7 +2637,7 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
                       curve: Curves.easeOut,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
-                        height: 86,
+                        height: narrowHighScale ? 72 : 86,
                         decoration: BoxDecoration(
                           color: pillColor,
                           borderRadius: GlassRadii.pillRadius,
@@ -2664,7 +2670,7 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
               const SizedBox(height: 16),
               GlassSlideToConfirm(
                 controller: widget.controller.slideController,
-                size: s.slideSize,
+                size: effectiveSlideSize,
                 showFill: s.slideShowFill,
                 shimmer: s.slideShimmer,
                 accentColor: theme.accent,
@@ -2833,8 +2839,7 @@ class _ModeOptionPill extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                softWrap: true,
                 style: TextStyle(
                   color: selected ? theme.primaryInk : theme.secondaryInk,
                   fontSize: 12,

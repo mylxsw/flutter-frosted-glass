@@ -87,14 +87,14 @@ The grids use the row order below, left to right and top to bottom.
 | 2 | GlassCard | Preview/States, hover and drag in Preview, and visible Overview specimen | Preview hover and pointer drag across moving pills | Keyboard activation of the Overview Card specimen |
 | 3 | GlassButton | Click Play and use Space with Play focused | Pointer and keyboard Play, both produced Play activated notification | Every styled variant under both input methods |
 | 4 | GlassActionButton | Mouse Publish reaches Published, keyboard activates the Publish control | Pointer Publish and keyboard Publish both reached Published | Retry/failed cycle in live Preview |
-| 5 | GlassButtonGroup | Share selected by mouse, then ArrowLeft moved focus to Stack | Share by pointer, Tab into the group then ArrowRight | Narrow drag and vertical group keyboard path |
-| 6 | GlassSlideToConfirm | Prior same-Web-build foreground Mosaic/Aurora pointer runs. Current Preview and States | Short drag snapped back, long drag reached Unplugged, Reset worked in Mosaic and Aurora. End key and narrow drag confirmed | Narrow keyboard and alternate-mode replay |
-| 7 | GlassSegmentedTabs | Drag Week→Year, ArrowLeft→Month | ArrowRight moved Week→Month, drag moved Month→Year | Drag in narrow States |
-| 8 | GlassSwitch | Pointer toggled checked state. Tab + Space changed it in Preview | Pointer and repeated Space toggled Preview | Gesture and keyboard on every States specimen |
-| 9 | GlassCheckbox | Pointer and Tab + Space changed checked state in Preview | Pointer and repeated Space toggled Preview | Mixed-state cycling on both runtimes |
+| 5 | GlassButtonGroup | Share selected by mouse, then ArrowLeft moved focus to Stack | Share by pointer, Tab into the group then ArrowRight | macOS narrow Preview with Vertical Axis uses arrow keys, Space and Enter. Narrow group drag and the Web vertical keyboard path remain open |
+| 6 | GlassSlideToConfirm | Prior same-Web-build foreground Mosaic/Aurora pointer runs. Current Preview and States | Short drag snapped back, long drag reached Unplugged, Reset worked in Mosaic and Aurora. End key and narrow drag confirmed | macOS narrow Bare and Trailing Fill + Async keyboard paths passed. Matching Web keyboard paths and the High Contrast States specimen remain open |
+| 7 | GlassSegmentedTabs | Drag Week→Year, ArrowLeft→Month | ArrowRight moved Week→Month, drag moved Month→Year | macOS narrow States drag and arrow keys passed on the two-segment and icon specimens. Matching Web interaction remains open |
+| 8 | GlassSwitch | Pointer toggled checked state. Tab + Space changed it in Preview | Pointer and repeated Space toggled Preview | macOS narrow States Off toggled On by pointer. Other enabled States input combinations remain open |
+| 9 | GlassCheckbox | Pointer and Tab + Space changed checked state in Preview | Pointer and repeated Space toggled Preview | macOS narrow States Mixed cycles by pointer. Matching Web interaction remains open |
 | 10 | GlassSelect | Desktop pointer open → ArrowDown → Enter committed Web CanvasKit and returned active focus. Space reopened, ArrowUp → Enter committed Impeller and returned active focus | Pointer open, arrow/Enter commit, then Space reopened the same trigger. Up/Enter returned the initial value | Other narrow viewport heights |
 | 11 | GlassTextField | Pointer focus, type `review` into Workspace Alias | Tab to Workspace Alias, select and type `review` | IME composition |
-| 12 | GlassSlider | Pointer drag changed Brightness 68→0. Tab into control and End set 100 | Drag changed 68→100. Tab, Home then Right changed value 0→5 | Keyboard steps in discrete States |
+| 12 | GlassSlider | Pointer drag changed Brightness 68→0. Tab into control and End set 100 | Drag changed 68→100. Tab, Home then Right changed value 0→5 | macOS narrow States Discrete changed 60→80→60 using Tab and arrows. Matching Web interaction remains open |
 | 13 | GlassBadge | Inspector LG selected on desktop | Inspector LG selected on desktop | Pulse timing and Inspector changes on a narrow window |
 | 14 | GlassDialog | Preview/States, earlier same-Web-build mouse open / Escape close | Narrow Preview. Tab/Space opened the modal, Escape closed it, and the next Space reopened it | Other modal entry points |
 | 15 | GlassSheet | Side-panel pointer open / Escape and short bottom drag restored the same bounds. Earlier same-Web-build bottom keyboard → drag → reopen | Side panel pointer open, short drag retained it, long drag closed it. Short bottom drag returned to the same top. Bottom Tab/Space → drag close → next Space reopened | Other side-panel viewport sizes |
@@ -213,3 +213,23 @@ The previous review had Flutter accessibility enabled. The browser clicked a foc
 The [private Web preview](http://mac-mini.tailaaa6be.ts.net:18090/) now serves this updated bundle. A read-only fetch from Hostinger returned the updated SHA-256. Port 8090 on mac-mini still serves the historical bundle used in section 6.
 
 The updated macOS app is open on the mac-mini console. The existing Screen Sharing endpoint at `vnc://mac-mini.tailaaa6be.ts.net:5900` responded to the RFB handshake and advertised authenticated security modes. Open it with macOS Screen Sharing on an authorized tailnet Mac and use an already-authorized mac-mini account or session. No authentication was attempted during this check. No preauthenticated remote GUI channel for OpenBot was verified.
+
+## 10. Native Release input recheck
+
+The mac-mini foreground runs used application source `e74d35155a078b4106fbea1aeae419afd7b7d21d`. The tested app's AOT SHA-256 was `3555fc0c411a7bab0a9a2bc9a177edc533696d0b755aec77761dc2692b6239d7`. This follow-up reuses the existing Release and adds runtime evidence. Native mouse and keyboard events went through the macOS window.
+
+| Desktop path | Result |
+|---|---|
+| Side Sheet, 1180×760 | Focused the sidebar search and typed `glasssheet`. Clicked **Open Side Sheet**, then dragged its left handle 205 px right. The sheet closed, the opener showed a blue focus ring, and the first Space reopened it. [Four frames](screenshots/quality-pass/native-button-recheck/sheet.jpg) |
+| Dialog | Started in the sidebar search and clicked **Launch Modal Dialog**. Esc dismissed the dialog and left a visible focus ring on its launcher. The first Space reopened the dialog. [Four frames](screenshots/quality-pass/native-button-recheck/dialog.jpg) |
+| GlassButton | Tab reached **Play** and showed its focus ring. Space produced **Play activated**. [Before and after](screenshots/quality-pass/native-button-recheck/button.jpg) |
+
+| 390×844 native path | Result |
+|---|---|
+| Button Group Preview and States | With Inspector set to **Vertical Axis**, focus was on Stack. Down moved to Share and Space selected it. Up and Enter selected Stack. In States, Down moved focus from Light to Dark. Space left the original selection in place, as the States sample uses fixed selections. [Frames](screenshots/quality-pass/native-button-recheck/group.jpg) |
+| Slide to Confirm Preview | Tab focused the Bare control. Right moved the thumb, Home returned it to the start, and End reached **Unplugged**. Reset restored **Slide to unplug**. In **Trailing Fill + Async**, Tab and Enter showed **Unlocking**, then **Unplugged**; Reset restored **Slide to release**. [Bare](screenshots/quality-pass/native-button-recheck/slide-preview.jpg), [Async](screenshots/quality-pass/native-button-recheck/slide-alternate.jpg) |
+| Slide to Confirm States | The live Idle specimen took Tab, Right, Home and End and displayed **Confirmed ✓**. The pre-set Confirming and Confirmed specimens show their respective states on entry. Disabled is noninteractive. The enabled High Contrast specimen was outside this run. [Frames](screenshots/quality-pass/native-button-recheck/slide-states.jpg) |
+| Segmented Tabs States | Drag changed Preview→Specs and Motion→Code. Left returned to Preview and Motion respectively. Clicking the disabled State segment left Locked selected. The compact icon specimen truncates Motion at this width. [Frames](screenshots/quality-pass/native-button-recheck/tabs.jpg) |
+| Switch, Checkbox and Slider States | Click toggled Off→On. The Mixed checkbox cycled dash→empty→checked→dash. Tab, Right and Left changed the Discrete slider 60→80→60. Disabled samples are excluded from activation coverage. [Frames](screenshots/quality-pass/native-button-recheck/toggles.jpg) |
+
+The [native assertion log](screenshots/quality-pass/native-button-recheck/native-assertions.txt) records the observed route, focus and confirmation results. No input failure reproduced in these paths. The mac-mini Screen Sharing access described in section 9 was left as configured.

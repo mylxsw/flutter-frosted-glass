@@ -1,0 +1,9 @@
+side Sheet filter role=AXTextField text=glasssheet pointerOpen=true dragClosed=true firstSpaceReopened=true
+dialog clicked true opened true escape closed true one Space reopened true
+button tab focus true Space activated true
+slide tab focus true End confirmed true
+slide reset restored true
+vertical states Light keyboard focus true
+slide states idle keyboard focus true note fixed confirmation specimen was present before input
+discrete focused true
+slide alternate clicked=true tabFocus=true EnterConfirming=true confirmed=true reset=true

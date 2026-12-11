@@ -1,0 +1,9 @@
+00:00 +0: loading /private/tmp/ind-sheet.yW7Ige/src/test/quality_regression_test.dart
+00:00 +0: showGlassSheet constrains desktop bottom sheet width <= 560 and dismisses on Escape
+00:00 +1: Compact GlassSheet uses its rendered extent: 64px bottom maximum
+00:00 +2: Compact GlassSheet uses its rendered extent: 64px trailing maximum
+00:00 +3: Compact GlassSheet uses its rendered extent: 52px parent height
+00:00 +4: GlassSheet title drag rebounds on pointer cancel
+00:00 +5: Bottom GlassSheet dismisses on drag past 35% of actual height and restores focus
+00:00 +6: Side sheet returns keyboard focus to a pointer-clicked opener
+00:00 +7: All tests passed!

@@ -1,0 +1,7 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+Native viewport 390 844
+inline: long drag removed sheet; click restored
+restored bounds (370.0, 207.0, 390.0, 812.0) (370.0, 207.0, 390.0, 812.0)
+side short restored (370.0, 207.0) (370.0, 207.0) long closed; first Space reopened; Escape closed
+restored bounds (390.0, 855.0, 350.0, 36.0) (390.0, 854.0, 350.0, 37.0)
+bottom short restored (390.0, 855.0) (390.0, 854.0) long closed; first Space reopened; Escape closed

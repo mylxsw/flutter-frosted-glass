@@ -1,0 +1,3 @@
+select reverse true option B true space after commit true escape closed true space after Escape true
+dialog tab true keyboard open true escape closed true space reopened true
+toast remaining two true escape collapsed true tab focus true keyboard reopened two true

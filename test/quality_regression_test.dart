@@ -503,7 +503,238 @@ void main() {
 
     final toastRect = tester.getRect(find.byType(GlassToast));
     expect(toastRect.top, greaterThanOrEqualTo(68.0));
+    expect(toastRect.right, greaterThanOrEqualTo(1200.0));
     controller.clear();
     await tester.pump();
+  });
+
+  testWidgets('GlassSlideToConfirm blurs striped backdrop within track bounds', (
+    tester,
+  ) async {
+    final boundaryRaw = GlobalKey();
+    final boundaryTrack = GlobalKey();
+
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RepaintBoundary(
+              key: boundaryRaw,
+              child: const SizedBox(
+                width: 320,
+                height: 56,
+                child: CustomPaint(painter: _StripePatternPainter()),
+              ),
+            ),
+            const SizedBox(height: 12),
+            RepaintBoundary(
+              key: boundaryTrack,
+              child: SizedBox(
+                width: 320,
+                height: 56,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const CustomPaint(painter: _StripePatternPainter()),
+                    GlassSlideToConfirm(
+                      label: '   ',
+                      shimmer: false,
+                      onConfirmed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+
+    Future<double> sampleRightHalfRedVariance(GlobalKey key) async {
+      late double variance;
+      await tester.runAsync(() async {
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 1.0);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        final data = bytes!.buffer.asUint8List();
+        final samples = <double>[];
+        final y = image.height ~/ 2;
+        for (int x = (image.width * 2) ~/ 5; x < (image.width * 4) ~/ 5; x++) {
+          final idx = (y * image.width + x) * 4;
+          samples.add(data[idx] / 255.0);
+        }
+        final mean = samples.reduce((a, b) => a + b) / samples.length;
+        variance = samples.fold<double>(
+              0,
+              (sum, v) => sum + (v - mean) * (v - mean),
+            ) /
+            samples.length;
+      });
+      return variance;
+    }
+
+    final rawVar = await sampleRightHalfRedVariance(boundaryRaw);
+    final trackVar = await sampleRightHalfRedVariance(boundaryTrack);
+    expect(rawVar, greaterThan(0.05));
+    expect(trackVar, lessThan(rawVar * 0.2));
+  });
+
+  testWidgets('GlassToastOverlay anchors clear of header, expands all 3 cards, pauses timers, and supports dismiss/clear/Escape', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final controller = GlassToastController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        GlassToastOverlay(
+          controller: controller,
+          child: const Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: EdgeInsets.only(left: 280, top: 80),
+              child: Text('Component Title'),
+            ),
+          ),
+        ),
+        size: const Size(1280, 800),
+      ),
+    );
+
+    controller.show(
+      title: 'First item',
+      message: 'Alpha detail',
+      duration: const Duration(seconds: 2),
+      actionLabel: 'Undo',
+      onAction: () {},
+    );
+    controller.show(
+      title: 'Second item',
+      message: 'Beta detail',
+      duration: const Duration(seconds: 2),
+    );
+    controller.show(
+      title: 'Third item',
+      message: 'Gamma detail',
+      duration: const Duration(seconds: 2),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final titleRect = tester.getRect(find.text('Component Title'));
+    final headerRect = tester.getRect(find.text('Show all (3)'));
+    expect(titleRect.overlaps(headerRect), isFalse);
+
+    // Expand all 3 toasts and verify timers pause + zero overlap.
+    await tester.tap(find.text('Show all (3)'));
+    await tester.pumpAndSettle();
+    expect(controller.isPaused, isTrue);
+    expect(find.text('Show less'), findsOneWidget);
+    expect(find.text('First item'), findsOneWidget);
+    expect(find.text('Second item'), findsOneWidget);
+    expect(find.text('Third item'), findsOneWidget);
+
+    // Advance past 2s duration; timers remain paused while expanded.
+    await tester.pump(const Duration(seconds: 3));
+    expect(controller.entries.length, 3);
+
+    final rTop = tester.getRect(find.text('Third item'));
+    final rMid = tester.getRect(find.text('Second item'));
+    final rBot = tester.getRect(find.text('First item'));
+    expect(rTop.bottom, lessThanOrEqualTo(rMid.top));
+    expect(rMid.bottom, lessThanOrEqualTo(rBot.top));
+
+    // Action toast still has independent close button -> 3 dismiss buttons total.
+    final dismissBtns = find.byTooltip('Dismiss');
+    expect(dismissBtns, findsNWidgets(3));
+    await tester.tap(dismissBtns.at(1));
+    await tester.pumpAndSettle();
+    expect(controller.entries.length, 2);
+
+    // Clear removes all remaining toasts cleanly.
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(controller.entries, isEmpty);
+
+    // Narrow layout anchors at bottom away from top header.
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        GlassToastOverlay(
+          controller: controller,
+          child: const SizedBox.expand(),
+        ),
+        size: const Size(390, 844),
+      ),
+    );
+    controller.show(title: 'Narrow A', duration: const Duration(seconds: 4));
+    controller.show(title: 'Narrow B', duration: const Duration(seconds: 4));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    final narrowBarRect = tester.getRect(find.text('Show all (2)'));
+    expect(narrowBarRect.top, greaterThan(600));
+    controller.clear();
+    await tester.pump();
+  });
+
+  testWidgets('Bottom GlassSheet dismisses on drag past 35% of actual height and restores focus', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final openerKey = GlobalKey();
+
+    await tester.pumpWidget(
+      _wrapWithTheme(
+        Builder(
+          builder: (context) => Center(
+            child: GlassButton(
+              key: openerKey,
+              onPressed: () => showGlassSheet<void>(
+                context: context,
+                side: GlassSheetSide.bottom,
+                title: const Text('Bottom Frosted Sheet'),
+                builder: (ctx) => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Short body'),
+                ),
+              ),
+              child: const Text('Open Sheet'),
+            ),
+          ),
+        ),
+        size: const Size(1280, 800),
+      ),
+    );
+
+    // Move keyboard focus onto the opener button via Tab, then open via Enter.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final FocusNode? focusBeforeOpen = FocusManager.instance.primaryFocus;
+    expect(focusBeforeOpen, isNotNull);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('Bottom Frosted Sheet'), findsOneWidget);
+
+    final sheetFinder = find.byType(GlassSheet);
+    final sheetRect = tester.getRect(sheetFinder);
+    expect(sheetRect.height, lessThan(260));
+
+    // Drag down by 55% of actual rendered height (>35% threshold).
+    await tester.drag(
+      find.text('Bottom Frosted Sheet'),
+      Offset(0, sheetRect.height * 0.55),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bottom Frosted Sheet'), findsNothing);
+    expect(FocusManager.instance.primaryFocus, equals(focusBeforeOpen));
   });
 }

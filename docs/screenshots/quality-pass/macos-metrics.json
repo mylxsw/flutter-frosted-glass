@@ -1,0 +1,30 @@
+{
+  "axNodeCount" : 35,
+  "macosMp4Created" : true,
+  "sheet" : {
+    "dismissedByDrag" : true,
+    "opened" : true,
+    "restoredFocusLabel" : "frosted_glass_gallery"
+  },
+  "slideToConfirm" : {
+    "confirmed" : false,
+    "partialSnapBackStillIdle" : true,
+    "resetToIdle" : true
+  },
+  "toast" : {
+    "clearedAll" : true,
+    "collapsedTo2" : true,
+    "dismissCountAfter" : 2,
+    "dismissCountBefore" : 3,
+    "expanded1" : true,
+    "expanded2" : true,
+    "expanded3" : true,
+    "hasShowAll3" : true
+  },
+  "windowFrame" : {
+    "h" : 760,
+    "w" : 1180,
+    "x" : 370,
+    "y" : 175
+  }
+}

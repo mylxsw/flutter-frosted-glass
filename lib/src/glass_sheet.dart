@@ -42,6 +42,7 @@ class GlassSheet extends StatefulWidget {
 
 class _GlassSheetState extends State<GlassSheet>
     with SingleTickerProviderStateMixin {
+  final GlobalKey _panelKey = GlobalKey();
   late final AnimationController _dragController;
   double _dragExtent = 0;
 
@@ -82,12 +83,16 @@ class _GlassSheetState extends State<GlassSheet>
     _dragController.value = resisted;
   }
 
-  void _handleDragEnd(double velocity, double panelExtent) {
+  void _handleDragEnd(double velocity, double fallbackExtent) {
     if (!widget.isDismissible) {
       _reboundToZero();
       return;
     }
-    final threshold = panelExtent * 0.35;
+    final box = _panelKey.currentContext?.findRenderObject() as RenderBox?;
+    final actualExtent = box != null && box.hasSize
+        ? (widget.side == GlassSheetSide.bottom ? box.size.height : box.size.width)
+        : fallbackExtent;
+    final threshold = actualExtent.clamp(80.0, fallbackExtent) * 0.35;
     if (_dragExtent > threshold || velocity > 600) {
       if (widget.onDismissRequested != null) {
         widget.onDismissRequested!();
@@ -133,7 +138,9 @@ class _GlassSheetState extends State<GlassSheet>
                           _handleDragEnd(d.velocity.pixelsPerSecond.dx, panelExtent)
                     : null,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: isBottom
+                      ? const EdgeInsets.fromLTRB(24, 2, 24, 14)
+                      : const EdgeInsets.only(right: 10),
                   child: Center(
                     child: Container(
                       width: isBottom ? 40 : 4,
@@ -148,22 +155,44 @@ class _GlassSheetState extends State<GlassSheet>
               )
             : const SizedBox.shrink();
 
+        final headerBlock = (isBottom && widget.title != null && widget.isDismissible)
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragUpdate: (d) => _handleDragUpdate(d.delta.dy),
+                onVerticalDragEnd: (d) =>
+                    _handleDragEnd(d.velocity.pixelsPerSecond.dy, panelExtent),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: GlassSpacing.sm),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    child: widget.title!,
+                  ),
+                ),
+              )
+            : (widget.title != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: GlassSpacing.sm),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          color: theme.primaryInk,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        child: widget.title!,
+                      ),
+                    )
+                  : null);
+
         final content = Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (isBottom && widget.showDragHandle) handle,
-            if (widget.title != null) ...[
-              DefaultTextStyle.merge(
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-                child: widget.title!,
-              ),
-              const SizedBox(height: GlassSpacing.sm),
-            ],
+            if (headerBlock != null) headerBlock,
             Flexible(
               child: SingleChildScrollView(child: widget.child),
             ),
@@ -171,6 +200,7 @@ class _GlassSheetState extends State<GlassSheet>
         );
 
         final panel = ConstrainedBox(
+          key: _panelKey,
           constraints: BoxConstraints(
             maxWidth: resolvedMaxWidth,
             maxHeight: widget.maxHeight ?? double.infinity,

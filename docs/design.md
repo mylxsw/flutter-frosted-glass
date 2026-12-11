@@ -1,10 +1,10 @@
 # Flutter Frosted Glass — Design & Gallery Specification
 
 > [!IMPORTANT]
-> **Visual & Interaction Direction Correction (Exemplar-First):**  
-> Following direct side-by-side critique against the live reference, the visual craft, motion choreography, and gallery chrome hierarchy are being corrected first through a runnable **`GlassSlideToConfirm` exemplar**.  
-> **Authoritative Exemplar Spec:** [`docs/slide-to-confirm-exemplar-design.md`](./slide-to-confirm-exemplar-design.md) ([Visual Sheet](./slide-to-confirm-exemplar-spec.svg)).  
-> Where that exemplar spec differs from sections below (de-glassing shell chrome, demoting Inspector to a secondary drawer, recessed track + 6-layer frosted-glass thumb, membrane bulge, lagging fill neck, contracted confirmation ring), the exemplar spec supersedes this document for `GlassSlideToConfirm` and the gallery shell framing. Do not expand the redesign to the other 15 components until the exemplar passes side-by-side verification.
+> **Authoritative Global Design Update (Supersedes Coastal Frost & Single-Exemplar Specs):**  
+> Per explicit user correction, both the original Coastal Frost teal palette below and the intermediate single-component exemplar scope have been **superseded**.  
+> **Authoritative Specification:** [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md) — restoring the full visual language, neutral monochrome + `#3291FF` accent palette, typography, weak hairline borders, and component material proportions of [`bilalgursen/liquid-glass`](https://github.com/bilalgursen/liquid-glass) (MIT — see [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)) across the entire default Demo, shared library `GlassThemeData`, and all 16 components using Flutter's built-in frosted glass.  
+> For `GlassSlideToConfirm`'s deep physics & 6-layer pure-Flutter optical thumb detail, refer to [`docs/slide-to-confirm-exemplar-design.md`](./slide-to-confirm-exemplar-design.md) §3–§5 (using the global palette tokens in `docs/reference-fidelity-global-design.md`).
 
 > **Owner:** Gemini 4 Neon (Design Lead)  
 > **Handoff Target:** Gemini 4 Hydrogen (Implementation & Verification)  

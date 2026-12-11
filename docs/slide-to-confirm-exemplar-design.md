@@ -1,9 +1,13 @@
-# Visual & Interaction Fidelity Correction — `GlassSlideToConfirm` Exemplar Spec
+# `GlassSlideToConfirm` — Deep Motion & Pure-Flutter Optical Spec
+
+> [!IMPORTANT]
+> **Scope Notice (Updated by User):** The earlier **single-component-only scope and original Coastal Frost teal palette** in this document have been **VOIDED / SUPERSEDED** by [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md).  
+> Use [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md) as the authoritative global source for palette tokens (`#FBFBFC`/`#08090A` bg, `#ECECEE`/`#121315` stage, `#FFFFFF`/`#0D0E10` surface, `#F6F6F7`/`#0D0E10` code, `#3291FF` accent, neutral glass tiers), typography, all 16 component role mappings, MIT attribution, and the global side-by-side acceptance matrix.  
+> **Sections §3–§5 below remain the deep pure-Flutter optical & coupled-spring reference specifically for `GlassSlideToConfirm`** (color tokens below have been aligned to `src/styles.css` so there is zero conflict).
 
 > **Owner:** Gemini 4 Neon (Design Lead)  
-> **Implementation Handoff:** Gemini 4 Hydrogen (`antigravity` / `gemini-4-hydrogen`, `mac-mini`)  
+> **Implementation Owner:** Gemini 4 Hydrogen (`antigravity` / `gemini-4-hydrogen`, `mac-mini`)  
 > **Branch:** `design/reference-fidelity`  
-> **Scope:** **Exemplar-first correction** limited strictly to `GlassSlideToConfirm`, its contextual component preview, and the gallery chrome framing around it. Keep all **16** exported components, backward-compatible public APIs, and **6-platform** targets intact. **Do not** expand this pass to rewrite the other 15 components yet.  
 > **Visual Spec Sheet:** [`docs/slide-to-confirm-exemplar-spec.svg`](./slide-to-confirm-exemplar-spec.svg)
 
 ---
@@ -14,7 +18,7 @@ Direct comparison between the live reference ([`liquidglass.onemorethink.dev/doc
 
 | Dimension | Reference (80+ Bar) | Current Flutter Build (10 Bar) | Root Cause & Correction |
 | --- | --- | --- | --- |
-| **1. Glass Concentration vs Chrome Clutter** | Calm, near-solid editorial page (`#08090A` dark / `#FBFBFC` light) + quiet matte preview plinth (`#111214` / `#EBECEF`, `1px` `7.5%` border). **100% of the glass budget sits on the interactive thumb.** | Entire 3-column workbench (sidebar, top bar, stage frame, bottom dock, right inspector) wrapped in heavy `GlassSurface` boxes with bright `1px` white outlines over a loud saturated teal-blue-amber aurora gradient. | **De-glass the shell chrome.** Default the stage to a calm neutral plinth; keep loud/animated backdrops opt-in for blur inspection. When everything is glass, nothing reads as glass. |
+| **1. Glass Concentration vs Chrome Clutter** | Calm, near-solid editorial page (`#08090A` dark / `#FBFBFC` light) + quiet matte preview plinth (`#121315` / `#ECECEE`, `1px` `7.5%`/`8%` border). **100% of the glass budget sits on the interactive thumb.** | Entire 3-column workbench (sidebar, top bar, stage frame, bottom dock, right inspector) wrapped in heavy `GlassSurface` boxes with bright `1px` white outlines over a loud saturated teal-blue-amber aurora gradient. | **De-glass the shell chrome.** Default the stage to a calm neutral plinth; keep loud/animated backdrops opt-in for blur inspection. When everything is glass, nothing reads as glass. |
 | **2. Inverted Control Hierarchy** | **Track** is a flat, borderless, recessed neutral pill (`white 10%` dark / `black 6%` light) providing crisp figure-ground contrast. **Thumb** is the hero optical glass disc (frosted white at rest → clear frosted glass while dragged) with layered rim highlights, inner bevel, directional warm rim reflection, and soft lifted drop shadow. | **Track** uses `GlassSurface(tier: subtle)` + bright outline + shadow. **Thumb** uses `GlassSurface(tier: tinted, showShadow: false)` — rendering as a flat, solid-looking teal circle stuck inside a tool bar. | **Flip the hierarchy completely:** quiet recessed track + multi-layer pure-Flutter optical frosted-glass thumb with real contact/lift shadows, top specular crescent, inner bevel, and dynamic clarity transition. |
 | **3. Living Physics & State Choreography** | 10 coupled damped springs: idle shimmer across dim label, press clarity + `+12%` swell, speed-driven droplet stretch (`+20% W / -12% H`), Gaussian **membrane bulge** on track & fill (`4.3%` height with underdamped wobble), **lagging fill** (`~90ms`) joined by a **pinching concave neck bridge**, wall give + landing squash, immediate end-confirm, **track retracting into a circular ring** around the thumb on confirm, status text emerging beside the ring, chevron-to-check geometric morph, and confirmed swell pop. | One linear `_progressController` (`0..1`). Track never bulges or retracts, fill has zero lag or neck, thumb has zero clarity/stretch/squash response, label has no shimmer, confirmed state leaves a static full-width green bar. | Implement a pure-Dart `Ticker`-driven coupled spring engine + `CustomPainter` / `CustomClipper<Path>` membrane & neck geometry + `ShaderMask` shimmer + morphing chevron→check stroke. **Zero shaders, zero platform channels.** |
 | **4. Contextual Preview vs Floating Tool Widget** | Preview drops the control into an immediately intelligible real-world micro-scene (bold hero display figure on left, vivid warm action button stacked closely above the slide-to-confirm on right — also giving the glass thumb a real warm neighbor to reflect!). Documentation controls are quiet and secondary. | Naked `"Slide to deploy release"` bar + `"Reset Slider"` button floating in an empty gradient rectangle, permanently flanked by a `300px` right Inspector and a bottom 4-box States grid. | **Lead with an original real-world contextual scene** (see §2) in a clean `Preview | States | Code` frame; move **Inspector & debugging toggles into a secondary trailing drawer/sheet** (closed by default). |
@@ -55,33 +59,33 @@ To make `GlassSlideToConfirm` immediately meaningful without copying the referen
 ```
 
 - **Plinth Canvas**:
-  - Dark mode: `#111214` (on `#08090A` page), border `1px` `rgba(255, 255, 255, 0.08)`, radius `20px`.
-  - Light mode: `#ECEEF1` (on `#FBFBFC` page), border `1px` `rgba(15, 23, 42, 0.08)`, radius `20px`.
+  - Dark mode: `#121315` (`--stage` on `#08090A` page), border `1px` `rgba(255, 255, 255, 0.075)`, radius `16px`.
+  - Light mode: `#ECECEE` (`--stage` on `#FBFBFC` page), border `1px` `rgba(0, 0, 0, 0.08)`, radius `16px`.
   - Minimum stage height: `360px` (Wide), `320px` (Narrow, stacked vertically: `Bay 04 · 84%` header above the two `288px` pills).
 - **Left Info Block (Wide: `flex: 1`, right-padded `40px`; Narrow: centered above)**:
-  - Eyebrow row: `Icons.bolt_rounded` (`16px`, muted warm amber or secondary ink) + `Bay 04 · ` (`secondaryInk`, `14px`, `w500`) + **`Ready`** (`primaryInk`, `14px`, `w700`). When confirmed, updates live to `Bay 04 · ` + **`Released`**; when `Pause` toggled, updates to `Bay 04 · ` + **`Paused`**.
-  - Hero Figure: **`84%`** (`58px`, `w700`, `letterSpacing: -2.2`, `height: 1.02`, `FontFeature.tabularFigures()`, `primaryInk`: `#F5F6F8` Dark / `#111315` Light).
-  - Subtle Meta Line: **`142 kW · 11 min left`** (`12.5px`, `w500`, muted `secondaryInk` at `72%` opacity; switches to `Connector unlocked · Safe to remove` when confirmed).
+  - Eyebrow row: `Icons.bolt_rounded` (`16px`, muted secondary ink) + `Bay 04 · ` (`#66666E` / `#8E8F98`, `14px`, `w500`) + **`Ready`** (`#0B0B0C` / `#F4F4F5`, `14px`, `w700`). When confirmed, updates live to `Bay 04 · ` + **`Released`**; when `Pause` toggled, updates to `Bay 04 · ` + **`Paused`**.
+  - Hero Figure: **`84%`** (`58px`, `w700`, `letterSpacing: -2.2`, `height: 1.02`, `FontFeature.tabularFigures()`, `primaryInk`: `#F4F4F5` Dark / `#0B0B0C` Light).
+  - Subtle Meta Line: **`142 kW · 11 min left`** (`12.5px`, `w500`, muted `#6E6E75` Light / `#7C7D85` Dark; switches to `Connector unlocked · Safe to remove` when confirmed).
 - **Right Action Stack (`width: 288px`, `gap: 16px`)**:
-  1. **Neighbor Warm Pill Button (`288 × 88 px`, radius `999`)**:
-     - Vivid warm tangerine-coral fill: **`#F25C19`** (pressed `#DC4D0F`, paused toggled state `#D97706` or subtle dark-amber pill so user sees real interaction).
-     - Label: **`Pause`** (toggles to **`Resume`** on tap), `#FFFFFF`, `19px`, `w600`, zero heavy outer outline, clean subtle shadow (`0 6px 18px rgba(242, 92, 25, 0.24)` in Light / `0 8px 24px rgba(242, 92, 25, 0.28)` in Dark).
-     - Serves as the physical warm color source directly above `GlassSlideToConfirm` (`ambientTintColor: Color(0xFFF25C19)`, `ambientTintAlignment: Alignment.topCenter`).
+  1. **Neighbor Warm Pill Button (`288 × 88 px`, radius `999`) — Scene-Only Color**:
+     - Vivid warm orange fill following the reference stage scene: **`#FF6B00`** (pressed `#E65C00`, paused toggled state `#D97706` or neutral muted pill so user sees real interaction). **Do not** apply this orange globally to chrome or other components.
+     - Label: **`Pause`** (toggles to **`Resume`** on tap), `#FFFFFF`, `19px`, `w600`, zero heavy outer outline, clean subtle shadow (`0 6px 18px rgba(255, 107, 0, 0.24)` in Light / `0 8px 24px rgba(255, 107, 0, 0.28)` in Dark).
+     - Serves as the physical warm color source directly above `GlassSlideToConfirm` (`ambientTintColor: Color(0xFFFF6B00)`, `ambientTintAlignment: Alignment.topCenter`).
   2. **`GlassSlideToConfirm` Exemplar (`288 × 92 px`, `size: GlassSlideSize.xl`)**:
      - Mode 1 (**Default — Bare Track + Ambient Rim Reflection**):
        - `showFill: false`
-       - `ambientTintColor: Color(0xFFF25C19)` (or active neighbor pill color)
+       - `ambientTintColor: Color(0xFFFF6B00)` (or active neighbor pill color)
        - `ambientTintAlignment: Alignment.topCenter`
        - `label: 'Slide to unplug'`
        - `confirmingLabel: 'Unlocking'`
        - `confirmedLabel: 'Unplugged'`
        - `errorLabel: 'Retry unplug'`
-       - `accentColor` / `confirmedColor`: `#1F845A` (Light) / `#34C78A` (Dark) or `#F25C19` — use crisp semantic emerald `#22A06B` (Light) / `#2EC27E` (Dark) for confirmed state so success is unmistakable and never conflicts with the orange Pause pill!
+       - `confirmedColor`: semantic emerald `#16A34A` (Light) / `#2EC27E` (Dark) (or default `#3291FF` when `confirmedColor` is omitted).
      - Mode 2 (**Switchable in Quiet Stage Footer — Trailing Fill + Concave Neck Bridge**):
-       - Renders a focused `GlassSlideToConfirm` (`288 × 92 px` or `280 × 56 px`, switchable via Inspector `Size`, default `xl` `288 × 92 px` for crystal-clear visual comparison of fill lag & neck pinch!):
+       - Renders a focused `GlassSlideToConfirm` (`288 × 92 px`, matching the same footprint for clear side-by-side verification of fill lag & neck pinch):
        - `showFill: true`
-       - `fillColor: Color(0xFF2B8AFF)` (clean high-clarity sapphire blue — or theme coastal teal `#1F7A70` / `#2B8AFF`; **recommended: `#1F8E82` coastal glass teal in Light / `#2EB8A8` in Dark OR vivid sapphire `#2B8AFF`** — let's use **Coastal Teal `#1E8A7E`** in Light / **`#2DC2B2`** in Dark as the library's signature `fillColor` default, with high-contrast white `#FFFFFF` on-fill ink, keeping our original brand palette while matching the reference's crisp saturation and figure-ground contrast!).
-       - `label: 'Slide to archive'` (or `'Slide to unplug'` when shared — keep `'Slide to unplug'` across both modes OR `'Slide to release'` so the scenario stays cohesive! Let's use `'Slide to unplug'` in Mode 1 and `'Slide to dispatch'` / `'Slide to confirm'` in Mode 2 so both scenarios read authentically).
+       - `fillColor: Color(0xFF3291FF)` (exact reference brand blue `--brand` `#3291FF` with pure `#FFFFFF` on-fill ink!)
+       - `label: 'Slide to unplug'` (or `'Slide to send'` / `'Slide to dispatch'`), `confirmingLabel: 'Unlocking'`, `confirmedLabel: 'Unplugged'`.
 
 ### 2.2 Gallery Shell & Secondary Panel Hierarchy (Preserving All 16 Components)
 
@@ -100,7 +104,7 @@ Update `GalleryShell` cleanly so the `GlassSlideToConfirm` page (and the shared 
    - **Default First-Paint Experience**: User lands directly on **`Preview`** — spacious, quiet, calm, 100% visual focus on the real-world contextual `GlassSlideToConfirm` exemplar. Switching to **`States`** shows the full static state matrix (`Idle`, `Confirming`, `Confirmed`, `Disabled`, `High Contrast`). Switching to **`Code`** shows live-synced compilable Dart code with the working **`Copy`** button (`Copied ✓` + semantic announcement).
    - **Default Backdrop**: Add `GalleryBackdropKind.studioNeutral` (`Studio Neutral`) as the **new default backdrop** (`#FBFBFC` Light / `#08090A` Dark), while preserving `Coastal Mesh`, `Drift Aurora`, `Editorial Pattern`, and `Studio Matte` inside the Inspector's Backdrop selector so users can still verify live animated blur anytime.
 
-> **Scope Guard for Hydrogen:** Apply the calm shell framing and secondary Inspector drawer in `gallery_shell.dart` + `gallery_state.dart` + `gallery_backdrop.dart` so all 16 existing component routes still render and pass tests cleanly, but **only redesign the component implementation and contextual preview of `GlassSlideToConfirm`** in this pass. Do not redesign the other 15 widget source files in `lib/src/`.
+> **Global Scope Update:** Per [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md), the calm reference palette (`#FBFBFC`/`#08090A`, `#ECECEE`/`#121315`, `#3291FF`) now applies globally across the entire default Demo, `GlassThemeData`, and all 16 components — not only `GlassSlideToConfirm`.
 
 ---
 
@@ -123,17 +127,17 @@ Keep `GlassSlideSize.lg` (`56px`) as the constructor default so all existing cal
 
 The track is **NOT** a `GlassSurface`. It is a clean, borderless, recessed matte trough that anchors the luminous glass thumb:
 
-| Token | Light Mode (on `#ECEEF1` plinth) | Dark Mode (on `#111214` plinth) | High Contrast Override |
+| Token | Light Mode (on `#ECECEE` `--stage`) | Dark Mode (on `#121315` `--stage`) | High Contrast Override |
 | --- | --- | --- | --- |
-| **Track Bed Fill** | `Color(0x12000000)` (`black` 7%) | `Color(0x1CFFFFFF)` (`white` 11%) | Light `Color(0x1F000000)` + `1.5px` `#122321` border; Dark `Color(0x29FFFFFF)` + `1.5px` `#EEF6F5` border |
+| **Track Bed Fill** | `Color(0x0F000000)` (`black` 6%) | `Color(0x1AFFFFFF)` (`white` 10%) | Light `Color(0x1F000000)` + `1.5px` `#0B0B0C` border; Dark `Color(0x29FFFFFF)` + `1.5px` `#F4F4F5` border |
 | **Track Outer Border** | **None** (`0px`) | **None** (`0px`) | `1.5px` solid `primaryInk` at `65%` |
 | **Track Subtle Inner Top Depth** | Optional whisper `0.5px` top inner shadow (`black 4%`) | Optional whisper `0.5px` top inner shadow (`black 18%`) | Off |
-| **Idle Label Base (Dim)** | `Color(0xFF8C929C)` | `Color(0xFF72767F)` | `primaryInk` (no dim) |
-| **Shimmer Peak Color** | `Color(0xFF111315)` | `Color(0xFFFFFFFF)` | Disabled (static solid) |
-| **Error Label Color** | `Color(0xFFC63D45)` | `Color(0xFFF2747B)` | Same (no shimmer) |
-| **Status Label (Beside Ring)** | `Color(0xFF111315)` (`w600`) | `Color(0xFFF5F6F8)` (`w600`) | `primaryInk` (`w700`) |
-| **Default Fill Color** | `Color(0xFF1E8A7E)` (or `accentColor`) | `Color(0xFF2DC2B2)` (or `accentColor`) | Saturated high-contrast accent |
-| **On-Fill Text & Drag Icon** | `Color(0xFFFFFFFF)` | `Color(0xFFFFFFFF)` (or `#091917` if luminance > 0.58) | Guaranteed `≥ 7:1` contrast |
+| **Idle Label Base (Dim)** | `Color(0xFF8E8E95)` | `Color(0xFF73747C)` | `primaryInk` (no dim) |
+| **Shimmer Peak Color** | `Color(0xFF0B0B0C)` | `Color(0xFFFFFFFF)` | Disabled (static solid) |
+| **Error Label Color** | `Color(0xFFB4234A)` | `Color(0xFFF58AA6)` | Same (no shimmer) |
+| **Status Label (Beside Ring)** | `Color(0xFF0B0B0C)` (`w600`) | `Color(0xFFF4F4F5)` (`w600`) | `primaryInk` (`w700`) |
+| **Default Fill Color** | `Color(0xFF3291FF)` (or `accentColor`) | `Color(0xFF3291FF)` (or `accentColor`) | Saturated `#2788F5` / `#3291FF` |
+| **On-Fill Text & Drag Icon** | `Color(0xFFFFFFFF)` | `Color(0xFFFFFFFF)` (or `#0B0B0C` if luminance > 0.58) | Guaranteed `≥ 7:1` contrast |
 
 ### 3.3 The 6-Layer Pure-Flutter Frosted Glass Thumb Anatomy
 
@@ -340,10 +344,10 @@ Hydrogen MUST implement, build, run, actually interact with the live app on `mac
 
 | Artifact Filename | Theme | State | Mandatory Visual Proof Points |
 | --- | --- | --- | --- |
-| `slide-dark-idle.png` | Dark (`1280×800`) | **Idle (静止)** | Calm `#08090A` page + `#111214` quiet plinth; Inspector collapsed; recessed borderless track (`white 11%`); luminous frosted-white glass thumb with crisp dark icon, 3-contour rim & layered drop shadow; visible shimmer contrast on `Slide to unplug`; warm `#F25C19` `Pause` pill above; zero heavy glass borders around chrome. |
-| `slide-dark-mid-drag.png` | Dark (`1280×800`) | **Mid-Drag (~55%)** | Thumb shifted to translucent optical frosted glass blurring track/label behind it; **visible subtle warm coral rim reflection along top edge facing `Pause`**; visible top/bottom **membrane bulge** on track; deeper lifted shadow; icon bright & legible. |
-| `slide-dark-confirmed.png` | Dark (`1280×800`) | **Confirmed (提交成功)** | Track **retracted into a circular ring** around trailing thumb; crisp `Unplugged` label positioned to the left of the ring; thumb dissolved into semantic emerald fill with clean checkmark; left status reads `Bay 04 · Released`. |
-| `slide-light-idle.png` | Light (`1280×800`) | **Idle (静止)** | Calm `#FBFBFC` page + `#ECEEF1` matte plinth; crisp white frosted glass thumb + soft layered drop shadow clearly separated from `#00000012` recessed track; dark icon & shimmer label razor sharp. |
+| `slide-dark-idle.png` | Dark (`1280×800`) | **Idle (静止)** | Calm `#08090A` page + `#121315` quiet plinth; Inspector collapsed; recessed borderless track (`white 10%`); luminous frosted-white glass thumb with crisp dark icon, 3-contour rim & layered drop shadow; visible shimmer contrast on `Slide to unplug`; scene-only warm `#FF6B00` `Pause` pill above; zero heavy glass borders around chrome. |
+| `slide-dark-mid-drag.png` | Dark (`1280×800`) | **Mid-Drag (~55%)** | Thumb shifted to translucent optical frosted glass blurring track/label behind it; **visible subtle warm orange rim reflection along top edge facing `Pause`**; visible top/bottom **membrane bulge** on track; deeper lifted shadow; icon bright & legible. |
+| `slide-dark-confirmed.png` | Dark (`1280×800`) | **Confirmed (提交成功)** | Track **retracted into a circular ring** around trailing thumb; crisp `Unplugged` label positioned to the left of the ring; thumb dissolved into semantic fill with clean checkmark; left status reads `Bay 04 · Released`. |
+| `slide-light-idle.png` | Light (`1280×800`) | **Idle (静止)** | Calm `#FBFBFC` page + `#ECECEE` matte plinth; crisp white frosted glass thumb + soft layered drop shadow clearly separated from `#0000000F` recessed track; dark icon & shimmer label razor sharp. |
 | `slide-light-mid-drag.png` | Light (`1280×800`) | **Mid-Drag (~55%)** | Clear frosted glass thumb over light track; visible warm coral tint along top rim; smooth top/bottom track membrane bulge; elevated shadow. |
 | `slide-light-confirmed.png` | Light (`1280×800`) | **Confirmed (提交成功)** | Retracted circular ring + crisp `Unplugged` label beside it + emerald confirmed disc with checkmark. |
 | `slide-dark-fill-mid-drag.png` | Dark (`1280×800`) | **Trailing Fill Drag** | Trailing Fill mode active: colored fill visibly lagging behind clear frosted glass thumb with smooth **concave pinched neck bridge** and inverted high-contrast label clipped to fill. |
@@ -375,4 +379,4 @@ Before handing back, Hydrogen MUST inspect every captured screenshot and recordi
 7. **Lagging Fill & Neck Bridge:** In the Trailing Fill mode capture/recording, does the fill visibly trail behind the thumb via a smooth pinched waist, with zero colored fringe at rest?
 8. **Contracted Confirmation State:** On commit, does the track retract smoothly into a circular ring around the thumb with the status label beside it, spinner while confirming, and morphed checkmark + swell pop on success?
 9. **Accessibility Fidelity:** Do `Reduced Motion` and `High Contrast` visibly adapt cleanly without losing legibility or breaking layout?
-10. **Regression & Scope Discipline:** Do all 16 components still render, do existing public APIs stay backward-compatible, do targeted `flutter analyze` and focused widget tests pass, and were all 6 platform runners kept clean without expanding scope to rewrite the other 15 components?
+10. **Global Parity & Regression Discipline:** Do all 16 components and the global Demo chrome follow [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md) (`#FBFBFC`/`#08090A`, `#ECECEE`/`#121315`, `#3291FF`, zero leftover default teal), keep backward-compatible public APIs and 6-platform runners, pass targeted `flutter analyze` and focused widget tests, and satisfy the full global checklist in [`docs/reference-fidelity-global-design.md`](./reference-fidelity-global-design.md) §5?

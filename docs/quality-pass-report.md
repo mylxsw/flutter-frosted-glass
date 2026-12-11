@@ -43,7 +43,7 @@
 
 ---
 
-## 3. Acceptance checks on mac-mini
+## 3. Previous acceptance checks on mac-mini
 
 - **Targeted Flutter checks** — 13/13 passed in `test/quality_regression_test.dart`. Targeted analysis of the implementation and regression test passed. The Toast test covers card-body expansion, Escape, and return to the previously focused widget. The Sheet test covers the rendered-height threshold and focus return. Earlier package, example and performance results belong to the previous pass.
 - **Web Toast and Sheet** — In Chrome, mouse-clicking the card and activating `Show all` by keyboard each expanded the stack. Escape collapsed it in both cases. Tab → Space opened the bottom Sheet, a pointer drag closed it, and the next Space reopened the same Sheet. The recorded focus was `Open Bottom Sheet`. See [assertions](screenshots/quality-pass/web-gap-checks.json) and [card-body expansion](screenshots/quality-pass/web-toast-cardtap-expanded-light.png).
@@ -52,35 +52,64 @@
 - **macOS Sheet** — With the sidebar filtered to `sheet`, six Tabs from the filter reached [Open Bottom Sheet](screenshots/quality-pass/macos-gap-sheet-opener-focused.png). Space [opened it](screenshots/quality-pass/macos-gap-sheet-keyboard-open.png). A downward mouse drag closed it and the [focus ring returned to the opener](screenshots/quality-pass/macos-gap-sheet-drag-focus-returned.png). The next Space, without an intervening click or Tab, [reopened it](screenshots/quality-pass/macos-gap-sheet-space-reopened.png). See the [native assertions](screenshots/quality-pass/macos-metrics.json).
 - **Web Select** — The inherited desktop keyboard-selection check did not pass. On the 390×844 Dark Aurora Preview retest, ArrowDown [highlighted Web CanvasKit](screenshots/quality-pass/web-select-keyboard-highlight-narrow-dark.png), Enter [committed it](screenshots/quality-pass/web-select-keyboard-committed-narrow-dark.png), and focus returned to Target Runtime.
 
-## 4. Actual coverage by component
+## 4. Native rendering recheck
 
-The screenshots in each grid are ordered by the row numbers below, left to right and top to bottom. Each cell shows the normal gallery UI reached through navigation. Interaction claims are listed individually. A screenshot documents the visual state at capture time.
+`GlassSurface` passed explicit sample bounds to Flutter's Gaussian blur. The macOS Impeller Release build left hard edges inside that surface. Changing just the sample-bounds option restored blur while keeping the same Metal backend, palette, foreground, corner radius and outer `ClipRRect`. The ordinary Gaussian filter can sample just outside the rounded shape. Its visible output is clipped to that shape. Web and the other platform entries retain the original filter configuration.
 
-- **Web desktop, 1280×800** — The previous candidate recorded Light Mosaic Preview and States and Dark Mosaic Preview for all 16 components. See its [desktop screenshots and action log](https://github.com/mylxsw/flutter-frosted-glass/blob/236e68c36d83926675dc72c2b8913ab0c4045d62/docs/quality-pass-report.md#4-per-component-traceability-matrix-all-16-components). Overview and Inspector are separate paths with [Mosaic Overview](screenshots/quality-pass/web-overview-mosaic-light.png) and [Aurora motion samples](screenshots/quality-pass/web-aurora-overview-t0-light.png) / [after 1.2 s](screenshots/quality-pass/web-aurora-overview-t1-light.png).
-- **Web narrow, 390×844** — This pass opened all 16 detail pages via the component drawer in [Light Mosaic Preview](screenshots/quality-pass/web-matrix-narrow-mosaic-preview.jpg), [Dark Aurora Preview](screenshots/quality-pass/web-matrix-narrow-aurora-preview.jpg), and [Dark Aurora States](screenshots/quality-pass/web-matrix-narrow-aurora-states.jpg). Controls and overlay paths actually operated are in the table.
-- **macOS desktop, 1180×760** — Native sidebar and detail tabs in [Light Mosaic Preview](screenshots/quality-pass/macos-matrix-mosaic-preview.jpg), [Light Mosaic States](screenshots/quality-pass/macos-matrix-mosaic-states.jpg), and [Dark Aurora Preview](screenshots/quality-pass/macos-matrix-aurora-dark-preview.jpg). The native grids retain the preview and state samples captured on the machine. The narrow native exceptions are listed in their rows.
-- **Visual result** — Foreground labels and state markers are visible in the captured views. Blur on macOS remains uneven. The `GlassSurface` moving-pill edges remain sharp inside the frosted panel in [macOS Release](screenshots/quality-pass/macos-release-surface-mosaic.png), and the engine logs a [Metal blit pixel-format mismatch](screenshots/quality-pass/macos-release-render-excerpt.txt). The Web Surface sample visibly softens the same moving pills. The macOS Slide track shows localized softening on Mosaic. This pass leaves the macOS rendering discrepancy open.
+### A/B on mac-mini
 
-| # | Component | Web detail and actual input | macOS detail and actual input | Remaining paths |
+The two Metal builds used Flutter 3.47.2 and the same 1180×760 window. For Mosaic, Reduced Motion was selected before entering Surface Preview so the pills and backdrop had the same positions. Aurora was animated with the same window and panel positions. The row below measures the largest Euclidean RGB difference between adjacent pixels. Pixel coordinates are in the window screenshot, including its title bar.
+
+| Sample on fixed Mosaic | Before | After |
+|---|---:|---:|
+| Background inside the glass at y=432, x=610–812 | 115.13 | 4.24 |
+| Background outside the glass at y=432, x=435–572 | 214.04 | 214.04 |
+| Background below the glass at y=533, x=610–812 | 200.98 | 200.98 |
+| Foreground heading at y=450, x=602–724 | 309.93 | 283.52 |
+
+- [Mosaic before](screenshots/quality-pass/render-recheck/macos-mosaic-before.png) · [Mosaic after](screenshots/quality-pass/render-recheck/macos-mosaic-after.png) · [Aurora before, five frames](screenshots/quality-pass/render-recheck/macos-aurora-original-frames.jpg) · [Aurora after, five frames](screenshots/quality-pass/render-recheck/macos-aurora-clipped-frames.jpg)
+- [Web fixed Mosaic](screenshots/quality-pass/render-recheck/web-mosaic-fixed.png) · [Web moving Aurora, five frames](screenshots/quality-pass/render-recheck/web-aurora-frames.jpg)
+- The [original Metal run](screenshots/quality-pass/render-recheck/macos-log-original.txt) and the [corrected Metal run](screenshots/quality-pass/render-recheck/macos-log-clipped.txt) each logged 115 XR→BGRA8 blit errors during the same walkthrough. The [Skia control](screenshots/quality-pass/render-recheck/macos-log-skia.txt) blurred the backdrop and logged zero such errors. The controlled Metal comparison isolates the explicit sample-bounds path as the trigger for the sharp glass in this gallery. The remaining Metal warning does not track whether this surface successfully blurs. Its separate cause remains open.
+- The final macOS Release build was reopened and reproduced the same Mosaic measurements. Its Dart AOT binary SHA-256 is `bb2b9b8dae298620f07f4ad45755a0358ac4656cdad5a61d4533099adc0fd6fd`.
+- The targeted suite passed **14/14** with Android and macOS target variations for the Surface pixel assertion. It asserts the filter choice, inside blur, fade behavior, and equal stripe variance outside the clip. Targeted analysis passed. The rebuilt Web bundle and the served/tested bundle have the same JavaScript SHA-256, `3287fe5aa727e14c502c23f36211afabe9708623ae5e572c8c364e2f2271143c`.
+
+## 5. Current candidate coverage by component
+
+The grids use the row order below, left to right and top to bottom.
+
+- **Web** — All 16 pages opened via Components, with fresh [1280×800 Light Mosaic Preview](screenshots/quality-pass/render-recheck/web-desktop-preview.jpg) and [States](screenshots/quality-pass/render-recheck/web-desktop-states.jpg) on the rebuilt bundle. The byte-identical bundle also has [390×844 Light Mosaic Preview](screenshots/quality-pass/web-matrix-narrow-mosaic-preview.jpg), [Dark Aurora Preview](screenshots/quality-pass/web-matrix-narrow-aurora-preview.jpg), and [Dark Aurora States](screenshots/quality-pass/web-matrix-narrow-aurora-states.jpg) captures from the preceding pass. Current [Overview Aurora](screenshots/quality-pass/render-recheck/web-overview-aurora.png) and [Inspector Mosaic](screenshots/quality-pass/render-recheck/web-inspector-mosaic.png) use the actual gallery.
+- **macOS Release** — The current [390×844 Light Mosaic Preview grid](screenshots/quality-pass/render-recheck/macos-narrow-preview.jpg) contains all 16 real detail pages. Each page was selected in the desktop sidebar, then the live window was resized. The previous desktop grids remain pre-fix references for [Mosaic Preview](screenshots/quality-pass/macos-matrix-mosaic-preview.jpg), [Mosaic States](screenshots/quality-pass/macos-matrix-mosaic-states.jpg) and [Dark Aurora Preview](screenshots/quality-pass/macos-matrix-aurora-dark-preview.jpg). The current Release Mosaic/Aurora Surface comparison above and the native interaction checks below used the corrected filter.
+- Each input claim below is based on a named runtime action. See [Web action data](screenshots/quality-pass/render-recheck/web-interaction-checks.json), [macOS action assertions](screenshots/quality-pass/render-recheck/macos-interaction-checks.txt), [macOS pointer/Overview/Inspector grid](screenshots/quality-pass/render-recheck/macos-native-more.jpg), and [macOS keyboard grid](screenshots/quality-pass/render-recheck/macos-native-keys.jpg).
+
+| # | Component | Web operation | macOS Release operation | Open coverage |
 |---|---|---|---|---|
-| 1 | GlassSurface | Preview/States; bounded frost and moving pills in Preview | Preview/States; Release reproduces sharp edges inside pane | Dragging the pane on both ends; macOS blur defect |
-| 2 | GlassCard | Preview/States; Overview specimen in Aurora | Preview/States; [narrow Light Neutral Preview](screenshots/quality-pass/macos-narrow-card-preview.png) | Hover/lift and keyboard navigation to Overview specimen |
-| 3 | GlassButton | Preview/States; standard and action styles visible | Preview/States; Sheet opener exercised with Space | Standalone Preview variants by mouse and keyboard |
-| 4 | GlassActionButton | Preview/States; pointer Publish triggered successfully | Preview/States; idle and busy designs captured as specimens | macOS live Publish and keyboard activation |
-| 5 | GlassButtonGroup | Preview/States; pointer switched selections | Preview/States; active pill visible | Arrow-key movement and native switching |
-| 6 | GlassSlideToConfirm | Preview/States; Mosaic and Aurora short/long pointer drags timed in prior foreground runs | Preview/States; short/long drag to Unplugged and Reset on Light Mosaic and Dark Aurora | Native keyboard and narrow drag (visual [Dark Neutral Preview](screenshots/quality-pass/macos-narrow-slide-preview.png) captured); breakpoint is covered by a widget test |
-| 7 | GlassSegmentedTabs | Preview/States; pointer tab switches timed; narrow Preview/States header measurement | Preview/States; selected lens visible | Arrow keys and drag-scrubbing on macOS |
-| 8 | GlassSwitch | Preview/States; [prior Web States assertions](screenshots/quality-pass/web-metrics.json) and Flutter mouse/Space test | Preview/States, including [Dark States](screenshots/quality-pass/macos-switch-states-dark.png) | macOS pointer and keyboard toggle |
-| 9 | GlassCheckbox | Preview/States; checked, mixed and disabled specimens | Preview/States; checked, mixed and disabled specimens | Live state cycling using pointer and keyboard |
-| 10 | GlassSelect | Preview/States; mouse popup, Escape and ArrowDown/Enter commit with focus return | Preview/States; placeholder, selected, error and disabled specimens | macOS popup and keyboard operation |
-| 11 | GlassTextField | Preview/States; pointer focus and keyboard typing | Sidebar search typed and cleared during the visual sweep; Preview/States captured | macOS detail-field editing and IME |
-| 12 | GlassSlider | Preview/States; thumb and track visible | Preview/States; thumb and track visible | Native pointer drag and keyboard adjustment; narrow clamp has a regression test |
-| 13 | GlassBadge | Preview/States; narrow title stability measured against Tabs | Preview/States; named badge tones visible | Inspector size changes and pulse timing on macOS |
-| 14 | GlassDialog | Preview/States; click to open and Escape to dismiss, including earlier Light/Dark modal samples | Preview/States; [Light Neutral click open](screenshots/quality-pass/macos-dialog-modal-light.png) then Escape closes | macOS keyboard-open and focus-return path |
-| 15 | GlassSheet | Preview/States; bottom keyboard open → mouse drag → Space reopen; side Escape in earlier desktop run | Preview/States; bottom keyboard open → mouse drag → Space reopen | macOS side panel and incomplete drag rebound |
-| 16 | GlassToast | Preview/States; card mouse / Show all keyboard expansion → Escape; prior 3→2→clear and narrow stack | Preview/States; card mouse / Show all keyboard → Escape and prior 3→2→clear | Independent swipe and keyboard return on narrow viewports |
+| 1 | GlassSurface | Preview/States, actual Overview and Inspector, and pointer drag in Preview. Mosaic/Aurora frame checks | Preview and Overview, Inspector backdrop switches, moving pills and real pointer drag | Keyboard movement of draggable demo |
+| 2 | GlassCard | Preview/States, hover and drag in Preview, and visible Overview specimen | Preview hover and pointer drag across moving pills | Keyboard activation of the Overview Card specimen |
+| 3 | GlassButton | Click Play and use Space with Play focused | Pointer and keyboard Play, both produced Play activated notification | Every styled variant under both input methods |
+| 4 | GlassActionButton | Mouse Publish reaches Published, keyboard activates the Publish control | Pointer Publish and keyboard Publish both reached Published | Retry/failed cycle in live Preview |
+| 5 | GlassButtonGroup | Share selected by mouse, then ArrowLeft moved focus to Stack | Share by pointer, Tab into the group then ArrowRight | Narrow drag and vertical group keyboard path |
+| 6 | GlassSlideToConfirm | Prior same-Web-build foreground Mosaic/Aurora pointer runs. Current Preview and States | Short drag snapped back, long drag reached Unplugged, Reset worked in Mosaic and Aurora. End key and narrow drag confirmed | Narrow keyboard and alternate-mode replay |
+| 7 | GlassSegmentedTabs | Drag Week→Year, ArrowLeft→Month | ArrowRight moved Week→Month, drag moved Month→Year | Drag in narrow States |
+| 8 | GlassSwitch | Pointer toggled checked state. Tab + Space changed it in Preview | Pointer and repeated Space toggled Preview | Gesture and keyboard on every States specimen |
+| 9 | GlassCheckbox | Pointer and Tab + Space changed checked state in Preview | Pointer and repeated Space toggled Preview | Mixed-state cycling on both runtimes |
+| 10 | GlassSelect | Desktop pointer open → ArrowDown → Enter committed Web CanvasKit and returned active focus. Space reopened, ArrowUp → Enter committed Impeller and returned active focus | Pointer open, arrow/Enter commit, then Space reopened the same trigger. Up/Enter returned the initial value | Native narrow overlay keyboard and viewport flip |
+| 11 | GlassTextField | Pointer focus, type `review` into Workspace Alias | Tab to Workspace Alias, select and type `review` | IME composition |
+| 12 | GlassSlider | Pointer drag changed Brightness 68→0. Tab into control and End set 100 | Drag changed 68→100. Tab, Home then Right changed value 0→5 | Keyboard steps in discrete States |
+| 13 | GlassBadge | Inspector LG selected on desktop | Inspector LG selected on desktop | Pulse timing and Inspector changes on a narrow window |
+| 14 | GlassDialog | Preview/States, earlier same-Web-build mouse open / Escape close | Narrow Preview. Tab/Space opened the modal, Escape closed it, and the next Space reopened it | Narrow modal keyboard path |
+| 15 | GlassSheet | Side-panel pointer open / Escape and short bottom drag restored the same bounds. Earlier same-Web-build bottom keyboard → drag → reopen | Side panel pointer open, short drag retained it, long drag closed it. Short bottom drag returned to the same top. Bottom Tab/Space → drag close → next Space reopened | Web side drag gesture |
+| 16 | GlassToast | Pointer click and Escape; single swipe retained two of three. Narrow Tab→Space→Escape passed | Real swipe removed one of three, narrow Tab→Space→Escape passed, wide keyboard path passed | Narrow individual swipe on both runtimes |
 
-## 5. Independent replay on mac-mini
+High-priority replay evidence on the corrected build:
+
+- **Preview and Overview** — [Web Surface drag](screenshots/quality-pass/render-recheck/web-surface-drag.png), [Web Card drag](screenshots/quality-pass/render-recheck/web-card-drag.png), [Overview keyboard reached Component Directory](screenshots/quality-pass/render-recheck/web-overview-hero-key.png), [macOS Dialog keyboard open](screenshots/quality-pass/render-recheck/macos-dialog-key-open.png) and [focus after Escape](screenshots/quality-pass/render-recheck/macos-dialog-esc-focus.png).
+- **Select desktop** — [Web assertions and console errors](screenshots/quality-pass/render-recheck/web-select-desktop.json), [highlight before commit](screenshots/quality-pass/render-recheck/web-select-highlight.png), [value and focus after commit](screenshots/quality-pass/render-recheck/web-select-focus.png), [macOS commit](screenshots/quality-pass/render-recheck/macos-select-commit.png).
+- **Slide** — [Mosaic success](screenshots/quality-pass/render-recheck/macos-slide-mosaic-confirmed.png), [Mosaic Reset](screenshots/quality-pass/render-recheck/macos-slide-mosaic-reset.png), [Aurora success](screenshots/quality-pass/render-recheck/macos-slide-aurora-confirmed.png), [Aurora Reset](screenshots/quality-pass/render-recheck/macos-slide-aurora-reset.png), [End confirmed](screenshots/quality-pass/render-recheck/macos-slide-key-confirmed.png), [narrow drag confirmed](screenshots/quality-pass/render-recheck/macos-slide-narrow-confirmed.png).
+- **Sheet** — [Side modal](screenshots/quality-pass/render-recheck/macos-sheet-trailing-open.png), [after Escape](screenshots/quality-pass/render-recheck/macos-sheet-trailing-escape.png), [after a short drag](screenshots/quality-pass/render-recheck/macos-sheet-short-drag.png), [focus returned after long drag](screenshots/quality-pass/render-recheck/macos-replay-sheet-drag-focus-returned.png), [next Space reopened](screenshots/quality-pass/render-recheck/macos-replay-sheet-space-reopened.png), [Web short drag rebound](screenshots/quality-pass/render-recheck/web-sheet-short-rebound.png), [macOS side drag dismissed](screenshots/quality-pass/render-recheck/macos-side-drag-dismissed.png).
+- **Toast** — [Web swipe result](screenshots/quality-pass/render-recheck/web-toast-swipe.png), [macOS swipe result](screenshots/quality-pass/render-recheck/macos-toast-after-swipe.png), [Web narrow keyboard focus](screenshots/quality-pass/render-recheck/web-toast-narrow-focus.png), [Web narrow Escape result](screenshots/quality-pass/render-recheck/web-toast-narrow-escape.png), [macOS narrow keyboard focus](screenshots/quality-pass/render-recheck/macos-toast-narrow-focused.png), [macOS narrow Escape result](screenshots/quality-pass/render-recheck/macos-toast-narrow-escaped.png).
+- **Slider and tabs** — [Web drag result](screenshots/quality-pass/render-recheck/web-slider-drag.png), [Web keyboard result](screenshots/quality-pass/render-recheck/web-slider-key.png), [macOS slider drag](screenshots/quality-pass/render-recheck/macos-slider-drag.png), [macOS tabs drag](screenshots/quality-pass/render-recheck/macos-tabs-drag.png).
+
+## 6. Independent replay on mac-mini
 
 Open this T3 thread's Browser panel at [loopback preview](http://localhost:8090/). The HTTP service serves the Release build from this worktree. A fresh Release rebuild produced the same `main.dart.js` SHA-256 as the served, tested bundle (`3287fe5aa727e14c502c23f36211afabe9708623ae5e572c8c364e2f2271143c`). It is bound to the mac-mini loopback interface. The Browser panel can display the forwarded local port.
 
@@ -95,15 +124,15 @@ python3 -m http.server 8091 --bind 127.0.0.1 --directory build/web
 
 Open `http://localhost:8091/` in Chrome on mac-mini or forward port 8091 through the T3 Browser panel. The worked examples use Inspector → Mosaic or Aurora, and the Light/Dark switch. Set the browser viewport to 390×844 for the narrow cases.
 
-For native acceptance, use the foreground mac-mini desktop session and launch the app from this worktree. For a clean replay, run `flutter build macos --debug` in the exact-SHA checkout's `example` directory first.
+For native acceptance, use the foreground mac-mini desktop session and launch the app from this worktree. For a clean replay, run `flutter build macos --release` in the exact-SHA checkout's `example` directory first.
 
 ```bash
-open example/build/macos/Build/Products/Debug/frosted_glass_gallery.app
+open example/build/macos/Build/Products/Release/frosted_glass_gallery.app
 ```
 
 Use the sidebar to select Toast, Sheet or SlideToConfirm. Keep the pointer over the Toast stack while tabbing so its timers pause. For Sheet, use Tab to reach Open Bottom Sheet, press Space, drag the handle or top region past the threshold, then press Space again. For SlideToConfirm choose Mosaic and then Aurora via Inspector. Short-drag and release, long-drag and wait for Unplugged, then press Reset.
 
-## 6. Scope still open
+## 7. Scope still open
 
-- Web covers all 16 pages at 390×844. Native 390×844 coverage is limited to the Card and SlideToConfirm Preview captures above. The other narrow paths and the unexecuted input paths remain open.
+- Both runtimes cover all 16 Preview pages at 390×844. The unexecuted control paths are listed in the coverage table.
 - The six platform entry points remain in the example. This pass ran Chrome and macOS on mac-mini. The earlier iOS simulator evidence is representative. Android, Windows, Linux, physical haptics, screen readers, 120Hz, and CJK IME still need runtime coverage.

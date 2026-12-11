@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -29,8 +30,9 @@ class _StripePatternPainter extends CustomPainter {
 
 Future<double> _sampleRedVariance(
   WidgetTester tester,
-  GlobalKey boundaryKey,
-) async {
+  GlobalKey boundaryKey, {
+  bool outsideSurface = false,
+}) async {
   late double variance;
   await tester.runAsync(() async {
     final boundary =
@@ -39,9 +41,9 @@ Future<double> _sampleRedVariance(
     final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     final data = bytes!.buffer.asUint8List();
     final samples = <double>[];
-    final centerY = image.height ~/ 2;
+    final sampleY = outsideSurface ? 4 : image.height ~/ 2;
     for (int x = image.width ~/ 4; x < (image.width * 3) ~/ 4; x++) {
-      final idx = (centerY * image.width + x) * 4;
+      final idx = (sampleY * image.width + x) * 4;
       samples.add(data[idx] / 255.0);
     }
     final mean = samples.reduce((a, b) => a + b) / samples.length;
@@ -127,7 +129,34 @@ void main() {
     expect(unblurredVar, greaterThan(0.05));
     expect(blurredVar, lessThan(unblurredVar * 0.1));
     expect(fadedVar, lessThan(unblurredVar * 0.15));
-  });
+    final outsideVar = await _sampleRedVariance(
+      tester,
+      boundaryBlurred,
+      outsideSurface: true,
+    );
+    final rawOutsideVar = await _sampleRedVariance(
+      tester,
+      boundaryUnblurred,
+      outsideSurface: true,
+    );
+    expect(outsideVar, closeTo(rawOutsideVar, 0.001));
+    final filters = tester.widgetList<BackdropFilter>(
+      find.byType(BackdropFilter),
+    );
+    final bounded = defaultTargetPlatform != TargetPlatform.macOS;
+    expect(
+      filters.first.filterConfig,
+      ImageFilterConfig.blur(
+        sigmaX: 16,
+        sigmaY: 16,
+        tileMode: ui.TileMode.clamp,
+        bounded: bounded,
+      ),
+    );
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.macOS,
+  }));
 
   testWidgets('Nested and overlapping GlassSurfaces without BackdropGroup blur independently', (
     tester,

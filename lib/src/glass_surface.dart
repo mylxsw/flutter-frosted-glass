@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'glass_theme.dart';
@@ -210,7 +211,9 @@ class GlassSurface extends StatelessWidget {
       sigmaX: sigma,
       sigmaY: sigma,
       tileMode: ui.TileMode.clamp,
-      bounded: true,
+      // macOS Impeller can lose the backdrop with explicit blur bounds.
+      // The rounded clip above still limits the painted result.
+      bounded: kIsWeb || defaultTargetPlatform != TargetPlatform.macOS,
     );
 
     if (useBackdropGroup) {

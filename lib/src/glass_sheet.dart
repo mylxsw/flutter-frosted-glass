@@ -223,7 +223,7 @@ Future<T?> showGlassSheet<T>({
     context: context,
     barrierDismissible: isDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x520B1517),
+    barrierColor: const Color(0x52000000),
     transitionDuration: reduced
         ? GlassMotion.reducedDuration
         : const Duration(milliseconds: 280),

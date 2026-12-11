@@ -123,7 +123,7 @@ class _GlassActionButtonState extends State<GlassActionButton>
         widget.successLabel,
         theme.success.withValues(alpha: theme.isDark ? 0.82 : 0.88),
         theme.success,
-        const Color(0xFFF7FCFB),
+        const Color(0xFFFFFFFF),
       ),
       GlassActionState.error => (
         widget.errorLabel,

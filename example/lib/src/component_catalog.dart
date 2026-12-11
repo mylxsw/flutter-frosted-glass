@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
@@ -213,7 +214,7 @@ GlassCard(
   borderRadius: BorderRadius.circular(${s.borderRadius.round()}),
   selected: ${s.selected},
   enabled: ${!s.disabled},
-  header: const Text('Coastal Telemetry'),
+  header: const Text('Telemetry'),
   footer: const Text('Updated just now'),
   onTap: ${s.interactive ? '() {}' : 'null'},
   child: const Text('Sharp ink over bounded backdrop blur.'),
@@ -228,49 +229,28 @@ GlassCard(
     verb: 'Press',
     summary:
         'Tactile frosted button with pointer hover sheen, snappy compression, and full keyboard support.',
-    buildLivePreview: (context, controller) {
-      final s = controller.inspector;
-      return Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: GlassButton(
-            variant: s.buttonVariant,
-            size: s.controlSize,
-            expanded: s.expanded,
-            leading: s.showLeadingIcon
-                ? const Icon(Icons.auto_awesome_rounded, size: 18)
-                : null,
-            onPressed: s.disabled
-                ? null
-                : () => controller.toastController.show(
-                    title: 'GlassButton pressed',
-                    message: 'Variant: ${s.buttonVariant.name}',
-                    tone: GlassTone.accent,
-                  ),
-            child: const Text('Deploy Glass'),
-          ),
-        ),
-      );
-    },
+    buildLivePreview: (context, controller) =>
+        _ButtonDemo(controller: controller),
     buildStatesMatrix: (context, controller) => BackdropGroup(
       child: _StateGrid(
         children: [
           _StateSpecimen(
-            label: 'TINTED',
+            label: 'REGULAR (CLEAR)',
+            child: GlassButton(
+              variant: GlassButtonVariant.regular,
+              useBackdropGroup: true,
+              leading: const Icon(Icons.play_arrow_rounded, size: 18),
+              onPressed: () {},
+              child: const Text('Play'),
+            ),
+          ),
+          _StateSpecimen(
+            label: 'TINTED (#3291FF)',
             child: GlassButton(
               variant: GlassButtonVariant.tinted,
               useBackdropGroup: true,
               onPressed: () {},
-              child: const Text('Primary'),
-            ),
-          ),
-          _StateSpecimen(
-            label: 'REGULAR',
-            child: GlassButton(
-              variant: GlassButtonVariant.regular,
-              useBackdropGroup: true,
-              onPressed: () {},
-              child: const Text('Regular'),
+              child: const Text('Continue'),
             ),
           ),
           _StateSpecimen(
@@ -279,7 +259,7 @@ GlassCard(
               variant: GlassButtonVariant.subtle,
               useBackdropGroup: true,
               onPressed: () {},
-              child: const Text('Subtle'),
+              child: const Text('Cancel'),
             ),
           ),
           const _StateSpecimen(
@@ -534,60 +514,119 @@ GlassButtonGroup(
     category: ComponentCategory.actions,
     verb: 'Drag',
     summary:
-        'Slide-to-confirm track with rubber-band snap-back, async exception recovery, and re-entry lock.',
+        'Optical frosted-glass slide track with coupled spring physics, membrane bulge, lagging neck fill, and contracted confirmation ring.',
     buildLivePreview: (context, controller) =>
         _SlideToConfirmDemo(controller: controller),
-    buildStatesMatrix: (context, controller) => BackdropGroup(
-      child: _StateGrid(
-        children: [
-          _StateSpecimen(
-            label: 'IDLE',
-            child: SizedBox(
-              width: 240,
-              child: GlassSlideToConfirm(
-                useBackdropGroup: true,
-                label: 'Slide to confirm',
-                onConfirmed: () {},
+    buildStatesMatrix: (context, controller) {
+      final theme = GlassTheme.of(context);
+      return BackdropGroup(
+        child: _StateGrid(
+          children: [
+            _StateSpecimen(
+              label: 'IDLE',
+              child: SizedBox(
+                width: 248,
+                child: GlassSlideToConfirm(
+                  useBackdropGroup: true,
+                  shimmer: false,
+                  showFill: false,
+                  label: 'Slide to unplug',
+                  onConfirmed: () {},
+                ),
               ),
             ),
-          ),
-          const _StateSpecimen(
-            label: 'CONFIRMING',
-            child: SizedBox(
-              width: 240,
-              child: GlassSlideToConfirm(
-                useBackdropGroup: true,
-                label: 'Slide',
-                state: GlassSlideState.confirming,
+            const _StateSpecimen(
+              label: 'CONFIRMING',
+              child: SizedBox(
+                width: 248,
+                child: GlassSlideToConfirm(
+                  useBackdropGroup: true,
+                  shimmer: false,
+                  label: 'Slide to unplug',
+                  confirmingLabel: 'Unlocking',
+                  state: GlassSlideState.confirming,
+                ),
               ),
             ),
-          ),
-          const _StateSpecimen(
-            label: 'CONFIRMED',
-            child: SizedBox(
-              width: 240,
-              child: GlassSlideToConfirm(
-                useBackdropGroup: true,
-                label: 'Slide',
-                state: GlassSlideState.confirmed,
+            const _StateSpecimen(
+              label: 'CONFIRMED',
+              child: SizedBox(
+                width: 248,
+                child: GlassSlideToConfirm(
+                  useBackdropGroup: true,
+                  shimmer: false,
+                  label: 'Slide to unplug',
+                  confirmedLabel: 'Unplugged',
+                  state: GlassSlideState.confirmed,
+                ),
               ),
             ),
-          ),
-          const _StateSpecimen(
-            label: 'DISABLED',
-            child: SizedBox(
-              width: 240,
-              child: GlassSlideToConfirm(
-                useBackdropGroup: true,
-                label: 'Disabled track',
-                enabled: false,
+            const _StateSpecimen(
+              label: 'DISABLED',
+              child: SizedBox(
+                width: 248,
+                child: GlassSlideToConfirm(
+                  useBackdropGroup: true,
+                  shimmer: false,
+                  label: 'Disabled track',
+                  enabled: false,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    ),
+            _StateSpecimen(
+              label: 'HIGH CONTRAST',
+              child: GlassTheme(
+                data: theme.copyWith(highContrast: true),
+                child: SizedBox(
+                  width: 248,
+                  child: GlassSlideToConfirm(
+                    useBackdropGroup: true,
+                    shimmer: false,
+                    showFill: false,
+                    label: 'Slide to unplug',
+                    onConfirmed: () {},
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
     buildInspector: (context, controller) => [
+      _InspectorChoice<GlassSlideSize>(
+        label: 'Size',
+        value: controller.inspector.slideSize,
+        options: const [
+          (GlassSlideSize.sm, 'SM'),
+          (GlassSlideSize.md, 'MD'),
+          (GlassSlideSize.lg, 'LG'),
+          (GlassSlideSize.xl, 'XL'),
+        ],
+        onChanged: (v) =>
+            controller.updateInspector(() => controller.inspector.slideSize = v),
+      ),
+      _InspectorToggle(
+        label: 'Trailing Fill',
+        value: controller.inspector.slideShowFill,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.slideShowFill = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Ambient Rim Tint',
+        value: controller.inspector.slideAmbientTint,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.slideAmbientTint = v,
+        ),
+      ),
+      _InspectorToggle(
+        label: 'Idle Shimmer',
+        value: controller.inspector.slideShimmer,
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.slideShimmer = v,
+        ),
+      ),
       _InspectorToggle(
         label: 'Async Delay (1.1s)',
         value: controller.inspector.slideAsyncDelay,
@@ -608,17 +647,33 @@ GlassButtonGroup(
         onChanged: (v) =>
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: GlassButton(
+          size: GlassControlSize.sm,
+          variant: GlassButtonVariant.subtle,
+          expanded: true,
+          leading: const Icon(Icons.refresh_rounded, size: 16),
+          onPressed: controller.slideController.reset,
+          child: const Text('Reset Slider'),
+        ),
+      ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSlideToConfirm(
-  label: 'Slide to deploy release',
-  confirmingLabel: 'Deploying…',
-  confirmedLabel: 'Deployed ✓',
+  size: GlassSlideSize.${s.slideSize.name},
+  showFill: ${s.slideShowFill},
+  shimmer: ${s.slideShimmer},
+  ${s.slideAmbientTint ? 'ambientTintColor: const Color(0xFFF25C19),' : '// ambientTintColor: null,'}
+  label: '${s.slideShowFill ? 'Slide to release' : 'Slide to unplug'}',
+  confirmingLabel: 'Unlocking',
+  confirmedLabel: 'Unplugged',
+  errorLabel: 'Retry unplug',
   enabled: ${!s.disabled},
   onConfirmed: () async {
-    ${s.slideAsyncDelay ? 'await Future<void>.delayed(const Duration(seconds: 1));' : '// Perform confirmation work'}
+    ${s.slideAsyncDelay ? 'await Future<void>.delayed(const Duration(milliseconds: 1100));' : '// Perform confirmation work'}
   },
 )''',
   ),
@@ -1044,7 +1099,7 @@ GlassSelect<String>(
               width: 220,
               child: GlassTextField(
                 useBackdropGroup: true,
-                controller: TextEditingController(text: 'coastal-frost'),
+                controller: TextEditingController(text: 'frosted-glass'),
               ),
             ),
           ),
@@ -1114,7 +1169,7 @@ import 'package:frosted_glass/frosted_glass.dart';
 
 GlassTextField(
   label: 'Workspace Alias',
-  hintText: 'coastal-frost-ui',
+  hintText: 'frosted-glass-ui',
   ${s.textPrefixIcon ? 'prefixIcon: const Icon(Icons.alternate_email_rounded),' : '// prefixIcon: null,'}
   showClearButton: ${s.textClearButton},
   obscureText: ${s.textObscure},
@@ -1223,16 +1278,62 @@ GlassSlider(
         'Compact frosted pill badge with semantic accent tones and optional pulsing status dot.',
     buildLivePreview: (context, controller) {
       final s = controller.inspector;
+      final theme = GlassTheme.of(context);
+      final isDark = theme.isDark;
+      final borderColor =
+          isDark ? const Color(0x1FFFFFFF) : const Color(0x1A000000);
       return Center(
-        child: GlassBadge(
-          label: 'Coastal Release 1.0',
-          tone: s.badgeTone,
-          size: s.controlSize == GlassControlSize.lg
-              ? GlassControlSize.md
-              : s.controlSize,
-          showDot: s.badgeDot,
-          pulseDot: s.badgePulse,
-          leadingIcon: s.badgeIcon ? Icons.verified_rounded : null,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 300,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF0D0E10) : const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Release Notes',
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Optical frosted glass sliders, switches, tabs, and badges across six platforms.',
+                    style: TextStyle(
+                      color: theme.secondaryInk,
+                      fontSize: 13.5,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              top: -10,
+              right: -10,
+              child: GlassBadge(
+                label: 'New',
+                tone: s.badgeTone,
+                size: s.controlSize == GlassControlSize.lg
+                    ? GlassControlSize.md
+                    : s.controlSize,
+                showDot: s.badgeDot,
+                pulseDot: s.badgePulse,
+                leadingIcon: s.badgeIcon ? Icons.verified_rounded : null,
+              ),
+            ),
+          ],
         ),
       );
     },
@@ -1326,7 +1427,7 @@ GlassSlider(
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassBadge(
-  label: 'Coastal Release 1.0',
+  label: 'Frosted Glass 0.1',
   tone: GlassTone.${s.badgeTone.name},
   size: GlassControlSize.${s.controlSize == GlassControlSize.lg ? 'md' : s.controlSize.name},
   showDot: ${s.badgeDot},
@@ -1351,7 +1452,7 @@ GlassBadge(
           children: [
             GlassDialog(
               maxWidth: 380,
-              title: const Text('Promote Coastal Build'),
+              title: const Text('Promote Build'),
               content: const Text(
                 'This inline GlassDialog specimen sits directly over the active backdrop. Launch the modal version to inspect the blurred barrier scrim.',
               ),
@@ -1481,7 +1582,7 @@ import 'package:frosted_glass/frosted_glass.dart';
 
 await showGlassDialog<void>(
   context: context,
-  title: const Text('Promote Coastal Build'),
+  title: const Text('Promote Build'),
   content: const Text('Publish frosted components to production.'),
   actions: [
     GlassButton(
@@ -1876,7 +1977,7 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage> {
                       : null,
                   header: Row(
                     children: [
-                      const Text('Coastal Pane'),
+                      const Text('Telemetry'),
                       const Spacer(),
                       GlassBadge(
                         label: s.tier.name,
@@ -1934,42 +2035,98 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage> {
                 ),
               );
 
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            Transform.translate(
-              offset: clamped,
-              child: GestureDetector(
-                onPanUpdate: canDrag
-                    ? (d) {
-                        setState(() {
-                          _offset = Offset(
-                            (clamped.dx + d.delta.dx).clamp(-maxX, maxX),
-                            (clamped.dy + d.delta.dy).clamp(-maxY, maxY),
-                          );
-                        });
-                      }
-                    : null,
-                child: MouseRegion(
-                  cursor: canDrag
-                      ? SystemMouseCursors.grab
-                      : SystemMouseCursors.basic,
-                  child: specimen,
+        return SizedBox(
+          height: 292,
+          width: double.infinity,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Colorful optical pill rows behind GlassSurface / GlassCard so
+              // frosted blur refraction is immediately legible on neutral --stage.
+              IgnorePointer(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final c in const [
+                          Color(0xFF0A84FF),
+                          Color(0xFFFF6B3D),
+                          Color(0xFF30D158),
+                          Color(0xFFFF375F),
+                        ])
+                          Container(
+                            width: 84,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: c,
+                              borderRadius: GlassRadii.pillRadius,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final c in const [
+                          Color(0xFFFFD60A),
+                          Color(0xFFBF5AF2),
+                          Color(0xFF3291FF),
+                          Color(0xFFFF6B3D),
+                        ])
+                          Container(
+                            width: 84,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: c,
+                              borderRadius: GlassRadii.pillRadius,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ),
-            if (canDrag && clamped != Offset.zero)
-              Positioned(
-                right: 12,
-                bottom: 12,
-                child: GlassButton(
-                  size: GlassControlSize.sm,
-                  variant: GlassButtonVariant.subtle,
-                  onPressed: () => setState(() => _offset = Offset.zero),
-                  child: const Text('Center'),
+              Transform.translate(
+                offset: clamped,
+                child: GestureDetector(
+                  onPanUpdate: canDrag
+                      ? (d) {
+                          setState(() {
+                            _offset = Offset(
+                              (clamped.dx + d.delta.dx).clamp(-maxX, maxX),
+                              (clamped.dy + d.delta.dy).clamp(-maxY, maxY),
+                            );
+                          });
+                        }
+                      : null,
+                  child: MouseRegion(
+                    cursor: canDrag
+                        ? SystemMouseCursors.grab
+                        : SystemMouseCursors.basic,
+                    child: specimen,
+                  ),
                 ),
               ),
-          ],
+              if (canDrag && clamped != Offset.zero)
+                Positioned(
+                  right: 12,
+                  bottom: 12,
+                  child: GlassButton(
+                    size: GlassControlSize.sm,
+                    variant: GlassButtonVariant.subtle,
+                    onPressed: () => setState(() => _offset = Offset.zero),
+                    child: const Text('Center'),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -2088,6 +2245,194 @@ class _ButtonGroupDemoState extends State<_ButtonGroupDemo> {
   }
 }
 
+class _ButtonDemo extends StatelessWidget {
+  const _ButtonDemo({required this.controller});
+  final GalleryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.inspector;
+    final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 220,
+          width: double.infinity,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              _StageRadialGrid(isDark: isDark),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: GlassButton(
+                  variant: s.buttonVariant,
+                  size: s.controlSize,
+                  expanded: s.expanded,
+                  leading: s.showLeadingIcon
+                      ? const Icon(Icons.play_arrow_rounded, size: 18)
+                      : null,
+                  onPressed: s.disabled
+                      ? null
+                      : () => controller.toastController.show(
+                          title: 'Play activated',
+                          message: 'Variant: ${s.buttonVariant.name}',
+                          tone: GlassTone.accent,
+                        ),
+                  child: const Text('Play'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          alignment: WrapAlignment.center,
+          children: [
+            _SemanticGlassPill(
+              label: 'Continue',
+              bg: const Color(0xFF2563EB),
+              fg: Colors.white,
+              onTap: () => controller.toastController.show(
+                title: 'Continue pressed',
+                tone: GlassTone.accent,
+              ),
+            ),
+            _SemanticGlassPill(
+              label: 'Publish',
+              bg: isDark ? const Color(0xFFF4F4F5) : const Color(0xFF171717),
+              fg: isDark ? const Color(0xFF0B0B0C) : Colors.white,
+              onTap: () => controller.toastController.show(
+                title: 'Publish pressed',
+                tone: GlassTone.neutral,
+              ),
+            ),
+            _SemanticGlassPill(
+              label: 'Delete',
+              bg: const Color(0xFFE11D48),
+              fg: Colors.white,
+              onTap: () => controller.toastController.show(
+                title: 'Delete pressed',
+                tone: GlassTone.danger,
+              ),
+            ),
+            _SemanticGlassPill(
+              label: 'Cancel',
+              bg: Colors.white,
+              fg: const Color(0xFF171717),
+              borderColor: const Color(0x24000000),
+              onTap: () => controller.toastController.show(
+                title: 'Cancelled',
+                tone: GlassTone.neutral,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SemanticGlassPill extends StatelessWidget {
+  const _SemanticGlassPill({
+    required this.label,
+    required this.bg,
+    required this.fg,
+    required this.onTap,
+    this.borderColor,
+  });
+
+  final String label;
+  final Color bg;
+  final Color fg;
+  final Color? borderColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassSurface(
+      tier: GlassMaterialTier.tinted,
+      blurSigma: 12,
+      tint: bg.withValues(alpha: 0.92),
+      borderColor: borderColor ?? Colors.white.withValues(alpha: 0.28),
+      borderRadius: GlassRadii.pillRadius,
+      showShadow: true,
+      child: InkWell(
+        borderRadius: GlassRadii.pillRadius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StageRadialGrid extends StatelessWidget {
+  const _StageRadialGrid({required this.isDark});
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: CustomPaint(
+        size: const Size(520, 260),
+        painter: _StageRadialGridPainter(isDark: isDark),
+      ),
+    );
+  }
+}
+
+class _StageRadialGridPainter extends CustomPainter {
+  const _StageRadialGridPainter({required this.isDark});
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const step = 40.0;
+    final cols = (size.width / step).floor();
+    final rows = (size.height / step).floor();
+    final startX = (size.width - cols * step) / 2.0;
+    final startY = (size.height - rows * step) / 2.0;
+    final baseColor = isDark ? Colors.white : Colors.black;
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        final dx = (c - (cols - 1) / 2.0) / (cols / 2.0);
+        final dy = (r - (rows - 1) / 2.0) / (rows / 2.0);
+        final dist = (dx * dx + dy * dy);
+        final fade = ((1.0 - dist) / 0.55).clamp(0.0, 1.0);
+        if (fade <= 0.01) {
+          continue;
+        }
+        final x = startX + c * step;
+        final y = startY + r * step;
+        final paint = Paint()
+          ..color = baseColor.withValues(alpha: 0.11 * fade)
+          ..strokeWidth = 1.0;
+        canvas.drawLine(Offset(x, y), Offset(x + step, y), paint);
+        canvas.drawLine(Offset(x, y), Offset(x, y + step), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StageRadialGridPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
+}
+
 class _SlideToConfirmDemo extends StatefulWidget {
   const _SlideToConfirmDemo({required this.controller});
   final GalleryController controller;
@@ -2096,57 +2441,378 @@ class _SlideToConfirmDemo extends StatefulWidget {
   State<_SlideToConfirmDemo> createState() => _SlideToConfirmDemoState();
 }
 
+enum _ChargeStatus { ready, paused, unlocking, released }
+
 class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
-  final GlassSlideController _slideController = GlassSlideController();
+  bool _paused = false;
+  bool _pausePressed = false;
+  _ChargeStatus _status = _ChargeStatus.ready;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.slideController.addListener(_onExternalReset);
+  }
 
   @override
   void dispose() {
-    _slideController.dispose();
+    widget.controller.slideController.removeListener(_onExternalReset);
     super.dispose();
+  }
+
+  void _onExternalReset() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _status = _paused ? _ChargeStatus.paused : _ChargeStatus.ready;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.controller.inspector;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 340),
-        child: Column(
+    final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    final borderColor =
+        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final heroColor = isDark
+        ? const Color(0xFFF4F4F5)
+        : const Color(0xFF0B0B0C);
+
+    final (statusText, statusColor, metaLine) = switch (_status) {
+      _ChargeStatus.ready => (
+        'Ready',
+        const Color(0xFFF25C19),
+        '142 kW · 11 min left',
+      ),
+      _ChargeStatus.paused => (
+        'Paused',
+        const Color(0xFFD97706),
+        'Session paused · Cable locked',
+      ),
+      _ChargeStatus.unlocking => (
+        'Unlocking',
+        const Color(0xFFF25C19),
+        'Releasing connector latch…',
+      ),
+      _ChargeStatus.released => (
+        'Released',
+        isDark ? const Color(0xFF30D158) : const Color(0xFF059669),
+        'Connector unlocked · Safe to remove',
+      ),
+    };
+
+    final Color pillColor = _paused
+        ? const Color(0xFFD97706)
+        : (_pausePressed ? const Color(0xFFDC4D0F) : const Color(0xFFF25C19));
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wideScene = constraints.maxWidth >= 560;
+        final double controlWidth = s.slideSize == GlassSlideSize.xl
+            ? 288.0
+            : 268.0;
+
+        final infoBlock = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment:
+              wideScene ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          children: [
+            Wrap(
+              spacing: 4,
+              runSpacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: wideScene ? WrapAlignment.start : WrapAlignment.center,
+              children: [
+                Icon(Icons.bolt_rounded, size: 17, color: statusColor),
+                Text(
+                  'Bay 04 · ',
+                  style: TextStyle(
+                    color: theme.secondaryInk,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  statusText,
+                  style: TextStyle(
+                    color: theme.primaryInk,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '84%',
+              style: TextStyle(
+                color: heroColor,
+                fontSize: 58,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -2.2,
+                height: 1.02,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              metaLine,
+              textAlign: wideScene ? TextAlign.left : TextAlign.center,
+              style: TextStyle(
+                color: theme.secondaryInk.withValues(alpha: 0.78),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        );
+
+        final actionStack = SizedBox(
+          width: math.min(controlWidth, constraints.maxWidth),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Vivid warm neighbor pill casting reflected ambient tint onto
+              // the dragged optical glass thumb directly below.
+              Semantics(
+                button: true,
+                label: _paused ? 'Resume charging' : 'Pause charging',
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTapDown: (_) => setState(() => _pausePressed = true),
+                    onTapUp: (_) => setState(() => _pausePressed = false),
+                    onTapCancel: () => setState(() => _pausePressed = false),
+                    onTap: () {
+                      setState(() {
+                        _paused = !_paused;
+                        if (_status != _ChargeStatus.released &&
+                            _status != _ChargeStatus.unlocking) {
+                          _status = _paused
+                              ? _ChargeStatus.paused
+                              : _ChargeStatus.ready;
+                        }
+                      });
+                    },
+                    child: AnimatedScale(
+                      scale: _pausePressed && !theme.reducedMotion ? 0.97 : 1.0,
+                      duration: const Duration(milliseconds: 140),
+                      curve: Curves.easeOut,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        height: 86,
+                        decoration: BoxDecoration(
+                          color: pillColor,
+                          borderRadius: GlassRadii.pillRadius,
+                          boxShadow: [
+                            BoxShadow(
+                              color: pillColor.withValues(
+                                alpha: isDark ? 0.28 : 0.24,
+                              ),
+                              blurRadius: isDark ? 24 : 18,
+                              offset: Offset(0, isDark ? 8 : 6),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text(
+                            _paused ? 'Resume' : 'Pause',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              GlassSlideToConfirm(
+                controller: widget.controller.slideController,
+                size: s.slideSize,
+                showFill: s.slideShowFill,
+                shimmer: s.slideShimmer,
+                accentColor: const Color(0xFF3291FF),
+                confirmedColor: isDark
+                    ? const Color(0xFF30D158)
+                    : const Color(0xFF059669),
+                ambientTintColor: s.slideAmbientTint ? pillColor : null,
+                ambientTintAlignment: Alignment.topCenter,
+                label: s.slideShowFill ? 'Slide to release' : 'Slide to unplug',
+                confirmingLabel: 'Unlocking',
+                confirmedLabel: 'Unplugged',
+                errorLabel: 'Retry unplug',
+                enabled: !s.disabled,
+                onConfirmed: () async {
+                  if (mounted) {
+                    setState(() => _status = _ChargeStatus.unlocking);
+                  }
+                  if (s.slideAsyncDelay) {
+                    await Future<void>.delayed(
+                      const Duration(milliseconds: 1100),
+                    );
+                  }
+                  if (s.slideSimulateError) {
+                    throw StateError('Connector latch sensor busy');
+                  }
+                  if (mounted) {
+                    setState(() => _status = _ChargeStatus.released);
+                  }
+                },
+                onError: (err, _) {
+                  if (mounted) {
+                    setState(() {
+                      _status = _paused
+                          ? _ChargeStatus.paused
+                          : _ChargeStatus.ready;
+                    });
+                  }
+                  widget.controller.toastController.show(
+                    title: 'Unlock rolled back',
+                    message: err.toString(),
+                    tone: GlassTone.danger,
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (wideScene)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 40),
+                      child: infoBlock,
+                    ),
+                  ),
+                  actionStack,
+                ],
+              )
+            else
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  infoBlock,
+                  const SizedBox(height: 24),
+                  actionStack,
+                ],
+              ),
+            const SizedBox(height: 28),
+            Container(
+              padding: const EdgeInsets.only(top: 14),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: borderColor)),
+              ),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.center,
+                children: [
+                  Text(
+                    'Mode:',
+                    style: TextStyle(
+                      color: theme.secondaryInk,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  _ModeOptionPill(
+                    label: 'Bare Track + Rim Reflection',
+                    selected: !s.slideShowFill,
+                    onTap: () => widget.controller.updateInspector(
+                      () => widget.controller.inspector.slideShowFill = false,
+                    ),
+                  ),
+                  _ModeOptionPill(
+                    label: 'Trailing Fill + Async',
+                    selected: s.slideShowFill,
+                    onTap: () => widget.controller.updateInspector(
+                      () => widget.controller.inspector.slideShowFill = true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ModeOptionPill extends StatelessWidget {
+  const _ModeOptionPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    final activeBg =
+        isDark ? const Color(0xFF1F2024) : const Color(0xFFFFFFFF);
+    final borderColor =
+        isDark ? const Color(0x1FFFFFFF) : const Color(0x18000000);
+
+    return InkWell(
+      borderRadius: GlassRadii.pillRadius,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? activeBg : Colors.transparent,
+          borderRadius: GlassRadii.pillRadius,
+          border: Border.all(
+            color: selected ? borderColor : Colors.transparent,
+          ),
+        ),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GlassSlideToConfirm(
-              controller: _slideController,
-              label: 'Slide to deploy release',
-              confirmingLabel: 'Deploying…',
-              confirmedLabel: 'Deployed ✓',
-              enabled: !s.disabled,
-              onConfirmed: () async {
-                if (s.slideAsyncDelay) {
-                  await Future<void>.delayed(const Duration(milliseconds: 1100));
-                }
-                if (s.slideSimulateError) {
-                  throw StateError('Simulated deployment failure');
-                }
-                widget.controller.toastController.show(
-                  title: 'Deployment confirmed',
-                  tone: GlassTone.success,
-                );
-              },
-              onError: (err, _) {
-                widget.controller.toastController.show(
-                  title: 'Confirmation rolled back',
-                  message: err.toString(),
-                  tone: GlassTone.danger,
-                );
-              },
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected
+                    ? theme.accent
+                    : theme.secondaryInk.withValues(alpha: 0.45),
+              ),
             ),
-            const SizedBox(height: 12),
-            GlassButton(
-              size: GlassControlSize.sm,
-              variant: GlassButtonVariant.subtle,
-              leading: const Icon(Icons.refresh_rounded, size: 16),
-              onPressed: () => _slideController.reset(),
-              child: const Text('Reset Slider'),
+            const SizedBox(width: 7),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? theme.primaryInk : theme.secondaryInk,
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
             ),
           ],
         ),
@@ -2164,24 +2830,81 @@ class _SegmentedTabsDemo extends StatefulWidget {
 }
 
 class _SegmentedTabsDemoState extends State<_SegmentedTabsDemo> {
-  int _index = 0;
+  int _index = 1;
+
+  static const _ranges = [
+    (label: 'Day', value: 8.4, decimals: 1, unit: 'km', note: 'Distance this day', icon: Icons.today_rounded),
+    (label: 'Week', value: 52.1, decimals: 1, unit: 'km', note: 'Distance this week', icon: Icons.date_range_rounded),
+    (label: 'Month', value: 214.0, decimals: 0, unit: 'km', note: 'Distance this month', icon: Icons.calendar_month_rounded),
+    (label: 'Year', value: 2480.0, decimals: 0, unit: 'km', note: 'Distance this year', icon: Icons.timeline_rounded),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final s = widget.controller.inspector;
-    final allTabs = [
-      (label: 'Preview', icon: Icons.visibility_outlined),
-      (label: 'Motion', icon: Icons.waves_rounded),
-      (label: 'Tokens', icon: Icons.palette_outlined),
-      (label: 'Specs', icon: Icons.tune_rounded),
-    ];
+    final theme = GlassTheme.of(context);
     final count = s.tabCount.clamp(2, 4);
     final safeIndex = _index.clamp(0, count - 1);
+    final active = _ranges[safeIndex];
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: GlassSegmentedTabs(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: active.value),
+          duration: theme.reducedMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          builder: (context, val, _) {
+            final formatted = active.decimals == 0
+                ? val.round().toString()
+                : val.toStringAsFixed(1);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      formatted,
+                      style: TextStyle(
+                        color: theme.primaryInk,
+                        fontSize: 56,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -1.8,
+                        height: 1.05,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      active.unit,
+                      style: TextStyle(
+                        color: theme.secondaryInk,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  active.note,
+                  style: TextStyle(
+                    color: theme.secondaryInk,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 28),
+        GlassSegmentedTabs(
           size: s.controlSize,
           expanded: s.expanded,
           enabled: !s.disabled,
@@ -2190,13 +2913,13 @@ class _SegmentedTabsDemoState extends State<_SegmentedTabsDemo> {
           tabs: [
             for (var i = 0; i < count; i++)
               GlassTabItem(
-                label: allTabs[i].label,
-                icon: s.tabIcons ? allTabs[i].icon : null,
+                label: _ranges[i].label,
+                icon: s.tabIcons ? _ranges[i].icon : null,
                 enabled: !(s.tabDisabledItem && i == count - 1),
               ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -2318,7 +3041,7 @@ class _TextFieldDemo extends StatefulWidget {
 
 class _TextFieldDemoState extends State<_TextFieldDemo> {
   final TextEditingController _textController = TextEditingController(
-    text: 'coastal-frost-ui',
+    text: 'frosted-glass-ui',
   );
 
   @override
@@ -2415,12 +3138,16 @@ class _StateSpecimen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
-    return GlassSurface(
-      tier: GlassMaterialTier.subtle,
-      blurSigma: 0,
-      showShadow: false,
-      borderRadius: GlassRadii.mdRadius,
-      padding: const EdgeInsets.all(12),
+    final isDark = theme.isDark;
+    final bg = isDark ? const Color(0xFF121315) : const Color(0xFFECECEE);
+    final border = isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: GlassRadii.mdRadius,
+        border: Border.all(color: border),
+      ),
+      padding: const EdgeInsets.all(14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2430,11 +3157,11 @@ class _StateSpecimen extends StatelessWidget {
             style: TextStyle(
               color: theme.secondaryInk,
               fontSize: 10.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.6,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           child,
         ],
       ),

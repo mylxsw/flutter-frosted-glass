@@ -78,6 +78,7 @@ void main() {
                     ),
                     GlassSlideToConfirm(
                       label: 'Slide',
+                      shimmer: false,
                       onConfirmed: () {},
                     ),
                     GlassSegmentedTabs(
@@ -141,6 +142,7 @@ void main() {
             label: 'Slide to deploy',
             confirmingLabel: 'Deploying…',
             confirmedLabel: 'Deployed ✓',
+            shimmer: false,
             onConfirmed: () {
               confirmCalls++;
               return completer.future;
@@ -183,6 +185,7 @@ void main() {
           width: 320,
           child: GlassSlideToConfirm(
             label: 'Slide to fail',
+            shimmer: false,
             onConfirmed: () async {
               throw StateError('Boom');
             },
@@ -381,5 +384,152 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Toast 1'), findsNothing);
     controller.dispose();
+  });
+
+  testWidgets('GlassSlideToConfirm supports shimmer, reducedMotion, highContrast, sizes, and two-stage reset', (
+    tester,
+  ) async {
+    // Verify size presets (sm=40, md=48, lg=56, xl=92).
+    for (final (size, expectedH) in const [
+      (GlassSlideSize.sm, 40.0),
+      (GlassSlideSize.md, 48.0),
+      (GlassSlideSize.lg, 56.0),
+      (GlassSlideSize.xl, 92.0),
+    ]) {
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(
+            width: 288,
+            child: GlassSlideToConfirm(
+              size: size,
+              shimmer: false,
+              label: 'Slide',
+              onConfirmed: () {},
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(GlassSlideToConfirm),
+          matching: find.byWidgetPredicate(
+            (w) => w is SizedBox && w.height == expectedH,
+          ),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    // Shimmer-on renders ShaderMask and pumps bounded frames cleanly.
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 288,
+          child: GlassSlideToConfirm(
+            label: 'Slide to unplug',
+            shimmer: true,
+            onConfirmed: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(ShaderMask), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+
+    // ReducedMotion disables ShaderMask shimmer and settles cleanly.
+    await tester.pumpWidget(
+      _wrap(
+        reducedMotion: true,
+        SizedBox(
+          width: 288,
+          child: GlassSlideToConfirm(
+            label: 'Slide to unplug',
+            shimmer: true,
+            onConfirmed: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ShaderMask), findsNothing);
+
+    // High Contrast + Trailing Fill drag + contracted confirmation + controller reset.
+    final slideController = GlassSlideController();
+    var confirmed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          extensions: [GlassThemeData.dark(highContrast: true)],
+        ),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 288,
+              child: GlassSlideToConfirm(
+                controller: slideController,
+                size: GlassSlideSize.xl,
+                shimmer: false,
+                showFill: true,
+                label: 'Slide to release',
+                confirmingLabel: 'Unlocking',
+                confirmedLabel: 'Unplugged',
+                onConfirmed: () => confirmed++,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(ShaderMask), findsNothing);
+
+    // Drag mid-way: thumb BackdropFilter becomes active while dragged.
+    final gesture = await tester.startGesture(
+      tester.getTopLeft(find.byType(GlassSlideToConfirm)) +
+          const Offset(46, 46),
+    );
+    await gesture.moveBy(const Offset(110, 0));
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.byType(BackdropFilter), findsOneWidget);
+
+    // Finish drag past threshold -> commit -> contracted ring + confirmedLabel.
+    await gesture.moveBy(const Offset(140, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(confirmed, 1);
+    expect(find.text('Unplugged'), findsOneWidget);
+
+    // Programmatic reset returns via two-stage reopen -> fly home.
+    slideController.reset();
+    await tester.pumpAndSettle();
+    expect(find.text('Slide to release'), findsOneWidget);
+    slideController.dispose();
+  });
+
+  testWidgets('GlassSlideToConfirm supports keyboard End activation', (
+    tester,
+  ) async {
+    var confirmed = 0;
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 300,
+          child: GlassSlideToConfirm(
+            shimmer: false,
+            label: 'Slide keyboard',
+            confirmedLabel: 'Done',
+            onConfirmed: () => confirmed++,
+          ),
+        ),
+      ),
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(confirmed, 1);
+    expect(find.text('Done'), findsOneWidget);
   });
 }

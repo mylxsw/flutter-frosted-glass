@@ -77,6 +77,11 @@ class _GalleryBackdropState extends State<GalleryBackdrop>
         Positioned.fill(
           child: RepaintBoundary(
             child: switch (widget.kind) {
+              GalleryBackdropKind.studioNeutral => ColoredBox(
+                color: isDark
+                    ? const Color(0xFF08090A)
+                    : const Color(0xFFFBFBFC),
+              ),
               GalleryBackdropKind.coastalMesh => CustomPaint(
                 painter: _CoastalMeshPainter(isDark: isDark),
               ),

@@ -9,13 +9,13 @@ void main() {
   testWidgets('GalleryApp renders Overview and all 16 component workbenches without errors', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1440, 900));
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(const GalleryApp());
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Coastal Frost Studio'), findsOneWidget);
+    expect(find.text('Frosted Glass'), findsWidgets);
     expect(find.text('Showcase'), findsOneWidget);
 
     for (final spec in kComponentCatalog) {
@@ -30,10 +30,10 @@ void main() {
     }
   });
 
-  testWidgets('GalleryApp switches Light/Dark theme, Backdrop, Reduced Motion, and copies real Dart snippet', (
+  testWidgets('GalleryApp switches Light/Dark theme, Inspector drawer, Backdrop, Reduced Motion, High Contrast, and copies Dart snippet', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1440, 900));
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     String? copiedText;
@@ -58,8 +58,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Switch to Dart Code tab in bottom dock
-    await tester.tap(find.text('Dart Code'));
+    // Switch to Code tab in unified showcase frame
+    await tester.tap(find.text('Code'));
     await tester.pumpAndSettle();
 
     expect(find.text('Copy'), findsOneWidget);
@@ -69,24 +69,63 @@ void main() {
     expect(copiedText, contains("import 'package:frosted_glass/frosted_glass.dart';"));
     expect(copiedText, contains('GlassButton('));
 
+    // Switch to States tab
+    await tester.tap(find.text('States'));
+    await tester.pumpAndSettle();
+    expect(find.text('REGULAR (CLEAR)'), findsOneWidget);
+
     // Toggle Dark theme
     await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
     expect(find.text('Dark'), findsOneWidget);
 
-    // Switch to Drift Aurora backdrop
+    // Open secondary Inspector drawer and switch Backdrop + Reduced Motion + High Contrast
+    await tester.tap(find.text('Inspector'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backdrop Environment'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Aurora'));
     await tester.tap(find.text('Aurora'));
     await tester.pump();
     expect(tester.takeException(), isNull);
 
-    // Toggle Reduced Motion
-    await tester.tap(find.text('Motion').first);
+    await tester.ensureVisible(find.text('Reduced Motion'));
+    await tester.tap(find.text('Reduced Motion'));
     await tester.pump();
-    expect(find.text('Reduced'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('High Contrast'));
+    await tester.tap(find.text('High Contrast'));
+    await tester.pump();
     expect(tester.takeException(), isNull);
 
     // Advance past copy reset timer cleanly
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('GalleryApp GlassSlideToConfirm contextual preview toggles Pause/Resume and Trailing Fill mode', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const GalleryApp(initialRouteId: 'slide-to-confirm'),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('84%'), findsOneWidget);
+    expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('Slide to unplug'), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Paused'), findsOneWidget);
+
+    await tester.tap(find.text('Trailing Fill + Async'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Slide to release'), findsOneWidget);
   });
 
   testWidgets('GalleryApp adapts cleanly to Narrow, Medium, Wide, and 2.0x text scale without overflow', (
@@ -95,7 +134,7 @@ void main() {
     final sizes = [
       const Size(390, 844),
       const Size(834, 1194),
-      const Size(1440, 900),
+      const Size(1280, 800),
     ];
 
     for (final size in sizes) {
@@ -116,8 +155,8 @@ void main() {
     await tester.binding.setSurfaceSize(null);
   });
 
-  testWidgets('GalleryBackdrop switches all four presets', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(1200, 800));
+  testWidgets('GalleryBackdrop switches all five presets', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     for (final kind in GalleryBackdropKind.values) {

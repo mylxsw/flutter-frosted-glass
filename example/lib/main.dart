@@ -13,7 +13,7 @@ class GalleryApp extends StatefulWidget {
   const GalleryApp({
     super.key,
     this.initialThemeMode = ThemeMode.light,
-    this.initialBackdrop = GalleryBackdropKind.coastalMesh,
+    this.initialBackdrop = GalleryBackdropKind.studioNeutral,
     this.initialRouteId,
   });
 
@@ -51,9 +51,11 @@ class _GalleryAppState extends State<GalleryApp> {
       builder: (context, _) {
         final lightGlass = GlassThemeData.light(
           reducedMotion: _controller.reducedMotion,
+          highContrast: _controller.highContrast,
         );
         final darkGlass = GlassThemeData.dark(
           reducedMotion: _controller.reducedMotion,
+          highContrast: _controller.highContrast,
         );
 
         return MaterialApp(
@@ -62,13 +64,15 @@ class _GalleryAppState extends State<GalleryApp> {
           themeMode: _controller.themeMode,
           theme: ThemeData(
             useMaterial3: true,
-            colorSchemeSeed: const Color(0xFF1F7A70),
+            colorSchemeSeed: const Color(0xFF3291FF),
+            scaffoldBackgroundColor: const Color(0xFFFBFBFC),
             brightness: Brightness.light,
             extensions: [lightGlass],
           ),
           darkTheme: ThemeData(
             useMaterial3: true,
-            colorSchemeSeed: const Color(0xFF4EC4B6),
+            colorSchemeSeed: const Color(0xFF3291FF),
+            scaffoldBackgroundColor: const Color(0xFF08090A),
             brightness: Brightness.dark,
             extensions: [darkGlass],
           ),

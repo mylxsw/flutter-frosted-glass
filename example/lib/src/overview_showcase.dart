@@ -4,8 +4,8 @@ import 'package:frosted_glass/frosted_glass.dart';
 import 'component_catalog.dart';
 import 'gallery_state.dart';
 
-/// Default landing view presenting all 16 frosted glass components in a
-/// responsive Bento grid over the active backdrop.
+/// Default landing view presenting all 16 frosted glass components in a calm
+/// 2-column Bento grid over `--stage` (`#ECECEE` Light / `#121315` Dark).
 class OverviewShowcase extends StatelessWidget {
   const OverviewShowcase({super.key, required this.controller});
 
@@ -14,66 +14,87 @@ class OverviewShowcase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    final isNeutral = controller.backdrop == GalleryBackdropKind.studioNeutral;
+    final stageBg = isNeutral
+        ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
+        : (isDark ? const Color(0xCC121315) : const Color(0xCCECECEE));
+    final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
+    final borderColor =
+        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final arrowBg = isDark
+        ? Colors.white.withValues(alpha: 0.07)
+        : Colors.black.withValues(alpha: 0.06);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = width >= 960
-            ? 3
-            : width >= 580
-            ? 2
-            : 1;
-        const gap = 14.0;
-        final cardWidth =
-            ((width - gap * (columns - 1)) / columns).clamp(220.0, 640.0);
+        final columns = width >= 660 ? 2 : 1;
+        const gap = 16.0;
+        final tileWidth =
+            ((width - gap * (columns - 1)) / columns).clamp(240.0, 960.0);
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 28),
+          padding: const EdgeInsets.only(bottom: 36),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GlassSurface(
-                tier: GlassMaterialTier.regular,
-                borderRadius: GlassRadii.lgRadius,
-                padding: const EdgeInsets.all(20),
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Wrap(
-                      spacing: 8,
+                      spacing: 10,
                       runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          'Coastal Frost Studio',
+                          'Frosted Glass',
                           style: TextStyle(
                             color: theme.primaryInk,
-                            fontSize: 22,
+                            fontSize: 28,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
+                            letterSpacing: -0.7,
+                            height: 1.15,
                           ),
                         ),
-                        const GlassBadge(
-                          label: '16 Components',
-                          tone: GlassTone.accent,
-                          showDot: true,
-                          pulseDot: true,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: mutedBg,
+                            borderRadius: GlassRadii.pillRadius,
+                            border: Border.all(color: borderColor),
+                          ),
+                          child: Text(
+                            '16 Components',
+                            style: TextStyle(
+                              color: theme.secondaryInk,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Bounded Flutter backdrop blur across six platforms. Select any specimen to inspect states, physics, and live Dart snippets.',
-                      style: TextStyle(
-                        color: theme.secondaryInk,
-                        fontSize: 13.5,
-                        height: 1.45,
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 620),
+                      child: Text(
+                        'Bounded Flutter backdrop blur across six platforms. Select any component to inspect states, physics, and live Dart snippets.',
+                        style: TextStyle(
+                          color: theme.secondaryInk,
+                          fontSize: 14.5,
+                          height: 1.5,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
               BackdropGroup(
                 child: Wrap(
                   spacing: gap,
@@ -81,41 +102,13 @@ class OverviewShowcase extends StatelessWidget {
                   children: [
                     for (final spec in kComponentCatalog)
                       SizedBox(
-                        width: cardWidth,
-                        child: GlassCard(
-                          useBackdropGroup: true,
-                          padding: const EdgeInsets.all(16),
-                          onTap: () => controller.selectRoute(spec.id),
-                          header: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  spec.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              GlassBadge(
-                                label: spec.verb,
-                                tone: GlassTone.accent,
-                              ),
-                            ],
-                          ),
-                          footer: Text(
-                            spec.summary,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          child: SizedBox(
-                            height: 74,
-                            child: Center(
-                              child: _MiniSpecimen(
-                                spec: spec,
-                                controller: controller,
-                              ),
-                            ),
-                          ),
+                        width: tileWidth,
+                        child: _OverviewTile(
+                          spec: spec,
+                          controller: controller,
+                          stageBg: stageBg,
+                          borderColor: borderColor,
+                          arrowBg: arrowBg,
                         ),
                       ),
                   ],
@@ -129,6 +122,131 @@ class OverviewShowcase extends StatelessWidget {
   }
 }
 
+class _OverviewTile extends StatefulWidget {
+  const _OverviewTile({
+    required this.spec,
+    required this.controller,
+    required this.stageBg,
+    required this.borderColor,
+    required this.arrowBg,
+  });
+
+  final ComponentSpec spec;
+  final GalleryController controller;
+  final Color stageBg;
+  final Color borderColor;
+  final Color arrowBg;
+
+  @override
+  State<_OverviewTile> createState() => _OverviewTileState();
+}
+
+class _OverviewTileState extends State<_OverviewTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    return Semantics(
+      button: true,
+      label: 'Open ${widget.spec.name}',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: () => widget.controller.selectRoute(widget.spec.id),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            decoration: BoxDecoration(
+              color: widget.stageBg,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: _hovered
+                    ? theme.primaryInk.withValues(alpha: 0.16)
+                    : widget.borderColor,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 164,
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(27),
+                    ),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                        child: _MiniSpecimen(
+                          spec: widget.spec,
+                          controller: widget.controller,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 22, 22),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.spec.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: theme.primaryInk,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.35,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              widget.spec.summary,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: theme.secondaryInk,
+                                fontSize: 13,
+                                height: 1.38,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: widget.arrowBg,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: theme.primaryInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MiniSpecimen extends StatelessWidget {
   const _MiniSpecimen({required this.spec, required this.controller});
 
@@ -137,81 +255,129 @@ class _MiniSpecimen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+
     return switch (spec.id) {
-      'surface' => const GlassSurface(
-        blurSigma: 12,
-        borderRadius: GlassRadii.mdRadius,
-        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        child: Text('Frosted Pane'),
+      'surface' => Stack(
+        alignment: Alignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _colorPill(const Color(0xFF0A84FF)),
+              const SizedBox(width: 8),
+              _colorPill(const Color(0xFFFF6B3D)),
+              const SizedBox(width: 8),
+              _colorPill(const Color(0xFF30D158)),
+            ],
+          ),
+          const GlassSurface(
+            blurSigma: 14,
+            borderRadius: GlassRadii.mdRadius,
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+            child: Text(
+              'Frosted Pane',
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
-      'card' => const GlassSurface(
-        tier: GlassMaterialTier.subtle,
-        blurSigma: 0,
-        showShadow: false,
-        borderRadius: GlassRadii.mdRadius,
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.layers_rounded, size: 16),
-            SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Header · Body · Footer',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      'card' => Stack(
+        alignment: Alignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _colorPill(const Color(0xFFFF375F)),
+              const SizedBox(width: 8),
+              _colorPill(const Color(0xFFFFD60A)),
+              const SizedBox(width: 8),
+              _colorPill(const Color(0xFFBF5AF2)),
+            ],
+          ),
+          const SizedBox(
+            width: 210,
+            child: GlassCard(
+              useBackdropGroup: true,
+              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '16°',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      'Cloudy · H:19°',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       'button' => GlassButton(
-        size: GlassControlSize.sm,
-        variant: GlassButtonVariant.tinted,
-        leading: const Icon(Icons.auto_awesome_rounded, size: 15),
+        size: GlassControlSize.md,
+        variant: GlassButtonVariant.regular,
+        leading: const Icon(Icons.play_arrow_rounded, size: 17),
         onPressed: () => controller.selectRoute(spec.id),
-        child: const Text('Press Me'),
+        child: const Text('Play'),
       ),
       'action-button' => GlassActionButton(
         size: GlassControlSize.sm,
         state: GlassActionState.idle,
-        idleLabel: 'Merge',
+        idleLabel: 'Deploy',
         onPressed: () => controller.selectRoute(spec.id),
       ),
       'button-group' => GlassButtonGroup(
         size: GlassControlSize.sm,
         items: [
           GlassButtonGroupItem(
-            icon: Icons.format_align_left_rounded,
+            icon: Icons.arrow_back_rounded,
+            onPressed: () => controller.selectRoute(spec.id),
+          ),
+          GlassButtonGroupItem(
+            icon: Icons.archive_outlined,
             selected: true,
             onPressed: () => controller.selectRoute(spec.id),
           ),
           GlassButtonGroupItem(
-            icon: Icons.format_align_center_rounded,
-            onPressed: () => controller.selectRoute(spec.id),
-          ),
-          GlassButtonGroupItem(
-            icon: Icons.format_align_right_rounded,
+            icon: Icons.flag_outlined,
             onPressed: () => controller.selectRoute(spec.id),
           ),
         ],
       ),
       'slide-to-confirm' => const IgnorePointer(
         child: SizedBox(
-          width: 224,
+          width: 236,
           child: GlassSlideToConfirm(
-            label: 'Slide to deploy',
+            size: GlassSlideSize.md,
+            showFill: false,
+            shimmer: false,
+            label: 'Slide to unplug',
           ),
         ),
       ),
       'segmented-tabs' => IgnorePointer(
         child: GlassSegmentedTabs(
           size: GlassControlSize.sm,
-          selectedIndex: 0,
+          selectedIndex: 1,
           onChanged: (_) {},
           tabs: const [
-            GlassTabItem(label: 'Frost'),
-            GlassTabItem(label: 'Motion'),
+            GlassTabItem(label: 'Day'),
+            GlassTabItem(label: 'Week'),
+            GlassTabItem(label: 'Month'),
           ],
         ),
       ),
@@ -219,27 +385,27 @@ class _MiniSpecimen extends StatelessWidget {
         child: GlassSwitch(
           value: true,
           onChanged: (_) {},
-          label: 'Active',
+          label: 'Notifications',
         ),
       ),
       'checkbox' => IgnorePointer(
         child: GlassCheckbox(
           value: true,
           onChanged: (_) {},
-          label: 'Checked',
+          label: 'Remember device',
         ),
       ),
       'select' => const IgnorePointer(
         child: SizedBox(
-          width: 190,
+          width: 210,
           child: GlassSelect<String>(
-            value: 'coastal',
+            value: 'express',
             onChanged: null,
             items: [
               GlassSelectItem(
-                value: 'coastal',
-                label: 'Coastal Mesh',
-                leading: Icon(Icons.waves_rounded),
+                value: 'express',
+                label: 'Express',
+                leading: Icon(Icons.bolt_rounded),
               ),
             ],
           ),
@@ -247,73 +413,127 @@ class _MiniSpecimen extends StatelessWidget {
       ),
       'text-field' => const IgnorePointer(
         child: SizedBox(
-          width: 200,
+          width: 220,
           child: GlassTextField(
-            hintText: 'Search tokens…',
-            prefixIcon: Icon(Icons.search_rounded),
+            hintText: 'you@example.com',
+            prefixIcon: Icon(Icons.mail_outline_rounded),
           ),
         ),
       ),
       'slider' => IgnorePointer(
         child: SizedBox(
-          width: 200,
+          width: 210,
           child: GlassSlider(
-            value: 0.65,
+            value: 0.40,
             onChanged: (_) {},
           ),
         ),
       ),
-      'badge' => const Wrap(
-        spacing: 6,
+      'badge' => Wrap(
+        spacing: 8,
         children: [
-          GlassBadge(
-            label: 'Live',
-            tone: GlassTone.accent,
-            showDot: true,
-            pulseDot: true,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+            decoration: const BoxDecoration(
+              color: Color(0xFFEA580C),
+              borderRadius: GlassRadii.pillRadius,
+            ),
+            child: const Text(
+              'New',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
-          GlassBadge(
-            label: 'Verified',
-            tone: GlassTone.success,
+          const GlassBadge(
+            label: 'v0.1',
+            tone: GlassTone.accent,
           ),
         ],
       ),
-      'dialog' => const GlassSurface(
+      'dialog' => GlassSurface(
         tier: GlassMaterialTier.prominent,
         blurSigma: 12,
         showShadow: false,
         borderRadius: GlassRadii.mdRadius,
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.open_in_new_rounded, size: 16),
-            SizedBox(width: 8),
-            Text('Modal Rise'),
+            Icon(Icons.edit_outlined, size: 15, color: theme.primaryInk),
+            const SizedBox(width: 8),
+            Text(
+              'Rename Board',
+              style: TextStyle(
+                color: theme.primaryInk,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
-      'sheet' => const GlassSurface(
+      'sheet' => GlassSurface(
         tier: GlassMaterialTier.prominent,
         blurSigma: 12,
         showShadow: false,
         borderRadius: GlassRadii.mdRadius,
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.drag_handle_rounded, size: 16),
-            SizedBox(width: 8),
-            Text('Bottom & Side'),
+            Icon(Icons.drag_handle_rounded, size: 16, color: theme.primaryInk),
+            const SizedBox(width: 8),
+            Text(
+              'Trailing & Bottom',
+              style: TextStyle(
+                color: theme.primaryInk,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
-      'toast' => const GlassBadge(
-        label: 'Stacked Notifications',
-        tone: GlassTone.info,
-        leadingIcon: Icons.notifications_active_outlined,
+      'toast' => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1C1D20) : const Color(0xFFFFFFFF),
+          borderRadius: GlassRadii.pillRadius,
+          border: Border.all(
+            color: isDark ? const Color(0x1FFFFFFF) : const Color(0x14000000),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.notifications_none_rounded, size: 15, color: theme.accent),
+            const SizedBox(width: 8),
+            Text(
+              'Event created',
+              style: TextStyle(
+                color: theme.primaryInk,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
       _ => const SizedBox.shrink(),
     };
+  }
+
+  Widget _colorPill(Color color) {
+    return Container(
+      width: 54,
+      height: 28,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: GlassRadii.pillRadius,
+      ),
+    );
   }
 }

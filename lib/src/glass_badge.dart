@@ -100,7 +100,7 @@ class _GlassBadgeState extends State<GlassBadge>
         ? theme.primaryInk
         : (theme.isDark
               ? Color.lerp(toneColor, Colors.white, 0.35)!
-              : Color.lerp(toneColor, const Color(0xFF0A1715), 0.28)!);
+              : Color.lerp(toneColor, const Color(0xFF0B0B0C), 0.28)!);
 
     return Semantics(
       label: widget.label,

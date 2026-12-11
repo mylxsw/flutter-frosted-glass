@@ -9,8 +9,8 @@ import 'gallery_backdrop.dart';
 import 'gallery_state.dart';
 import 'overview_showcase.dart';
 
-/// Responsive 3-breakpoint studio workbench hosting the gallery navigation,
-/// live stage, state preview matrix, real Dart code panel, and inspector.
+/// Calm editorial gallery shell with left component navigation, centered
+/// `Preview | States | Code` stage frame, and secondary Inspector drawer/sheet.
 class GalleryShell extends StatefulWidget {
   const GalleryShell({super.key, required this.controller});
 
@@ -54,15 +54,46 @@ class _GalleryShellState extends State<GalleryShell> {
     }
   }
 
+  void _openInspectorSheet(BuildContext context, bool isNarrow) {
+    showGlassSheet<void>(
+      context: context,
+      side: isNarrow ? GlassSheetSide.bottom : GlassSheetSide.trailing,
+      title: Row(
+        children: [
+          const Expanded(child: Text('Inspector')),
+          TextButton(
+            onPressed: widget.controller.resetInspector,
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+      builder: (_) => ListenableBuilder(
+        listenable: widget.controller,
+        builder: (ctx, _) => _InspectorBody(
+          controller: widget.controller,
+          spec: findComponentById(widget.controller.selectedRouteId),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
+        final theme = GlassTheme.of(context);
+        final isDark = theme.isDark;
         final width = MediaQuery.sizeOf(context).width;
         final isNarrow = width < 720;
         final isWide = width >= 1080;
-        final isMedium = !isNarrow && !isWide;
+        final borderColor =
+            isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+        final isNeutral =
+            widget.controller.backdrop == GalleryBackdropKind.studioNeutral;
+        final sidebarBg = isNeutral
+            ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
+            : (isDark ? const Color(0xCC08090A) : const Color(0xCCFBFBFC));
 
         return Shortcuts(
           shortcuts: const <ShortcutActivator, Intent>{
@@ -94,19 +125,17 @@ class _GalleryShellState extends State<GalleryShell> {
                 backgroundColor: Colors.transparent,
                 drawer: isNarrow
                     ? Drawer(
-                        backgroundColor: Colors.transparent,
+                        backgroundColor:
+                            isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC),
                         elevation: 0,
-                        width: 292,
+                        width: 280,
                         child: SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: _NavigationRail(
-                              controller: widget.controller,
-                              searchController: _searchController,
-                              searchFocusNode: _searchFocusNode,
-                              onItemSelected: () =>
-                                  Navigator.of(context).maybePop(),
-                            ),
+                          child: _NavigationRail(
+                            controller: widget.controller,
+                            searchController: _searchController,
+                            searchFocusNode: _searchFocusNode,
+                            onItemSelected: () =>
+                                Navigator.of(context).maybePop(),
                           ),
                         ),
                       )
@@ -114,60 +143,35 @@ class _GalleryShellState extends State<GalleryShell> {
                 body: GalleryBackdrop(
                   kind: widget.controller.backdrop,
                   child: SafeArea(
-                    child: Padding(
-                      padding: EdgeInsets.all(isNarrow ? 12 : 16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (!isNarrow) ...[
-                            SizedBox(
-                              width: isWide ? 248 : 220,
-                              child: _NavigationRail(
-                                controller: widget.controller,
-                                searchController: _searchController,
-                                searchFocusNode: _searchFocusNode,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!isNarrow)
+                          Container(
+                            width: isWide ? 240 : 216,
+                            decoration: BoxDecoration(
+                              color: sidebarBg,
+                              border: Border(
+                                right: BorderSide(color: borderColor),
                               ),
                             ),
-                            const SizedBox(width: 16),
-                          ],
-                          Expanded(
-                            child: _CenterWorkbench(
+                            child: _NavigationRail(
                               controller: widget.controller,
-                              isNarrow: isNarrow,
-                              isMedium: isMedium,
-                              onOpenDrawer: () =>
-                                  _scaffoldKey.currentState?.openDrawer(),
-                              onOpenMediumInspector: () => showGlassSheet<void>(
-                                context: context,
-                                side: GlassSheetSide.trailing,
-                                title: const Text('Inspector'),
-                                builder: (_) => ListenableBuilder(
-                                  listenable: widget.controller,
-                                  builder: (ctx, _) => _InspectorBody(
-                                    controller: widget.controller,
-                                    spec: findComponentById(
-                                      widget.controller.selectedRouteId,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              searchController: _searchController,
+                              searchFocusNode: _searchFocusNode,
                             ),
                           ),
-                          if (isWide &&
-                              widget.controller.selectedRouteId != null) ...[
-                            const SizedBox(width: 16),
-                            SizedBox(
-                              width: 300,
-                              child: _InspectorPanel(
-                                controller: widget.controller,
-                                spec: findComponentById(
-                                  widget.controller.selectedRouteId,
-                                )!,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                        Expanded(
+                          child: _CenterEditorialStage(
+                            controller: widget.controller,
+                            isNarrow: isNarrow,
+                            onOpenDrawer: () =>
+                                _scaffoldKey.currentState?.openDrawer(),
+                            onOpenInspector: () =>
+                                _openInspectorSheet(context, isNarrow),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -196,6 +200,10 @@ class _NavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
+    final borderColor =
+        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
     final query = controller.searchQuery.trim().toLowerCase();
     final filtered = kComponentCatalog.where((spec) {
       if (query.isEmpty) {
@@ -206,41 +214,106 @@ class _NavigationRail extends StatelessWidget {
           spec.category.label.toLowerCase().contains(query);
     }).toList();
 
-    return GlassSurface(
-      tier: GlassMaterialTier.regular,
-      borderRadius: GlassRadii.lgRadius,
-      padding: const EdgeInsets.all(12),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Frosted Glass',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: theme.primaryInk,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Frosted Glass',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
-              ),
-              const GlassBadge(label: '16', tone: GlassTone.accent),
-            ],
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: mutedBg,
+                    borderRadius: GlassRadii.pillRadius,
+                    border: Border.all(color: borderColor),
+                  ),
+                  child: Text(
+                    '16',
+                    style: TextStyle(
+                      color: theme.secondaryInk,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          GlassTextField(
-            controller: searchController,
-            focusNode: searchFocusNode,
-            hintText: defaultTargetPlatform == TargetPlatform.macOS
-                ? 'Filter…  Cmd+K'
-                : 'Filter…  Ctrl+K',
-            prefixIcon: const Icon(Icons.search_rounded),
-            onChanged: controller.setSearchQuery,
+          const SizedBox(height: 12),
+          Container(
+            height: 36,
+            decoration: BoxDecoration(
+              color: mutedBg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: borderColor),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.search_rounded,
+                  size: 16,
+                  color: theme.secondaryInk,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: searchController,
+                    focusNode: searchFocusNode,
+                    onChanged: controller.setSearchQuery,
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 13,
+                    ),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      hintText: defaultTargetPlatform == TargetPlatform.macOS
+                          ? 'Filter… Cmd+K'
+                          : 'Filter… Ctrl+K',
+                      hintStyle: TextStyle(
+                        color: theme.secondaryInk,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                ),
+                if (searchController.text.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      searchController.clear();
+                      controller.setSearchQuery('');
+                    },
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 15,
+                      color: theme.secondaryInk,
+                    ),
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _NavRow(
             label: 'Overview Showcase',
             verb: 'All',
@@ -250,7 +323,7 @@ class _NavigationRail extends StatelessWidget {
               onItemSelected?.call();
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Expanded(
             child: ListView(
               children: [
@@ -284,14 +357,13 @@ class _NavigationRail extends StatelessWidget {
     }
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+        padding: const EdgeInsets.fromLTRB(10, 14, 8, 4),
         child: Text(
-          category.label.toUpperCase(),
+          category.label,
           style: TextStyle(
             color: theme.secondaryInk,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -325,22 +397,23 @@ class _NavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    final selectedBg =
+        isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
 
     return Semantics(
       button: true,
       selected: selected,
       label: '$label ($verb)',
       child: InkWell(
-        borderRadius: GlassRadii.smRadius,
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          margin: const EdgeInsets.symmetric(vertical: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
-            borderRadius: GlassRadii.smRadius,
-            color: selected
-                ? theme.accent.withValues(alpha: theme.isDark ? 0.28 : 0.88)
-                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            color: selected ? selectedBg : Colors.transparent,
           ),
           child: Row(
             children: [
@@ -350,11 +423,9 @@ class _NavRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: selected
-                        ? (theme.isDark ? theme.primaryInk : theme.onAccent)
-                        : theme.primaryInk,
+                    color: selected ? theme.primaryInk : theme.secondaryInk,
                     fontSize: 13,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -362,13 +433,9 @@ class _NavRow extends StatelessWidget {
               Text(
                 verb,
                 style: TextStyle(
-                  color: selected
-                      ? (theme.isDark
-                            ? theme.accent
-                            : theme.onAccent.withValues(alpha: 0.85))
-                      : theme.secondaryInk,
+                  color: theme.secondaryInk.withValues(alpha: 0.72),
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -379,24 +446,23 @@ class _NavRow extends StatelessWidget {
   }
 }
 
-class _CenterWorkbench extends StatelessWidget {
-  const _CenterWorkbench({
+class _CenterEditorialStage extends StatelessWidget {
+  const _CenterEditorialStage({
     required this.controller,
     required this.isNarrow,
-    required this.isMedium,
     required this.onOpenDrawer,
-    required this.onOpenMediumInspector,
+    required this.onOpenInspector,
   });
 
   final GalleryController controller;
   final bool isNarrow;
-  final bool isMedium;
   final VoidCallback onOpenDrawer;
-  final VoidCallback onOpenMediumInspector;
+  final VoidCallback onOpenInspector;
 
   @override
   Widget build(BuildContext context) {
     final spec = findComponentById(controller.selectedRouteId);
+    final hPad = isNarrow ? 16.0 : 32.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -405,19 +471,28 @@ class _CenterWorkbench extends StatelessWidget {
           controller: controller,
           spec: spec,
           isNarrow: isNarrow,
-          isMedium: isMedium,
+          horizontalPadding: hPad,
           onOpenDrawer: onOpenDrawer,
-          onOpenMediumInspector: onOpenMediumInspector,
+          onOpenInspector: onOpenInspector,
         ),
-        const SizedBox(height: 12),
         Expanded(
-          child: spec == null
-              ? OverviewShowcase(controller: controller)
-              : _ComponentWorkbenchBody(
-                  controller: controller,
-                  spec: spec,
-                  isNarrow: isNarrow,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: spec == null ? 980 : 860,
                 ),
+                child: spec == null
+                    ? OverviewShowcase(controller: controller)
+                    : _ComponentShowcaseFrame(
+                        controller: controller,
+                        spec: spec,
+                        isNarrow: isNarrow,
+                      ),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -429,140 +504,215 @@ class _TopUtilityBar extends StatelessWidget {
     required this.controller,
     required this.spec,
     required this.isNarrow,
-    required this.isMedium,
+    required this.horizontalPadding,
     required this.onOpenDrawer,
-    required this.onOpenMediumInspector,
+    required this.onOpenInspector,
   });
 
   final GalleryController controller;
   final ComponentSpec? spec;
   final bool isNarrow;
-  final bool isMedium;
+  final double horizontalPadding;
   final VoidCallback onOpenDrawer;
-  final VoidCallback onOpenMediumInspector;
+  final VoidCallback onOpenInspector;
 
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
     final isDark = controller.themeMode == ThemeMode.dark;
+    final borderColor =
+        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final surfaceBg =
+        isDark ? const Color(0xFF0D0E10) : const Color(0xFFFFFFFF);
+    final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
 
-    return GlassSurface(
-      tier: GlassMaterialTier.regular,
-      borderRadius: GlassRadii.mdRadius,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (isNarrow)
-                GlassButton(
-                  size: GlassControlSize.sm,
-                  variant: GlassButtonVariant.subtle,
-                  semanticLabel: 'Open component navigation',
-                  onPressed: onOpenDrawer,
-                  child: const Icon(Icons.menu_rounded, size: 18),
-                ),
-              if (spec != null)
-                GlassButton(
-                  size: GlassControlSize.sm,
-                  variant: GlassButtonVariant.subtle,
-                  semanticLabel: 'Back to overview',
-                  onPressed: () => controller.selectRoute(null),
-                  child: const Icon(Icons.grid_view_rounded, size: 16),
-                ),
-              Text(
-                spec?.name ?? 'Showcase',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: borderColor)),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: 12,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: spec == null ? 980 : 860),
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (isNarrow)
+                    _QuietPillButton(
+                      semanticLabel: 'Open component navigation',
+                      bgColor: surfaceBg,
+                      borderColor: borderColor,
+                      fgColor: theme.primaryInk,
+                      icon: Icons.menu_rounded,
+                      onTap: onOpenDrawer,
+                    ),
+                  if (spec != null)
+                    _QuietPillButton(
+                      semanticLabel: 'Back to overview',
+                      bgColor: surfaceBg,
+                      borderColor: borderColor,
+                      fgColor: theme.primaryInk,
+                      icon: Icons.grid_view_rounded,
+                      onTap: () => controller.selectRoute(null),
+                    ),
+                  Text(
+                    spec?.name ?? 'Showcase',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.25,
+                    ),
+                  ),
+                  if (spec != null && !isNarrow)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: mutedBg,
+                        borderRadius: GlassRadii.pillRadius,
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Text(
+                        spec!.category.label,
+                        style: TextStyle(
+                          color: theme.secondaryInk,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              if (spec != null && !isNarrow)
-                GlassBadge(
-                  label: spec!.verb.toUpperCase(),
-                  tone: GlassTone.accent,
-                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (controller.backdrop != GalleryBackdropKind.studioNeutral)
+                    _QuietPillButton(
+                      semanticLabel: 'Reset backdrop to Studio Neutral',
+                      bgColor: mutedBg,
+                      borderColor: borderColor,
+                      fgColor: theme.secondaryInk,
+                      icon: Icons.wallpaper_rounded,
+                      label: controller.backdrop.shortLabel,
+                      onTap: () => controller.setBackdrop(
+                        GalleryBackdropKind.studioNeutral,
+                      ),
+                    ),
+                  _QuietPillButton(
+                    semanticLabel:
+                        isDark ? 'Switch to light theme' : 'Switch to dark theme',
+                    bgColor: surfaceBg,
+                    borderColor: borderColor,
+                    fgColor: theme.primaryInk,
+                    icon: isDark
+                        ? Icons.nights_stay_rounded
+                        : Icons.wb_sunny_rounded,
+                    label: isDark ? 'Dark' : 'Light',
+                    onTap: controller.toggleTheme,
+                  ),
+                  _QuietPillButton(
+                    semanticLabel: 'Open inspector controls',
+                    bgColor: surfaceBg,
+                    borderColor: borderColor,
+                    fgColor: theme.primaryInk,
+                    icon: Icons.tune_rounded,
+                    label: isNarrow ? null : 'Inspector',
+                    onTap: onOpenInspector,
+                  ),
+                ],
+              ),
             ],
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (!isNarrow)
-                GlassSegmentedTabs(
-                  size: GlassControlSize.sm,
-                  selectedIndex: controller.backdrop.index,
-                  onChanged: (idx) =>
-                      controller.setBackdrop(GalleryBackdropKind.values[idx]),
-                  tabs: [
-                    for (final kind in GalleryBackdropKind.values)
-                      GlassTabItem(label: kind.shortLabel),
-                  ],
-                )
-              else
-                GlassButton(
-                  size: GlassControlSize.sm,
-                  variant: GlassButtonVariant.subtle,
-                  leading: const Icon(Icons.wallpaper_rounded, size: 16),
-                  onPressed: () {
-                    final next =
-                        (controller.backdrop.index + 1) %
-                        GalleryBackdropKind.values.length;
-                    controller.setBackdrop(GalleryBackdropKind.values[next]);
-                  },
-                  child: Text(controller.backdrop.shortLabel),
-                ),
-              GlassButton(
-                size: GlassControlSize.sm,
-                variant: GlassButtonVariant.subtle,
-                semanticLabel: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-                leading: Icon(
-                  isDark ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
-                  size: 16,
-                ),
-                onPressed: controller.toggleTheme,
-                child: Text(isDark ? 'Dark' : 'Light'),
-              ),
-              GlassButton(
-                size: GlassControlSize.sm,
-                variant: controller.reducedMotion
-                    ? GlassButtonVariant.tinted
-                    : GlassButtonVariant.subtle,
-                semanticLabel: 'Toggle reduced motion',
-                leading: const Icon(Icons.motion_photos_paused_rounded, size: 16),
-                onPressed: () =>
-                    controller.setReducedMotion(!controller.reducedMotion),
-                child: Text(isNarrow ? 'Motion' : (controller.reducedMotion ? 'Reduced' : 'Motion')),
-              ),
-              if (isMedium && spec != null)
-                GlassButton(
-                  size: GlassControlSize.sm,
-                  variant: GlassButtonVariant.tinted,
-                  leading: const Icon(Icons.tune_rounded, size: 16),
-                  onPressed: onOpenMediumInspector,
-                  child: const Text('Inspect'),
-                ),
-            ],
-          ),
-        ],
+        ),
+        ),
       ),
     );
   }
 }
 
-class _ComponentWorkbenchBody extends StatelessWidget {
-  const _ComponentWorkbenchBody({
+class _QuietPillButton extends StatelessWidget {
+  const _QuietPillButton({
+    required this.bgColor,
+    required this.borderColor,
+    required this.fgColor,
+    required this.icon,
+    required this.onTap,
+    this.label,
+    this.semanticLabel,
+  });
+
+  final Color bgColor;
+  final Color borderColor;
+  final Color fgColor;
+  final IconData icon;
+  final String? label;
+  final String? semanticLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel ?? label,
+      child: InkWell(
+        borderRadius: GlassRadii.pillRadius,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36, minWidth: 36),
+          padding: EdgeInsets.symmetric(
+            horizontal: label == null ? 9 : 12,
+            vertical: 7,
+          ),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: GlassRadii.pillRadius,
+            border: Border.all(color: borderColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: fgColor),
+              if (label != null) ...[
+                const SizedBox(width: 6),
+                Text(
+                  label!,
+                  style: TextStyle(
+                    color: fgColor,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ComponentShowcaseFrame extends StatelessWidget {
+  const _ComponentShowcaseFrame({
     required this.controller,
     required this.spec,
     required this.isNarrow,
@@ -575,138 +725,168 @@ class _ComponentWorkbenchBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
+    final isDark = theme.isDark;
+    final isNeutral = controller.backdrop == GalleryBackdropKind.studioNeutral;
+    final borderColor =
+        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final frameBg = isNeutral
+        ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
+        : (isDark ? const Color(0xB808090A) : const Color(0xB8FBFBFC));
+    final stageBg = isNeutral
+        ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
+        : Colors.transparent;
+    final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
+    final activePillBg =
+        isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFFFFF);
     final code = spec.buildSnippet(controller.inspector);
-
-    final stageCard = Container(
-      constraints: BoxConstraints(
-        minHeight: isNarrow ? 250 : 280,
-        maxHeight: isNarrow ? 340 : 400,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: GlassRadii.lgRadius,
-        border: Border.all(
-          color: Colors.white.withValues(alpha: theme.isDark ? 0.18 : 0.45),
-        ),
-        color: Colors.white.withValues(alpha: theme.isDark ? 0.04 : 0.08),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 14,
-            top: 12,
-            child: IgnorePointer(
-              child: Text(
-                'LIVE INTERACTIVE STAGE · ${controller.backdrop.label.toUpperCase()}',
-                style: TextStyle(
-                  color: theme.isDark
-                      ? Colors.white.withValues(alpha: 0.72)
-                      : const Color(0xFF122321).withValues(alpha: 0.78),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 34, 12, 12),
-            child: spec.buildLivePreview(context, controller),
-          ),
-        ],
-      ),
-    );
-
-    if (isNarrow) {
-      return ListView(
-        children: [
-          stageCard,
-          const SizedBox(height: 12),
-          GlassSurface(
-            tier: GlassMaterialTier.prominent,
-            borderRadius: GlassRadii.lgRadius,
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                GlassSegmentedTabs(
-                  size: GlassControlSize.sm,
-                  expanded: true,
-                  selectedIndex: controller.narrowPanelTab,
-                  onChanged: controller.setNarrowPanelTab,
-                  tabs: const [
-                    GlassTabItem(label: 'Controls'),
-                    GlassTabItem(label: 'States'),
-                    GlassTabItem(label: 'Dart Code'),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                switch (controller.narrowPanelTab) {
-                  0 => _InspectorBody(controller: controller, spec: spec),
-                  1 => spec.buildStatesMatrix(context, controller),
-                  _ => DartCodePanel(code: code),
-                },
-              ],
-            ),
-          ),
-        ],
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 6, child: stageCard),
-        const SizedBox(height: 12),
-        Expanded(
-          flex: 5,
-          child: GlassSurface(
-            tier: GlassMaterialTier.prominent,
-            borderRadius: GlassRadii.lgRadius,
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+        Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                spec.name,
+                style: TextStyle(
+                  color: theme.primaryInk,
+                  fontSize: isNarrow ? 24 : 30,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.7,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                spec.summary,
+                style: TextStyle(
+                  color: theme.secondaryInk,
+                  fontSize: 15,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: frameBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderColor),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Lightweight hairline top bar: Preview | States | Code
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: borderColor)),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    GlassSegmentedTabs(
-                      size: GlassControlSize.sm,
-                      selectedIndex: controller.bottomDockTab,
-                      onChanged: controller.setBottomDockTab,
-                      tabs: const [
-                        GlassTabItem(
-                          label: 'States',
-                          icon: Icons.grid_on_rounded,
-                        ),
-                        GlassTabItem(
-                          label: 'Dart Code',
-                          icon: Icons.code_rounded,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        spec.summary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: theme.secondaryInk,
-                          fontSize: 12.5,
-                        ),
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: mutedBg,
+                        borderRadius: BorderRadius.circular(10),
                       ),
+                      child: Wrap(
+                        spacing: 2,
+                        runSpacing: 2,
+                        children: [
+                          for (final (idx, label) in const [
+                            (0, 'Preview'),
+                            (1, 'States'),
+                            (2, 'Code'),
+                          ])
+                            _FrameTabButton(
+                              label: label,
+                              selected: controller.workbenchTab == idx,
+                              activeBg: activePillBg,
+                              borderColor: borderColor,
+                              onTap: () => controller.setWorkbenchTab(idx),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (spec.id == 'slide-to-confirm' &&
+                            controller.workbenchTab == 0) ...[
+                          _QuietPillButton(
+                            semanticLabel: 'Reset slider',
+                            bgColor: activePillBg,
+                            borderColor: borderColor,
+                            fgColor: theme.primaryInk,
+                            icon: Icons.refresh_rounded,
+                            label: 'Reset',
+                            onTap: controller.slideController.reset,
+                          ),
+                          if (!isNarrow) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              '${controller.inspector.slideSize.name.toUpperCase()} · ${controller.inspector.slideShowFill ? 'Fill' : 'Bare'}',
+                              style: TextStyle(
+                                color: theme.secondaryInk,
+                                fontSize: 11.5,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ],
+                        ] else if (!isNarrow)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Text(
+                              '${spec.id}.dart',
+                              style: TextStyle(
+                                color: theme.secondaryInk,
+                                fontSize: 11.5,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: controller.bottomDockTab == 0
-                        ? spec.buildStatesMatrix(context, controller)
-                        : DartCodePanel(code: code),
+              ),
+              if (controller.workbenchTab == 0)
+                Container(
+                  color: stageBg,
+                  constraints: BoxConstraints(
+                    minHeight: isNarrow ? 300 : 376,
                   ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isNarrow ? 16 : 36,
+                    vertical: isNarrow ? 24 : 36,
+                  ),
+                  child: Center(
+                    child: spec.buildLivePreview(context, controller),
+                  ),
+                )
+              else if (controller.workbenchTab == 1)
+                Padding(
+                  padding: EdgeInsets.all(isNarrow ? 16 : 24),
+                  child: spec.buildStatesMatrix(context, controller),
+                )
+              else
+                Padding(
+                  padding: EdgeInsets.all(isNarrow ? 12 : 16),
+                  child: DartCodePanel(code: code),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ],
@@ -714,48 +894,44 @@ class _ComponentWorkbenchBody extends StatelessWidget {
   }
 }
 
-class _InspectorPanel extends StatelessWidget {
-  const _InspectorPanel({required this.controller, required this.spec});
+class _FrameTabButton extends StatelessWidget {
+  const _FrameTabButton({
+    required this.label,
+    required this.selected,
+    required this.activeBg,
+    required this.borderColor,
+    required this.onTap,
+  });
 
-  final GalleryController controller;
-  final ComponentSpec spec;
+  final String label;
+  final bool selected;
+  final Color activeBg;
+  final Color borderColor;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
-    return GlassSurface(
-      tier: GlassMaterialTier.regular,
-      borderRadius: GlassRadii.lgRadius,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Text(
-                'Inspector',
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              GlassButton(
-                size: GlassControlSize.sm,
-                variant: GlassButtonVariant.subtle,
-                onPressed: controller.resetInspector,
-                child: const Text('Reset'),
-              ),
-            ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? activeBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected ? borderColor : Colors.transparent,
           ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: SingleChildScrollView(
-              child: _InspectorBody(controller: controller, spec: spec),
-            ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? theme.primaryInk : theme.secondaryInk,
+            fontSize: 12.5,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           ),
-        ],
+        ),
       ),
     );
   }
@@ -770,36 +946,98 @@ class _InspectorBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
-    if (spec == null) {
-      return Text(
-        'Select any component to configure live options.',
-        style: TextStyle(color: theme.secondaryInk, fontSize: 13),
-      );
-    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...spec!.buildInspector(context, controller),
-        const Divider(height: 24),
-        Row(
+        if (spec != null) ...[
+          ...spec!.buildInspector(context, controller),
+          const Divider(height: 24),
+        ] else ...[
+          Text(
+            'Overview Showcase active. Select any component to inspect its specific properties.',
+            style: TextStyle(color: theme.secondaryInk, fontSize: 13),
+          ),
+          const Divider(height: 24),
+        ],
+        Text(
+          'Backdrop Environment',
+          style: TextStyle(
+            color: theme.secondaryInk,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
           children: [
-            Expanded(
-              child: Text(
-                'Reduced Motion',
-                style: TextStyle(
-                  color: theme.primaryInk,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+            for (final kind in GalleryBackdropKind.values)
+              GlassButton(
+                size: GlassControlSize.sm,
+                variant: controller.backdrop == kind
+                    ? GlassButtonVariant.tinted
+                    : GlassButtonVariant.subtle,
+                onPressed: () => controller.setBackdrop(kind),
+                child: Text(kind.shortLabel),
               ),
-            ),
-            GlassSwitch(
-              value: controller.reducedMotion,
-              onChanged: controller.setReducedMotion,
-            ),
           ],
+        ),
+        const SizedBox(height: 16),
+        InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => controller.setReducedMotion(!controller.reducedMotion),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Reduced Motion',
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                GlassSwitch(
+                  value: controller.reducedMotion,
+                  semanticLabel: 'Reduced Motion',
+                  onChanged: controller.setReducedMotion,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => controller.setHighContrast(!controller.highContrast),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'High Contrast',
+                    style: TextStyle(
+                      color: theme.primaryInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                GlassSwitch(
+                  value: controller.highContrast,
+                  semanticLabel: 'High Contrast',
+                  onChanged: controller.setHighContrast,
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

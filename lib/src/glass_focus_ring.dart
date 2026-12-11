@@ -12,6 +12,7 @@ class GlassFocusRing extends StatelessWidget {
     required this.borderRadius,
     required this.child,
     this.ringColor,
+    this.borderWidth = 2,
     this.padding = const EdgeInsets.all(2),
   });
 
@@ -19,6 +20,7 @@ class GlassFocusRing extends StatelessWidget {
   final BorderRadiusGeometry borderRadius;
   final Widget child;
   final Color? ringColor;
+  final double borderWidth;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -42,7 +44,7 @@ class GlassFocusRing extends StatelessWidget {
           color: showRing
               ? (ringColor ?? theme.focusRingColor)
               : Colors.transparent,
-          width: 2,
+          width: borderWidth,
         ),
       ),
       child: child,

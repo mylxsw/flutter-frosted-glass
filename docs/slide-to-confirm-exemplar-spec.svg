@@ -25,12 +25,12 @@
     <!-- Warm neighbor rim reflection -->
     <radialGradient id="warmBleed" cx="50%" cy="4%" r="58%">
       <stop offset="0%" stop-color="#FF6B26" stop-opacity="0.62"/>
-      <stop offset="45%" stop-color="#F25C19" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#F25C19" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#FF6B00" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF6B00" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="warmRimStroke" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FF7A38" stop-opacity="0.92"/>
-      <stop offset="35%" stop-color="#F25C19" stop-opacity="0.22"/>
+      <stop offset="35%" stop-color="#FF6B00" stop-opacity="0.22"/>
       <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.55"/>
     </linearGradient>
@@ -65,7 +65,7 @@
       <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.14"/>
     </filter>
     <filter id="pillWarmShadow" x="-15%" y="-20%" width="130%" height="160%">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#F25C19" flood-opacity="0.28"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#FF6B00" flood-opacity="0.28"/>
     </filter>
     <filter id="confirmGlow" x="-40%" y="-40%" width="180%" height="180%">
       <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#2EC27E" flood-opacity="0.34"/>
@@ -85,9 +85,9 @@
 
   <!-- DARK CONTEXTUAL PLINTH -->
   <g transform="translate(40, 94)">
-    <rect width="588" height="330" rx="20" fill="#111214" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+    <rect width="588" height="330" rx="20" fill="#121315" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
     <!-- Quiet Preview Bar -->
-    <rect x="0" y="0" width="588" height="44" rx="20" fill="#111214"/>
+    <rect x="0" y="0" width="588" height="44" rx="20" fill="#121315"/>
     <line x1="0" y1="44" x2="588" y2="44" stroke="#FFFFFF" stroke-opacity="0.07"/>
     <rect x="14" y="10" width="66" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.10"/>
     <text x="47" y="26" text-anchor="middle" fill="#F5F6F8" font-size="11.5" font-weight="600">Preview</text>
@@ -102,7 +102,7 @@
 
     <!-- Right Action Stack (288px wide) -->
     <!-- Neighbor Warm Pill -->
-    <rect x="266" y="92" width="288" height="86" rx="43" fill="#F25C19" filter="url(#pillWarmShadow)"/>
+    <rect x="266" y="92" width="288" height="86" rx="43" fill="#FF6B00" filter="url(#pillWarmShadow)"/>
     <text x="410" y="142" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="600">Pause</text>
 
     <!-- GlassSlideToConfirm (xl: 288 x 92) — IDLE -->
@@ -124,7 +124,7 @@
 
   <!-- LIGHT CONTEXTUAL PLINTH -->
   <g transform="translate(652, 94)">
-    <rect width="588" height="330" rx="20" fill="#ECEEF1" stroke="#0F172A" stroke-opacity="0.10" stroke-width="1"/>
+    <rect width="588" height="330" rx="20" fill="#ECECEE" stroke="#0F172A" stroke-opacity="0.10" stroke-width="1"/>
     <rect x="0" y="0" width="588" height="44" rx="20" fill="#FBFBFC"/>
     <rect x="0" y="24" width="588" height="20" fill="#FBFBFC"/>
     <line x1="0" y1="44" x2="588" y2="44" stroke="#0F172A" stroke-opacity="0.08"/>
@@ -140,7 +140,7 @@
     <text x="42" y="246" fill="#64748B" font-size="12.5" font-weight="500">142 kW · 11 min left</text>
 
     <!-- Neighbor Warm Pill -->
-    <rect x="266" y="92" width="288" height="86" rx="43" fill="#F25C19" filter="url(#pillWarmShadow)"/>
+    <rect x="266" y="92" width="288" height="86" rx="43" fill="#FF6B00" filter="url(#pillWarmShadow)"/>
     <text x="410" y="142" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="600">Pause</text>
 
     <!-- GlassSlideToConfirm (xl: 288 x 92) — IDLE LIGHT -->
@@ -165,7 +165,7 @@
 
   <!-- State 1: MID-DRAG BARE TRACK + MEMBRANE BULGE + WARM RIM BLEED -->
   <g transform="translate(40, 476)">
-    <rect width="384" height="202" rx="16" fill="#111214" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <rect width="384" height="202" rx="16" fill="#121315" stroke="#FFFFFF" stroke-opacity="0.08"/>
     <text x="18" y="26" fill="#FF8A4C" font-size="11.5" font-weight="700" letter-spacing="0.5">1. MID-DRAG · CLEAR GLASS + WARM RIM + BULGE</text>
     <!-- Bulged track path (Gaussian bell around cx=178) -->
     <g transform="translate(48, 66)">
@@ -181,20 +181,20 @@
         <path d="M43 37 L54 48 L43 59" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </g>
-    <text x="18" y="186" fill="#8E95A0" font-size="11">BackdropFilter (σ≈2.6) blurs label · top bevel catches warm #F25C19</text>
+    <text x="18" y="186" fill="#8E95A0" font-size="11">BackdropFilter (σ≈2.6) blurs label · top bevel catches warm #FF6B00</text>
   </g>
 
   <!-- State 2: TRAILING FILL + CONCAVE NECK BRIDGE -->
   <g transform="translate(448, 476)">
-    <rect width="384" height="202" rx="16" fill="#111214" stroke="#FFFFFF" stroke-opacity="0.08"/>
-    <text x="18" y="26" fill="#4EC4B6" font-size="11.5" font-weight="700" letter-spacing="0.5">2. TRAILING FILL · LAG (~90ms) + PINCHED NECK</text>
+    <rect width="384" height="202" rx="16" fill="#121315" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="18" y="26" fill="#3291FF" font-size="11.5" font-weight="700" letter-spacing="0.5">2. TRAILING FILL · LAG (~90ms) + PINCHED NECK</text>
     <g transform="translate(48, 66)">
       <!-- Bulged recessed track -->
       <path d="M46,8 L120,8 C154,8 176,1 196,1 C216,1 232,8 242,8 A46,46 0 0 1 242,100 C232,100 216,107 196,107 C176,107 154,100 120,100 L46,100 A46,46 0 0 1 46,8 Z"
             fill="#FFFFFF" fill-opacity="0.11"/>
       <!-- Lagging Fill Pill + Concave Neck Pinch connecting tail (x=136) to thumb (x=196) -->
       <path d="M46,12 L134,12 C158,24 170,24 196,10 A42,42 0 0 1 196,98 C170,84 158,84 134,96 L46,96 A42,42 0 0 1 46,12 Z"
-            fill="#2DC2B2"/>
+            fill="#3291FF"/>
       <text x="116" y="60" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="600">Slide to</text>
       <!-- Clear Frosted Thumb ahead of lagging tail -->
       <g transform="translate(152, 7)" filter="url(#thumbShadowDark)">
@@ -209,7 +209,7 @@
 
   <!-- State 3: CONTRACTED CONFIRMED RING + MORPHED CHECK -->
   <g transform="translate(856, 476)">
-    <rect width="384" height="202" rx="16" fill="#111214" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <rect width="384" height="202" rx="16" fill="#121315" stroke="#FFFFFF" stroke-opacity="0.08"/>
     <text x="18" y="26" fill="#39D48F" font-size="11.5" font-weight="700" letter-spacing="0.5">3. CONFIRMED · RETRACTED RING + CHECK MORPH</text>
     <g transform="translate(48, 66)">
       <!-- Status label emerges cleanly to the left of the retracted ring -->
@@ -230,7 +230,7 @@
   <!-- ROW 3: 6-LAYER PURE-FLUTTER THUMB ANATOMY & ARCHITECTURE SUMMARY       -->
   <!-- ====================================================================== -->
   <g transform="translate(40, 700)">
-    <rect width="1200" height="172" rx="16" fill="#111214" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <rect width="1200" height="172" rx="16" fill="#121315" stroke="#FFFFFF" stroke-opacity="0.08"/>
     <text x="24" y="30" fill="#F5F6F8" font-size="14" font-weight="700">6-Layer Pure-Flutter Portable Thumb Optical Stack (Zero GLSL Shaders · 6-Platform Safe)</text>
 
     <!-- 6 layer cards -->
@@ -256,7 +256,7 @@
       <text x="12" y="80" fill="#8E95A0" font-size="10.5">clear center + dense edge</text>
     </g>
     <g transform="translate(606, 48)">
-      <rect width="182" height="104" rx="10" fill="#181A1E" stroke="#F25C19" stroke-opacity="0.35"/>
+      <rect width="182" height="104" rx="10" fill="#181A1E" stroke="#FF6B00" stroke-opacity="0.35"/>
       <text x="12" y="24" fill="#FF8A4C" font-size="11" font-weight="700">LAYER 4 · RIM BLEED</text>
       <text x="12" y="46" fill="#E5E9F0" font-size="11.5">SweepGradient crescent</text>
       <text x="12" y="64" fill="#8E95A0" font-size="10.5">Directional warm neighbor</text>

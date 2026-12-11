@@ -15,11 +15,13 @@ class GalleryApp extends StatefulWidget {
     this.initialThemeMode = ThemeMode.light,
     this.initialBackdrop = GalleryBackdropKind.studioNeutral,
     this.initialRouteId,
+    this.textScaleOverride,
   });
 
   final ThemeMode initialThemeMode;
   final GalleryBackdropKind initialBackdrop;
   final String? initialRouteId;
+  final double? textScaleOverride;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -58,6 +60,23 @@ class _GalleryAppState extends State<GalleryApp> {
           highContrast: _controller.highContrast,
         );
 
+        final queryScale = double.tryParse(
+          Uri.base.queryParameters['textScale'] ?? '',
+        );
+        final effectiveScale = widget.textScaleOverride ?? queryScale;
+
+        Widget home = GalleryShell(controller: _controller);
+        if (effectiveScale != null && effectiveScale > 0) {
+          home = Builder(
+            builder: (ctx) => MediaQuery(
+              data: MediaQuery.of(ctx).copyWith(
+                textScaler: TextScaler.linear(effectiveScale),
+              ),
+              child: GalleryShell(controller: _controller),
+            ),
+          );
+        }
+
         return MaterialApp(
           title: 'Frosted Glass Gallery',
           debugShowCheckedModeBanner: false,
@@ -76,7 +95,7 @@ class _GalleryAppState extends State<GalleryApp> {
             brightness: Brightness.dark,
             extensions: [darkGlass],
           ),
-          home: GalleryShell(controller: _controller),
+          home: home,
         );
       },
     );

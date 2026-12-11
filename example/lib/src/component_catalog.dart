@@ -666,7 +666,7 @@ GlassSlideToConfirm(
   size: GlassSlideSize.${s.slideSize.name},
   showFill: ${s.slideShowFill},
   shimmer: ${s.slideShimmer},
-  ${s.slideAmbientTint ? 'ambientTintColor: const Color(0xFFF25C19),' : '// ambientTintColor: null,'}
+  ${s.slideAmbientTint ? 'ambientTintColor: const Color(0xFFFF6B00),' : '// ambientTintColor: null,'}
   label: '${s.slideShowFill ? 'Slide to release' : 'Slide to unplug'}',
   confirmingLabel: 'Unlocking',
   confirmedLabel: 'Unplugged',
@@ -1540,11 +1540,23 @@ GlassBadge(
                   onPressed: () {},
                   child: const Text('Keep'),
                 ),
-                GlassButton(
-                  size: GlassControlSize.sm,
-                  variant: GlassButtonVariant.tinted,
-                  onPressed: () {},
-                  child: const Text('Revoke'),
+                GlassTheme(
+                  data: GlassTheme.of(context).copyWith(
+                    tinted: GlassTheme.of(context).tinted.copyWith(
+                      fillColor: GlassTheme.of(context).isDark
+                          ? const Color(0xFFFF4245)
+                          : const Color(0xFFFF383C),
+                    ),
+                    accentHover: GlassTheme.of(context).isDark
+                        ? const Color(0xFFFF5C5F)
+                        : const Color(0xFFE63034),
+                  ),
+                  child: GlassButton(
+                    size: GlassControlSize.sm,
+                    variant: GlassButtonVariant.tinted,
+                    onPressed: () {},
+                    child: const Text('Revoke'),
+                  ),
                 ),
               ],
             ),
@@ -2295,8 +2307,8 @@ class _ButtonDemo extends StatelessWidget {
           children: [
             _SemanticGlassPill(
               label: 'Continue',
-              bg: const Color(0xFF2563EB),
-              fg: Colors.white,
+              bg: theme.accent,
+              fg: theme.onAccent,
               onTap: () => controller.toastController.show(
                 title: 'Continue pressed',
                 tone: GlassTone.accent,
@@ -2313,7 +2325,7 @@ class _ButtonDemo extends StatelessWidget {
             ),
             _SemanticGlassPill(
               label: 'Delete',
-              bg: const Color(0xFFE11D48),
+              bg: isDark ? const Color(0xFFFF4245) : const Color(0xFFFF383C),
               fg: Colors.white,
               onTap: () => controller.toastController.show(
                 title: 'Delete pressed',
@@ -2322,9 +2334,11 @@ class _ButtonDemo extends StatelessWidget {
             ),
             _SemanticGlassPill(
               label: 'Cancel',
-              bg: Colors.white,
-              fg: const Color(0xFF171717),
-              borderColor: const Color(0x24000000),
+              bg: isDark ? const Color(0xFF1F2024) : Colors.white,
+              fg: isDark ? const Color(0xFFF4F4F5) : const Color(0xFF0B0B0C),
+              borderColor: isDark
+                  ? const Color(0x26FFFFFF)
+                  : const Color(0x24000000),
               onTap: () => controller.toastController.show(
                 title: 'Cancelled',
                 tone: GlassTone.neutral,
@@ -2483,7 +2497,7 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
     final (statusText, statusColor, metaLine) = switch (_status) {
       _ChargeStatus.ready => (
         'Ready',
-        const Color(0xFFF25C19),
+        const Color(0xFFFF6B00),
         '142 kW · 11 min left',
       ),
       _ChargeStatus.paused => (
@@ -2493,19 +2507,19 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
       ),
       _ChargeStatus.unlocking => (
         'Unlocking',
-        const Color(0xFFF25C19),
+        const Color(0xFFFF6B00),
         'Releasing connector latch…',
       ),
       _ChargeStatus.released => (
         'Released',
-        isDark ? const Color(0xFF30D158) : const Color(0xFF059669),
+        isDark ? const Color(0xFF4FD6A0) : const Color(0xFF007044),
         'Connector unlocked · Safe to remove',
       ),
     };
 
     final Color pillColor = _paused
         ? const Color(0xFFD97706)
-        : (_pausePressed ? const Color(0xFFDC4D0F) : const Color(0xFFF25C19));
+        : (_pausePressed ? const Color(0xFFE65F00) : const Color(0xFFFF6B00));
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -2639,10 +2653,10 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
                 size: s.slideSize,
                 showFill: s.slideShowFill,
                 shimmer: s.slideShimmer,
-                accentColor: const Color(0xFF3291FF),
+                accentColor: theme.accent,
                 confirmedColor: isDark
-                    ? const Color(0xFF30D158)
-                    : const Color(0xFF059669),
+                    ? const Color(0xFF22C55E)
+                    : const Color(0xFF16A34A),
                 ambientTintColor: s.slideAmbientTint ? pillColor : null,
                 ambientTintAlignment: Alignment.topCenter,
                 label: s.slideShowFill ? 'Slide to release' : 'Slide to unplug',

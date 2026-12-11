@@ -121,15 +121,19 @@ class _GlassActionButtonState extends State<GlassActionButton>
       ),
       GlassActionState.success => (
         widget.successLabel,
-        theme.success.withValues(alpha: theme.isDark ? 0.82 : 0.88),
+        theme.success.withValues(alpha: theme.isDark ? 0.90 : 0.92),
         theme.success,
-        const Color(0xFFFFFFFF),
+        theme.success.computeLuminance() > 0.45
+            ? const Color(0xFF0B0B0C)
+            : const Color(0xFFFFFFFF),
       ),
       GlassActionState.error => (
         widget.errorLabel,
-        theme.danger.withValues(alpha: theme.isDark ? 0.82 : 0.88),
+        theme.danger.withValues(alpha: theme.isDark ? 0.90 : 0.92),
         theme.danger,
-        const Color(0xFFFFF5F5),
+        theme.danger.computeLuminance() > 0.45
+            ? const Color(0xFF0B0B0C)
+            : const Color(0xFFFFFFFF),
       ),
     };
 

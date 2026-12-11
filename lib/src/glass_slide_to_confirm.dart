@@ -900,7 +900,17 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     };
 
     final fillAccent = widget.accentColor ?? theme.accent;
-    final confirmedTint = widget.confirmedColor ?? theme.success;
+    // Use solid-fill contrast greens for the default confirmed disc while still
+    // honoring custom GlassThemeData.success overrides from host themes.
+    final bool hasDefaultSuccess =
+        theme.success == const Color(0xFF007044) ||
+        theme.success == const Color(0xFF4FD6A0);
+    final Color defaultSolidSuccess = theme.isDark
+        ? const Color(0xFF22C55E)
+        : const Color(0xFF16A34A);
+    final confirmedTint =
+        widget.confirmedColor ??
+        (hasDefaultSuccess ? defaultSolidSuccess : theme.success);
 
     final shortcuts = <ShortcutActivator, Intent>{
       const SingleActivator(LogicalKeyboardKey.enter): const ActivateIntent(),
@@ -1108,22 +1118,22 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
               .clamp(-height * 0.06, height * 0.09);
     final double bulgeReach = 1.35 * thumbR;
 
-    // Track colors from §3.2.
+    // Track colors from §1.4 (flat borderless recessed neutral: black 6% / white 10%).
     final Color trackBedBase = hc
-        ? (isDark ? const Color(0x29FFFFFF) : const Color(0x1F000000))
-        : (isDark ? const Color(0x1CFFFFFF) : const Color(0x12000000));
+        ? (isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000))
+        : (isDark ? const Color(0x1AFFFFFF) : const Color(0x0F000000));
     final double trackOpacity =
         (widget.enabled ? 1.0 : 0.55) * (1.0 - dissolve);
     final Color? trackHcBorder = hc
         ? theme.primaryInk.withValues(alpha: 0.65 * (1.0 - dissolve))
         : null;
 
-    // Label colors & typography.
+    // Label colors & typography (§1.2 --faint tokens).
     final Color dimLabelColor = _hasError && widget.errorLabel != null
         ? theme.danger
         : (hc || !widget.enabled)
         ? (widget.enabled ? theme.primaryInk : theme.disabledInk)
-        : (isDark ? const Color(0xFF72767F) : const Color(0xFF8C929C));
+        : (isDark ? const Color(0xFF7C7D85) : const Color(0xFF6E6E75));
     final Color shimmerPeakColor = isDark
         ? const Color(0xFFFFFFFF)
         : const Color(0xFF0B0B0C);

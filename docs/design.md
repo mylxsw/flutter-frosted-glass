@@ -1,5 +1,11 @@
 # Flutter Frosted Glass — Design & Gallery Specification
 
+> [!IMPORTANT]
+> **Visual & Interaction Direction Correction (Exemplar-First):**  
+> Following direct side-by-side critique against the live reference, the visual craft, motion choreography, and gallery chrome hierarchy are being corrected first through a runnable **`GlassSlideToConfirm` exemplar**.  
+> **Authoritative Exemplar Spec:** [`docs/slide-to-confirm-exemplar-design.md`](./slide-to-confirm-exemplar-design.md) ([Visual Sheet](./slide-to-confirm-exemplar-spec.svg)).  
+> Where that exemplar spec differs from sections below (de-glassing shell chrome, demoting Inspector to a secondary drawer, recessed track + 6-layer frosted-glass thumb, membrane bulge, lagging fill neck, contracted confirmation ring), the exemplar spec supersedes this document for `GlassSlideToConfirm` and the gallery shell framing. Do not expand the redesign to the other 15 components until the exemplar passes side-by-side verification.
+
 > **Owner:** Gemini 4 Neon (Design Lead)  
 > **Handoff Target:** Gemini 4 Hydrogen (Implementation & Verification)  
 > **Scope:** `frosted_glass` reusable Flutter package + `frosted_glass_gallery` interactive 6-platform gallery app  

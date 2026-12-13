@@ -41,6 +41,40 @@ void main() {
     }
   }
 
+  testWidgets(
+    'Surface samples without rim or sigma and falls back without a usable scene',
+    (tester) async {
+      const surface = GlassSurface(
+        showSpecularRim: false,
+        child: SizedBox.square(dimension: 64),
+      );
+      await tester.pumpWidget(stage(surface));
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.byType(LiquidLens), findsOneWidget);
+      await tester.pumpWidget(
+        stage(
+          const GlassSurface(
+            blurSigma: 0,
+            child: SizedBox.square(dimension: 64),
+          ),
+        ),
+      );
+      expect(find.byType(LiquidLens), findsOneWidget);
+      await tester.pumpWidget(
+        stage(
+          const MediaQuery(
+            data: MediaQueryData(highContrast: true),
+            child: surface,
+          ),
+        ),
+      );
+      expect(find.byType(LiquidLens), findsNothing);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      await tester.pumpWidget(const MaterialApp(home: surface));
+      expect(find.byType(BackdropFilter), findsOneWidget);
+    },
+  );
+
   testWidgets('GlassSegmentedTabs scrub and keyboard move the sampled lens', (
     tester,
   ) async {
@@ -65,7 +99,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final lens = find.byType(LiquidLens);
+    final lens = find.byWidgetPredicate(
+      (w) => w is LiquidLens && w.light.shell == 0,
+    );
     final start = tester.getCenter(lens);
     final drag = await tester.startGesture(start);
     await drag.moveBy(const Offset(38, 0));
@@ -94,7 +130,9 @@ void main() {
         ),
       ),
     );
-    final lens = find.byType(LiquidLens);
+    final lens = find.byWidgetPredicate(
+      (w) => w is LiquidLens && w.light.shell == 0,
+    );
     final tap = await tester.startGesture(tester.getCenter(lens));
     await frames(tester, 24);
     expect(tester.widget<LiquidLens>(lens).light.press, 1);
@@ -161,7 +199,9 @@ void main() {
       child: GlassButton(onPressed: () => hits++, child: const Text('Play')),
     );
     await tester.pumpWidget(stage(button));
-    final lens = find.byType(LiquidLens);
+    final lens = find.byWidgetPredicate(
+      (w) => w is LiquidLens && w.light.shell == 0,
+    );
     final start = tester.getCenter(lens);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
@@ -216,7 +256,9 @@ void main() {
         ),
       );
       await tester.pumpWidget(stage(slide));
-      final lens = find.byType(LiquidLens);
+      final lens = find.byWidgetPredicate(
+        (w) => w is LiquidLens && w.light.shell == 0,
+      );
       expect(tester.getSize(lens), const Size.square(88));
       final origin = tester.getCenter(lens);
       final drag = await tester.startGesture(origin);

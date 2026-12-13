@@ -329,7 +329,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                 ),
                 decoration: BoxDecoration(
                   color: lens
-                      ? bgColor.withValues(alpha: theme.isDark ? .16 : .50)
+                      ? bgColor.withValues(alpha: theme.isDark ? .13 : .16)
                       : bgColor,
                   borderRadius: segmentRadius,
                   boxShadow: item.selected && active

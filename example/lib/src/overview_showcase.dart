@@ -115,7 +115,7 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 500),
                           child: Text(
-                            '16 pure-Flutter components built on bounded BackdropFilter across 6 platforms.',
+                            '16 Flutter components with liquid glass and a frosted fallback.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: theme.secondaryInk,
@@ -156,7 +156,7 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 480),
                                 child: Text(
-                                  '16 pure-Flutter components built on bounded BackdropFilter across 6 platforms.',
+                                  '16 Flutter components with liquid glass and a frosted fallback.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: theme.primaryInk.withValues(alpha: 0.78),

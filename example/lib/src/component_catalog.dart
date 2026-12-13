@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 import 'gallery_state.dart';
@@ -37,6 +38,11 @@ class ComponentSpec {
   final String Function(InspectorState state) buildSnippet;
 }
 
+bool _usesLiquid(BuildContext context, GalleryController controller) =>
+    LiquidBackdrop.present(context) &&
+    controller.refraction &&
+    !GlassTheme.of(context).highContrast;
+
 /// All 16 public visual components exported by `package:frosted_glass`.
 final List<ComponentSpec> kComponentCatalog = [
   // 1. GlassSurface
@@ -44,9 +50,9 @@ final List<ComponentSpec> kComponentCatalog = [
     id: 'surface',
     name: 'GlassSurface',
     category: ComponentCategory.surfaces,
-    verb: 'Frost',
+    verb: 'Lens',
     summary:
-        'Bounded backdrop blur container with top specular rim and sharp foreground child.',
+        'Drag the glass to see the lines bend beneath the text.',
     buildLivePreview: (context, controller) =>
         _DraggableSurfaceStage(controller: controller, isCard: false),
     buildStatesMatrix: (context, controller) => _StateGrid(
@@ -63,7 +69,7 @@ final List<ComponentSpec> kComponentCatalog = [
               child: Text(
                 '${tier.name} tier',
                 style: TextStyle(
-                  color: tier == GlassMaterialTier.tinted
+                  color: tier == GlassMaterialTier.tinted && !_usesLiquid(context, controller)
                       ? GlassTheme.of(context).onAccent
                       : GlassTheme.of(context).primaryInk,
                   fontWeight: FontWeight.w600,
@@ -72,7 +78,7 @@ final List<ComponentSpec> kComponentCatalog = [
             ),
           ),
         _StateSpecimen(
-          label: 'BLUR = 0',
+          label: 'FALLBACK BLUR = 0',
           child: GlassSurface(
             blurSigma: 0,
             useBackdropGroup: false,
@@ -106,15 +112,16 @@ final List<ComponentSpec> kComponentCatalog = [
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSurface(
   tier: GlassMaterialTier.${s.tier.name},
-  blurSigma: ${s.blurSigma.round()},
+  blurSigma: ${s.blurSigma.round()}, // Frosted fallback only
   borderRadius: BorderRadius.circular(${s.borderRadius.round()}),
   showSpecularRim: ${s.showSpecularRim},
   padding: const EdgeInsets.all(20),
-  child: const Text('Bounded Frosted Pane'),
+  child: const Text('Glass pane'),
 )''',
   ),
 
@@ -125,7 +132,7 @@ GlassSurface(
     category: ComponentCategory.surfaces,
     verb: 'Hold',
     summary:
-        'Structured frosted card with header/footer slots, hover sheen, and spring lift.',
+        'Structured glass card with header/footer slots, hover sheen, and spring lift.',
     buildLivePreview: (context, controller) =>
         _DraggableSurfaceStage(controller: controller, isCard: true),
     buildStatesMatrix: (context, controller) => _StateGrid(
@@ -197,18 +204,19 @@ GlassSurface(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassCard(
   tier: GlassMaterialTier.${s.tier.name},
-  blurSigma: ${s.blurSigma.round()},
+  blurSigma: ${s.blurSigma.round()}, // Frosted fallback only
   borderRadius: BorderRadius.circular(${s.borderRadius.round()}),
   selected: ${s.selected},
   enabled: ${!s.disabled},
   header: const Text('Telemetry'),
   footer: const Text('Updated just now'),
   onTap: ${s.interactive ? '() {}' : 'null'},
-  child: const Text('Sharp ink over bounded backdrop blur.'),
+  child: const Text('Sharp text over glass.'),
 )''',
   ),
 
@@ -219,7 +227,7 @@ GlassCard(
     category: ComponentCategory.actions,
     verb: 'Press',
     summary:
-        'Tactile frosted button with pointer hover sheen, snappy compression, and full keyboard support.',
+        'Tactile glass button with pointer hover sheen, snappy compression, and full keyboard support.',
     buildLivePreview: (context, controller) =>
         _ButtonDemo(controller: controller),
     buildStatesMatrix: (context, controller) => _StateGrid(
@@ -283,6 +291,7 @@ GlassCard(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassButton(
@@ -361,6 +370,7 @@ GlassButton(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassActionButton(
@@ -457,6 +467,7 @@ GlassActionButton(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassButtonGroup(
@@ -491,7 +502,7 @@ GlassButtonGroup(
     category: ComponentCategory.actions,
     verb: 'Drag',
     summary:
-        'Optical frosted-glass slide track with coupled spring physics, membrane bulge, lagging neck fill, and contracted confirmation ring.',
+        'Optical glass slide track with coupled spring physics, membrane bulge, lagging neck fill, and contracted confirmation ring.',
     buildLivePreview: (context, controller) =>
         _SlideToConfirmDemo(controller: controller),
     buildStatesMatrix: (context, controller) {
@@ -630,6 +641,7 @@ GlassButtonGroup(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSlideToConfirm(
@@ -655,7 +667,7 @@ GlassSlideToConfirm(
     category: ComponentCategory.selection,
     verb: 'Travel',
     summary:
-        'Spring-driven floating frosted lens supporting tap, drag-scrubbing, and keyboard arrows.',
+        'Spring-driven floating glass lens supporting tap, drag-scrubbing, and keyboard arrows.',
     buildLivePreview: (context, controller) =>
         _SegmentedTabsDemo(controller: controller),
     buildStatesMatrix: (context, controller) {
@@ -740,6 +752,7 @@ GlassSlideToConfirm(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSegmentedTabs(
@@ -764,7 +777,7 @@ GlassSegmentedTabs(
     category: ComponentCategory.selection,
     verb: 'Flip',
     summary:
-        'Frosted toggle switch whose glass thumb stretches horizontally mid-travel.',
+        'Glass toggle switch whose glass thumb stretches horizontally mid-travel.',
     buildLivePreview: (context, controller) =>
         _SwitchDemo(controller: controller),
     buildStatesMatrix: (context, controller) {
@@ -825,12 +838,13 @@ GlassSegmentedTabs(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSwitch(
   value: true,
   enabled: ${!s.disabled},
-  ${s.switchWithLabel ? "label: 'Bounded backdrop blur'," : '// label: null,'}
+  ${s.switchWithLabel ? "label: 'Notifications'," : '// label: null,'}
   onChanged: ${s.disabled ? 'null' : '(value) {}'},
 )''',
   ),
@@ -842,7 +856,7 @@ GlassSwitch(
     category: ComponentCategory.selection,
     verb: 'Tick',
     summary:
-        'Frosted cap with custom-drawn animated checkmark, tristate dash, and spring pop.',
+        'Glass cap with custom-drawn animated checkmark, tristate dash, and spring pop.',
     buildLivePreview: (context, controller) =>
         _CheckboxDemo(controller: controller),
     buildStatesMatrix: (context, controller) {
@@ -913,6 +927,7 @@ GlassSwitch(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassCheckbox(
@@ -931,7 +946,7 @@ GlassCheckbox(
     category: ComponentCategory.selection,
     verb: 'Stretch',
     summary:
-        'Anchored prominent frosted dropdown menu with viewport-aware flip and arrow navigation.',
+        'Anchored glass dropdown menu with viewport-aware flip and arrow navigation.',
     buildLivePreview: (context, controller) =>
         _SelectDemo(controller: controller),
     buildStatesMatrix: (context, controller) {
@@ -1034,6 +1049,7 @@ GlassCheckbox(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSelect<String>(
@@ -1057,7 +1073,7 @@ GlassSelect<String>(
     category: ComponentCategory.inputs,
     verb: 'Type',
     summary:
-        'Frosted input well with animated focus rim, morphing clear pill, and damped error shake.',
+        'Glass input well with animated focus rim, morphing clear pill, and damped error shake.',
     buildLivePreview: (context, controller) =>
         _TextFieldDemo(controller: controller),
     buildStatesMatrix: (context, controller) => const _StateGrid(
@@ -1137,6 +1153,7 @@ GlassSelect<String>(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassTextField(
@@ -1158,7 +1175,7 @@ GlassTextField(
     category: ComponentCategory.inputs,
     verb: 'Slide',
     summary:
-        'Frosted slider track with lens-expanding thumb, tabular value bubble, and discrete ticks.',
+        'Glass slider track with lens-expanding thumb, tabular value bubble, and discrete ticks.',
     buildLivePreview: (context, controller) =>
         _SliderDemo(controller: controller),
     buildStatesMatrix: (context, controller) {
@@ -1228,6 +1245,7 @@ GlassTextField(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSlider(
@@ -1248,7 +1266,7 @@ GlassSlider(
     category: ComponentCategory.overlays,
     verb: 'Flow',
     summary:
-        'Compact frosted pill badge with semantic accent tones and optional pulsing status dot.',
+        'Compact glass pill badge with semantic accent tones and optional pulsing status dot.',
     buildLivePreview: (context, controller) {
       final s = controller.inspector;
       final theme = GlassTheme.of(context);
@@ -1266,7 +1284,7 @@ GlassSlider(
                 width: 300,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: isDark
+                  color: LiquidBackdrop.present(context) ? Colors.transparent : isDark
                       ? const Color(0xE00D0E10)
                       : const Color(0xEBFFFFFF),
                   borderRadius: BorderRadius.circular(28),
@@ -1287,7 +1305,7 @@ GlassSlider(
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Optical frosted glass sliders, switches, tabs, and badges across six platforms.',
+                      'Optical glass sliders, switches, tabs, and badges across six platforms.',
                       style: TextStyle(
                         color: theme.secondaryInk,
                         fontSize: 13.5,
@@ -1399,6 +1417,7 @@ GlassSlider(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassBadge(
@@ -1418,35 +1437,36 @@ GlassBadge(
     category: ComponentCategory.overlays,
     verb: 'Rise',
     summary:
-        'Prominent frosted modal dialog pane rising over a lightly blurred barrier scrim.',
+        'A glass dialog rises over a dimmed page.',
     buildLivePreview: (context, controller) {
       final isDark = GlassTheme.of(context).isDark;
       return Stack(
         alignment: Alignment.center,
         children: [
           _StageRadialGrid(isDark: isDark),
-          IgnorePointer(
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 14,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final c in const [
-                  Color(0xFF0A84FF),
-                  Color(0xFFFF6B3D),
-                  Color(0xFF30D158),
-                ])
-                  Container(
-                    width: 88,
-                    height: 88,
-                    decoration: BoxDecoration(
-                      color: c.withValues(alpha: isDark ? 0.34 : 0.28),
-                      borderRadius: BorderRadius.circular(24),
+          if (!LiquidBackdrop.present(context))
+            IgnorePointer(
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final c in const [
+                    Color(0xFF0A84FF),
+                    Color(0xFFFF6B3D),
+                    Color(0xFF30D158),
+                  ])
+                    Container(
+                      width: 88,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: c.withValues(alpha: isDark ? 0.34 : 0.28),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
           SingleChildScrollView(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -1476,9 +1496,9 @@ GlassBadge(
                           showGlassDialog<void>(
                             useRootNavigator: false,
                             context: context,
-                            title: const Text('Frosted Modal Dialog'),
+                            title: const Text('Modal Dialog'),
                             content: const Text(
-                              'Press Escape or tap outside the prominent frosted pane to dismiss.',
+                              'Press Escape or tap outside the glass pane to dismiss.',
                             ),
                             actions: [
                               GlassButton(
@@ -1576,7 +1596,7 @@ GlassBadge(
           onPressed: () => showGlassDialog<void>(
             useRootNavigator: false,
             context: context,
-            title: const Text('Frosted Modal Dialog'),
+            title: const Text('Modal Dialog'),
             content: const Text(
               'Prominent glass modal with gentle rise spring and Escape dismissal.',
             ),
@@ -1594,12 +1614,13 @@ GlassBadge(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 await showGlassDialog<void>(
   context: context,
   title: const Text('Promote Build'),
-  content: const Text('Publish frosted components to production.'),
+  content: const Text('Publish glass components to production.'),
   actions: [
     GlassButton(
       size: GlassControlSize.sm,
@@ -1624,7 +1645,7 @@ await showGlassDialog<void>(
     category: ComponentCategory.overlays,
     verb: 'Unfold',
     summary:
-        'Prominent frosted bottom or side sheet with drag handle, rubber-band rebound, and flick dismiss.',
+        'Glass bottom or side sheet with drag handle, rubber-band rebound, and flick dismiss.',
     buildLivePreview: (context, controller) {
       final isDark = GlassTheme.of(context).isDark;
       var inlineDismissed = false;
@@ -1649,7 +1670,7 @@ await showGlassDialog<void>(
                         useRootNavigator: false,
                         context: context,
                         side: GlassSheetSide.bottom,
-                        title: const Text('Bottom Frosted Sheet'),
+                        title: const Text('Bottom Sheet'),
                         builder: (sheetCtx) => Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1768,7 +1789,7 @@ await showGlassDialog<void>(
             useRootNavigator: false,
             context: context,
             side: GlassSheetSide.bottom,
-            title: const Text('Bottom Frosted Sheet'),
+            title: const Text('Bottom Sheet'),
             builder: (ctx) => GlassButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Dismiss'),
@@ -1796,6 +1817,7 @@ await showGlassDialog<void>(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 await showGlassSheet<void>(
@@ -1823,7 +1845,7 @@ await showGlassSheet<void>(
     category: ComponentCategory.overlays,
     verb: 'Arrive',
     summary:
-        'Stacked prominent frosted toast notifications with auto-dismiss progress hairline and swipe-to-dismiss.',
+        'Stacked prominent glass toast notifications with auto-dismiss progress hairline and swipe-to-dismiss.',
     buildLivePreview: (context, controller) {
       final isDark = GlassTheme.of(context).isDark;
       return Stack(
@@ -1877,7 +1899,7 @@ await showGlassSheet<void>(
                 const SizedBox(height: 16),
                 const GlassToast(
                   title: 'Inline Toast Specimen',
-                  message: 'Prominent frosted glass with live status tone.',
+                  message: 'Prominent glass with live status tone.',
                   tone: GlassTone.accent,
                 ),
               ],
@@ -1893,7 +1915,7 @@ await showGlassSheet<void>(
           child: GlassToast(
             maxWidth: 260,
             title: 'Info notice',
-            message: 'Backdrop blur active.',
+            message: 'Changes saved.',
             tone: GlassTone.info,
           ),
         ),
@@ -1933,7 +1955,7 @@ await showGlassSheet<void>(
           expanded: true,
           variant: GlassButtonVariant.tinted,
           onPressed: () => controller.toastController.show(
-            title: 'Frosted notification',
+            title: 'Glass notification',
             message: 'Auto-dismisses in 4 seconds.',
             tone: GlassTone.success,
           ),
@@ -1950,6 +1972,7 @@ await showGlassSheet<void>(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 final toastController = GlassToastController();
@@ -2026,6 +2049,7 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
     final s = widget.controller.inspector;
     final theme = GlassTheme.of(context);
     final canDrag = s.dragSurface;
+    final liquid = _usesLiquid(context, widget.controller);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -2181,9 +2205,9 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bounded Frost',
+                        liquid ? 'Liquid Glass' : 'Frosted Glass',
                         style: TextStyle(
-                          color: s.tier == GlassMaterialTier.tinted
+                          color: !liquid && s.tier == GlassMaterialTier.tinted
                               ? theme.onAccent
                               : theme.primaryInk,
                           fontSize: 16,
@@ -2193,10 +2217,10 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                       const SizedBox(height: 6),
                       Text(
                         canDrag
-                            ? 'Drag me across the grid (σ=${s.blurSigma.round()}).'
+                            ? 'Drag me across the grid.'
                             : 'Toggle Drag Surface in Inspector to test live refraction.',
                         style: TextStyle(
-                          color: s.tier == GlassMaterialTier.tinted
+                          color: !liquid && s.tier == GlassMaterialTier.tinted
                               ? theme.onAccent.withValues(alpha: 0.9)
                               : theme.secondaryInk,
                           fontSize: 13,
@@ -2236,22 +2260,26 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                         Widget buildPillRow(double dx, int offset) {
                           return Transform.translate(
                             offset: Offset(dx, 0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (var i = 0; i < 6; i++) ...[
-                                  if (i > 0) const SizedBox(width: 12),
-                                  Container(
-                                    width: 84,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color:
-                                          colors[(i + offset) % colors.length],
-                                      borderRadius: GlassRadii.pillRadius,
+                            child: OverflowBox(
+                              fit: OverflowBoxFit.deferToChild,
+                              maxWidth: double.infinity,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (var i = 0; i < 6; i++) ...[
+                                    if (i > 0) const SizedBox(width: 12),
+                                    Container(
+                                      width: 84,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            colors[(i + offset) % colors.length],
+                                        borderRadius: GlassRadii.pillRadius,
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           );
                         }
@@ -2559,7 +2587,9 @@ class _ButtonDemo extends StatelessWidget {
             GlassButton(
               variant: GlassButtonVariant.tinted,
               tint: theme.accent.withValues(alpha: 0.92),
-              foregroundColor: theme.onAccent,
+              foregroundColor: _usesLiquid(context, controller)
+                  ? theme.primaryInk
+                  : theme.onAccent,
               onPressed: () => controller.toastController.show(
                 title: 'Continue pressed',
                 tone: GlassTone.accent,
@@ -2570,7 +2600,9 @@ class _ButtonDemo extends StatelessWidget {
               variant: GlassButtonVariant.tinted,
               tint: (isDark ? const Color(0xFFF4F4F5) : const Color(0xFF171717))
                   .withValues(alpha: 0.92),
-              foregroundColor: isDark ? const Color(0xFF0B0B0C) : Colors.white,
+              foregroundColor: _usesLiquid(context, controller)
+                  ? theme.primaryInk
+                  : isDark ? const Color(0xFF0B0B0C) : Colors.white,
               onPressed: () => controller.toastController.show(
                 title: 'Publish pressed',
                 tone: GlassTone.neutral,
@@ -2581,7 +2613,9 @@ class _ButtonDemo extends StatelessWidget {
               variant: GlassButtonVariant.tinted,
               tint: (isDark ? const Color(0xFFFF4245) : const Color(0xFFFF383C))
                   .withValues(alpha: 0.92),
-              foregroundColor: Colors.white,
+              foregroundColor: _usesLiquid(context, controller)
+                  ? theme.primaryInk
+                  : Colors.white,
               onPressed: () => controller.toastController.show(
                 title: 'Delete pressed',
                 tone: GlassTone.danger,
@@ -2612,7 +2646,7 @@ class _StageRadialGrid extends StatelessWidget {
     return IgnorePointer(
       child: CustomPaint(
         size: const Size(520, 260),
-        painter: _StageRadialGridPainter(isDark: isDark),
+        painter: LiquidBackdrop.present(context) ? null : _StageRadialGridPainter(isDark: isDark),
       ),
     );
   }
@@ -3189,7 +3223,7 @@ class _SwitchDemoState extends State<_SwitchDemo> {
         GlassSwitch(
           value: _value,
           enabled: !s.disabled,
-          label: s.switchWithLabel ? 'Bounded backdrop blur' : null,
+          label: s.switchWithLabel ? 'Notifications' : null,
           onChanged: s.disabled ? null : (v) => setState(() => _value = v),
         ),
       ],
@@ -3517,7 +3551,7 @@ class _StateSpecimen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
     final isDark = theme.isDark;
-    final bg = isDark ? const Color(0xCC121315) : const Color(0xCCECECEE);
+    final bg = LiquidBackdrop.present(context) ? Colors.transparent : isDark ? const Color(0xCC121315) : const Color(0xCCECECEE);
     final border = isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
     return Container(
       decoration: BoxDecoration(
@@ -3541,7 +3575,7 @@ class _StateSpecimen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           CustomPaint(
-            painter: _StateCellGridPainter(isDark: isDark),
+            painter: LiquidBackdrop.present(context) ? null : _StateCellGridPainter(isDark: isDark),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: child,
@@ -3645,6 +3679,7 @@ class _BlurSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
+    if (_usesLiquid(context, controller)) return const SizedBox.shrink();
     final sigma = controller.inspector.blurSigma;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),

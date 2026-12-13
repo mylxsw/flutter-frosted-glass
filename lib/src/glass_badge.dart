@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// A compact frosted-glass pill badge with semantic tone and optional
 /// pulsing status indicator dot.
@@ -96,7 +97,8 @@ class _GlassBadgeState extends State<GlassBadge>
         ? theme.tierSpec(GlassMaterialTier.subtle).borderColor
         : Colors.white.withValues(alpha: theme.isDark ? 0.34 : 0.40);
 
-    final ink = isNeutral
+    final ink =
+        isNeutral || (!theme.highContrast && LiquidLens.available(context))
         ? theme.primaryInk
         : (toneColor.computeLuminance() > 0.52
               ? const Color(0xFF0B0B0C)
@@ -161,7 +163,9 @@ class _GlassBadgeState extends State<GlassBadge>
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: ink,
-                      fontSize: widget.size == GlassControlSize.sm ? 11.5 : 12.5,
+                      fontSize: widget.size == GlassControlSize.sm
+                          ? 11.5
+                          : 12.5,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
                     ),

@@ -1200,7 +1200,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         ? (widget.enabled ? theme.primaryInk : theme.disabledInk)
         : _liquid
         ? (widget.shimmer && !reduced
-              ? (isDark ? const Color(0xff737373) : const Color(0xffa1a1a1))
+              ? (isDark ? const Color(0xffababab) : const Color(0xff5c5c5c))
               : (isDark ? const Color(0xffd4d4d4) : const Color(0xff525252)))
         : (isDark ? const Color(0xFFA8AAB3) : const Color(0xFF45464D));
     final Color shimmerPeakColor = isDark
@@ -1420,12 +1420,6 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
       final size = Size(trackWidth, height);
       canvas.scale(1 / scaleX, 1 / scaleY);
       canvas.translate(-thumbCenterX, -height / 2);
-      // Approximate the reference mip filtering before the bend, keeping
-      // small strokes legible without a hard rainbow at the turning point.
-      canvas.saveLayer(
-        null,
-        Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: .46, sigmaY: .46),
-      );
       bed.paint(canvas, size);
       if (idleLabelWidget != null) {
         final tp = TextPainter(
@@ -1457,13 +1451,28 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         tp.dispose();
       }
       fill?.paint(canvas, size);
-      canvas.restore();
     }
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // 1. Track bed with bounded backdrop blur, Gaussian membrane bulge & collapse retraction.
+        // Sample the retracting bed independently of the moving thumb.
+        if (_liquid && trackOpacity > .001)
+          Positioned(
+            left: trackLeft,
+            right: 0,
+            top: 0,
+            bottom: 0,
+            child: LiquidLens.wrap(
+              context,
+              const SizedBox.expand(),
+              LensLight(
+                shell: .55,
+                corners: GlassRadii.pillRadius,
+                opacity: trackOpacity,
+              ),
+            ),
+          ),
         Positioned.fill(
           child: trackBlurSigma > 0.1
               ? ClipPath(

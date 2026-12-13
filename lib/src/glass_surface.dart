@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'glass_theme.dart';
 import 'liquid_backdrop.dart';
 
-/// A bounded frosted-glass surface that blurs Flutter content painted behind
-/// it while keeping foreground widgets razor sharp.
+/// Samples an enabled [LiquidBackdrop] across the entire surface. Without a
+/// scene, or in high contrast, uses a bounded frosted fallback.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -36,7 +36,7 @@ class GlassSurface extends StatelessWidget {
   /// Rounded boundary used to clip the backdrop blur and borders.
   final BorderRadiusGeometry borderRadius;
 
-  /// Gaussian blur sigma. Defaults to `16`. Setting `0` skips [BackdropFilter].
+  /// Fallback Gaussian blur sigma. Defaults to `16`. Setting `0` skips [BackdropFilter].
   final double blurSigma;
 
   /// Optional explicit fill color override. When null, derives from [tier].
@@ -76,8 +76,7 @@ class GlassSurface extends StatelessWidget {
   /// without wrapping [BackdropFilter] in an isolating [Opacity] layer.
   final double surfaceOpacity;
 
-  /// Depth of the refracting rim on an explicit LiquidBackdrop. Zero keeps
-  /// the conventional well underneath a control with its own moving lens.
+  /// Optical depth on a [LiquidBackdrop]. Zero opts into the conventional fallback.
   final double lensDepth;
 
   @override
@@ -95,17 +94,9 @@ class GlassSurface extends StatelessWidget {
         : blurSigma;
 
     final rawFill = tint ?? spec.fillColor;
-    final baseFill = rawFill.withValues(alpha: rawFill.a * opacity);
-    final topBoostAlpha = (rawFill.a + (theme.isDark ? 0.08 : 0.12)).clamp(
-      0.0,
-      0.94,
-    );
-    final topFill = Color.lerp(
-      baseFill,
-      Colors.white.withValues(alpha: topBoostAlpha * opacity),
-      theme.isDark ? 0.14 : 0.18,
-    )!;
-
+    final liquid =
+        lensDepth > 0 && !theme.highContrast && LiquidLens.available(context);
+    final paintRim = showSpecularRim && (!liquid || borderColor != null);
     final rawBorder = borderColor ?? spec.borderColor;
     final effectiveBorderColor = rawBorder.withValues(
       alpha: rawBorder.a * opacity,
@@ -124,7 +115,7 @@ class GlassSurface extends StatelessWidget {
       content = Opacity(opacity: opacity, child: content);
     }
 
-    if (showSpecularRim || sheenAlpha > 0.001) {
+    if (paintRim || sheenAlpha > 0.001) {
       content = Stack(
         fit: StackFit.passthrough,
         children: [
@@ -146,14 +137,16 @@ class GlassSurface extends StatelessWidget {
                 ),
               ),
             ),
-          if (showSpecularRim)
+          if (paintRim)
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _SpecularRimPainter(
                     borderRadius: radius,
                     borderColor: effectiveBorderColor,
-                    specularColor: effectiveSpecular,
+                    specularColor: liquid
+                        ? Colors.transparent
+                        : effectiveSpecular,
                     isDark: theme.isDark,
                   ),
                 ),
@@ -164,47 +157,49 @@ class GlassSurface extends StatelessWidget {
       );
     }
 
-    final liquid =
-        lensDepth > 0 &&
-        effectiveSigma > 0 &&
-        showSpecularRim &&
-        !theme.highContrast &&
-        LiquidLens.available(context);
-    final panel = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [topFill, baseFill],
+    Widget panel;
+    if (liquid) {
+      panel = LiquidLens.wrap(
+        context,
+        content,
+        LensLight(
+          corners: radius,
+          shell: lensDepth.clamp(.1, 1.6),
+          opacity: opacity,
+          rim: showSpecularRim,
+          tint: liquidTint(rawFill),
         ),
-      ),
-      child: liquid
-          ? LiquidLens.wrap(
-              context,
-              content,
-              LensLight(
-                radius: [
-                  radius.topLeft.x,
-                  radius.topRight.x,
-                  radius.bottomLeft.x,
-                  radius.bottomRight.x,
-                  1.0,
-                ].reduce((a, b) => a > b ? a : b),
-                shell: lensDepth.clamp(.1, 1.6),
-                opacity: opacity,
-              ),
-            )
-          : content,
-    );
+      );
+    } else {
+      final baseFill = rawFill.withValues(alpha: rawFill.a * opacity);
+      final topBoostAlpha = (rawFill.a + (theme.isDark ? 0.08 : 0.12)).clamp(
+        0.0,
+        0.94,
+      );
+      final topFill = Color.lerp(
+        baseFill,
+        Colors.white.withValues(alpha: topBoostAlpha * opacity),
+        theme.isDark ? 0.14 : 0.18,
+      )!;
 
-    final scaledSigma = effectiveSigma * (opacity < 0.999 ? opacity : 1.0);
-    final Widget clipped = ClipRRect(
+      panel = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [topFill, baseFill],
+          ),
+        ),
+        child: content,
+      );
+      final scaledSigma = effectiveSigma * opacity;
+      if (scaledSigma > .05) panel = _buildBackdropFilter(scaledSigma, panel);
+    }
+    final clipped = ClipRRect(
       borderRadius: radius,
       clipBehavior: clipBehavior,
-      child: scaledSigma <= 0.05
-          ? panel
-          : _buildBackdropFilter(scaledSigma, panel),
+      child: panel,
     );
 
     if (!showShadow || opacity <= 0.01) {

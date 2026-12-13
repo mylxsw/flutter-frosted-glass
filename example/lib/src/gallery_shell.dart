@@ -156,7 +156,7 @@ class _GalleryShellState extends State<GalleryShell> {
                           children: [
                             if (!isNarrow)
                               ClipRect(
-                                child: isNeutral
+                                child: isNeutral || LiquidBackdrop.present(context)
                                     ? Container(
                                         width: isWide ? 240 : 236,
                                         decoration: BoxDecoration(
@@ -830,7 +830,7 @@ class _TopUtilityBar extends StatelessWidget {
       ),
     );
 
-    if (isNeutral) {
+    if (isNeutral || LiquidBackdrop.present(context)) {
       return barContent;
     }
     return ClipRect(
@@ -1039,7 +1039,7 @@ class _ComponentShowcaseFrame extends StatelessWidget {
     final stageBg = isNeutral && !LiquidBackdrop.present(context)
         ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
         : Colors.transparent;
-    final statesBg = isNeutral
+    final statesBg = LiquidBackdrop.present(context) ? Colors.transparent : isNeutral
         ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
         : (isDark ? const Color(0x7308090A) : const Color(0x73FBFBFC));
     final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
@@ -1155,14 +1155,14 @@ class _ComponentShowcaseFrame extends StatelessWidget {
                             !theme.highContrast &&
                             controller.workbenchTab == 0)
                           _QuietPillButton(
-                            semanticLabel: 'Toggle refraction',
+                            semanticLabel: controller.refraction ? 'Switch to frosted fallback' : 'Enable liquid glass',
                             bgColor: activePillBg,
                             borderColor: borderColor,
                             fgColor: theme.primaryInk,
                             icon: Icons.lens_blur,
                             label: controller.refraction
-                                ? 'Refraction on'
-                                : 'Refraction off',
+                                ? 'Liquid glass'
+                                : 'Frosted fallback',
                             onTap: controller.toggleRefraction,
                           ),
                         if (spec.id == 'slide-to-confirm' &&

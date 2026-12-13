@@ -17,12 +17,15 @@ class LiquidBackdrop extends StatelessWidget {
   final ui.Image image;
   final ui.FragmentProgram program;
   final Widget child;
+
+  /// False keeps the same scene visible and uses conventional control materials.
   final bool refraction;
 
   /// Horizontal texture travel, in logical pixels within a fixed overscan.
   final double pan;
 
-  static bool present(BuildContext context) => LiquidLens.available(context);
+  static bool present(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Scene>() != null;
 
   @override
   Widget build(BuildContext context) => _Scene(
@@ -50,6 +53,12 @@ class _Scene extends InheritedWidget {
   bool updateShouldNotify(_Scene oldWidget) => oldWidget.source != source;
 }
 
+// Apply the same light cover to the visible well and its local thumb sample.
+Color liquidTint(Color fill) {
+  final chromatic = (fill.r - fill.g).abs() + (fill.g - fill.b).abs() > .15;
+  return fill.withValues(alpha: fill.a * (chromatic ? .42 : .16));
+}
+
 // These are paint inputs, internal to liquid controls. Offsets are relative
 // to the centre of the glass, independent of stage size and pixel density.
 class LensLight {
@@ -70,6 +79,9 @@ class LensLight {
     this.radius = 0,
     this.neck = 0,
     this.shell = 0,
+    this.corners = BorderRadius.zero,
+    this.tint = const Color(0),
+    this.rim = true,
     this.opacity = 1,
     this.menuAnchor,
     this.upward = false,
@@ -77,6 +89,9 @@ class LensLight {
   final double radius;
   final double neck;
   final double shell;
+  final BorderRadius corners;
+  final Color tint;
+  final bool rim;
   final double opacity;
   final GlobalKey? menuAnchor;
   final bool upward;
@@ -109,12 +124,12 @@ class LiquidLens extends SingleChildRenderObjectWidget {
   final double dpr;
 
   static bool available(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Scene>() != null;
+      context.dependOnInheritedWidgetOfExactType<_Scene>()?.source.refraction ??
+      false;
 
   static Widget wrap(BuildContext context, Widget child, LensLight light) {
-    final anchor = context.getElementForInheritedWidgetOfExactType<_Scene>();
-    if (anchor == null) return child;
-    context.dependOnInheritedElement(anchor);
+    if (!available(context)) return child;
+    final anchor = context.getElementForInheritedWidgetOfExactType<_Scene>()!;
     return LiquidLens._(
       (anchor.widget as _Scene).source,
       anchor,
@@ -236,6 +251,15 @@ class _LensBox extends RenderProxyBox {
       l.neck,
       l.shell,
       l.opacity,
+      l.corners.topLeft.x,
+      l.corners.topRight.x,
+      l.corners.bottomLeft.x,
+      l.corners.bottomRight.x,
+      l.tint.r,
+      l.tint.g,
+      l.tint.b,
+      l.tint.a,
+      l.rim ? 1.0 : 0.0,
     ];
     for (var i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);

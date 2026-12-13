@@ -5,6 +5,7 @@ import 'glass_focus_ring.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// A frosted-glass toggle switch whose glass thumb stretches softly during
 /// press and horizontal drag before snapping into position.
@@ -41,6 +42,7 @@ class _GlassSwitchState extends State<GlassSwitch>
   static const double _thumbStretched = 38;
   static const double _inset = 3;
 
+  final _focusNode = FocusNode();
   late final AnimationController _positionController;
   bool _pressed = false;
   bool _dragging = false;
@@ -73,6 +75,7 @@ class _GlassSwitchState extends State<GlassSwitch>
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _positionController.dispose();
     super.dispose();
   }
@@ -81,6 +84,7 @@ class _GlassSwitchState extends State<GlassSwitch>
     if (!_isInteractive) {
       return;
     }
+    if (LiquidLens.available(context)) _focusNode.requestFocus();
     final target = nextValue ?? !widget.value;
     if (GlassTheme.isTouchPlatform(context)) {
       HapticFeedback.selectionClick();
@@ -91,6 +95,8 @@ class _GlassSwitchState extends State<GlassSwitch>
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
+    final liquid =
+        LiquidLens.available(context) && !theme.highContrast && _isInteractive;
     final accent = widget.accentColor ?? theme.accent;
     final reduced = theme.reducedMotion;
 
@@ -131,10 +137,9 @@ class _GlassSwitchState extends State<GlassSwitch>
           width: _trackWidth,
           height: _trackHeight,
           child: GlassSurface(
-            tier: t > 0.5
-                ? GlassMaterialTier.tinted
-                : GlassMaterialTier.subtle,
-            blurSigma: 10,
+            tier: t > 0.5 ? GlassMaterialTier.tinted : GlassMaterialTier.subtle,
+            clipBehavior: liquid ? Clip.none : Clip.antiAlias,
+            blurSigma: liquid ? 0 : 10,
             tint: effectiveFill,
             borderColor: borderColor,
             borderRadius: GlassRadii.pillRadius,
@@ -143,58 +148,111 @@ class _GlassSwitchState extends State<GlassSwitch>
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                AnimatedPositioned(
-                  duration: Duration.zero,
-                  left: thumbLeft,
-                  top: (_trackHeight - thumbHeight) / 2 - 1,
-                  child: AnimatedContainer(
-                    duration: reduced
-                        ? GlassMotion.reducedDuration
-                        : const Duration(milliseconds: 120),
-                    curve: Curves.easeOutBack,
-                    width: thumbWidth,
-                    height: thumbHeight,
-                    child: activeLens
-                        ? GlassSurface(
-                            tier: GlassMaterialTier.regular,
-                            blurSigma: 6,
-                            tint: Colors.white.withValues(alpha: 0.42),
-                            borderColor: Colors.white.withValues(alpha: 0.85),
-                            borderRadius: GlassRadii.pillRadius,
-                            useBackdropGroup: false,
-                            child: const SizedBox.expand(),
-                          )
-                        : DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: GlassRadii.pillRadius,
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.white.withValues(
-                                    alpha: _isInteractive ? 0.99 : 0.65,
+                if (liquid)
+                  Positioned(
+                    left:
+                        _inset +
+                        t * (_trackWidth - _thumbBaseWidth - 2 * _inset),
+                    top: _inset,
+                    width: _thumbBaseWidth,
+                    height: _thumbBase,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: activeLens ? 1.0 : 0.0),
+                      duration: reduced
+                          ? Duration.zero
+                          : const Duration(milliseconds: 160),
+                      builder: (context, held, child) {
+                        final mix = reduced
+                            ? 0.0
+                            : 1 - (1 - held) * (1 - 4 * t * (1 - t));
+                        return LiquidLens.wrap(
+                          context,
+                          const SizedBox.expand(),
+                          LensLight(
+                            thumb: true,
+                            press: mix,
+                            growth: Offset(7 * mix, 5 * mix),
+                            paintTrack: (canvas) {
+                              final center = Offset(
+                                (.5 - t) *
+                                    (_trackWidth -
+                                        _thumbBaseWidth -
+                                        2 * _inset),
+                                0,
+                              );
+                              canvas.drawRRect(
+                                RRect.fromRectAndRadius(
+                                  Rect.fromCenter(
+                                    center: center,
+                                    width: _trackWidth,
+                                    height: _trackHeight,
                                   ),
-                                  const Color(0xFFECEEF2).withValues(
-                                    alpha: _isInteractive ? 0.96 : 0.55,
+                                  const Radius.circular(16),
+                                ),
+                                Paint()
+                                  ..color = effectiveFill.withValues(
+                                    alpha: effectiveFill.a * .76,
+                                  ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                else
+                  AnimatedPositioned(
+                    duration: Duration.zero,
+                    left: thumbLeft,
+                    top: (_trackHeight - thumbHeight) / 2 - 1,
+                    child: AnimatedContainer(
+                      duration: reduced
+                          ? GlassMotion.reducedDuration
+                          : const Duration(milliseconds: 120),
+                      curve: Curves.easeOutBack,
+                      width: thumbWidth,
+                      height: thumbHeight,
+                      child: activeLens
+                          ? GlassSurface(
+                              tier: GlassMaterialTier.regular,
+                              blurSigma: 6,
+                              tint: Colors.white.withValues(alpha: 0.42),
+                              borderColor: Colors.white.withValues(alpha: 0.85),
+                              borderRadius: GlassRadii.pillRadius,
+                              useBackdropGroup: false,
+                              child: const SizedBox.expand(),
+                            )
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: GlassRadii.pillRadius,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.white.withValues(
+                                      alpha: _isInteractive ? 0.99 : 0.65,
+                                    ),
+                                    const Color(0xFFECEEF2).withValues(
+                                      alpha: _isInteractive ? 0.96 : 0.55,
+                                    ),
+                                  ],
+                                ),
+                                border: Border.all(
+                                  color: Colors.white.withValues(
+                                    alpha: _isInteractive ? 0.95 : 0.5,
+                                  ),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.16),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
-                              border: Border.all(
-                                color: Colors.white.withValues(
-                                  alpha: _isInteractive ? 0.95 : 0.5,
-                                ),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.16),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
                             ),
-                          ),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -203,6 +261,7 @@ class _GlassSwitchState extends State<GlassSwitch>
     );
 
     final control = GlassInteractiveWrapper(
+      focusNode: _focusNode,
       enabled: _isInteractive,
       focused: _focused,
       borderRadius: GlassRadii.pillRadius,

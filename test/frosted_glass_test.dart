@@ -175,6 +175,42 @@ void main() {
     expect(find.text('Deployed ✓'), findsOneWidget);
   });
 
+  testWidgets('GlassSlideToConfirm hides both instruction copies during confirmation', (tester) async {
+    final pending = Completer<void>();
+    await tester.pumpWidget(_wrap(SizedBox(
+      width: 342,
+      child: GlassSlideToConfirm(
+        label: 'Slide to confirm',
+        shimmer: false,
+        size: GlassSlideSize.xl,
+        onConfirmed: () => pending.future,
+      ),
+    )));
+    final fill = find.byWidgetPredicate((widget) =>
+        widget is CustomPaint && widget.painter.runtimeType.toString() == '_SlideFillPainter');
+    final slider = find.byType(GlassSlideToConfirm);
+    final drag = await tester.startGesture(tester.getTopLeft(slider) + const Offset(48, 50));
+    await drag.moveBy(const Offset(24, 0));
+    await tester.pump();
+    await drag.moveBy(const Offset(120, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(fill, paints..paragraph());
+    await drag.moveBy(const Offset(126, 0));
+    await tester.pump(const Duration(milliseconds: 120));
+    await drag.up();
+    await tester.pump();
+    for (var frame = 0; frame < 8; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('Confirming…'), findsOneWidget);
+    expect(find.text('Slide to confirm'), findsNothing);
+    expect(fill, paints..path());
+    expect(fill, isNot(paints..paragraph()));
+    pending.complete();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('GlassSlideToConfirm recovers cleanly when onConfirmed throws', (
     tester,
   ) async {

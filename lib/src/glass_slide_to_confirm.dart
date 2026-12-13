@@ -5,7 +5,7 @@
 // Physics constants, spring choreography, and 3-point chevron-to-check morph
 // geometry adapted from Bilal Abdullah Gürşen's MIT-licensed `liquid-glass`
 // (`GlassSlideToConfirm`), re-engineered in 100% portable pure Flutter SDK
-// primitives (zero GLSL shaders, zero platform channels).
+// primitives. A LiquidBackdrop can supply a shared texture for the thumb.
 //
 // Original MIT License Notice:
 // Copyright (c) 2026 Bilal Abdullah Gürşen
@@ -14,12 +14,14 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'glass_focus_ring.dart';
+import 'liquid_backdrop.dart';
 import 'glass_theme.dart';
 
 /// Confirmation lifecycle state for [GlassSlideToConfirm].
@@ -36,7 +38,7 @@ enum GlassSlideSize {
   /// Default 56px track with 48px thumb (preserves legacy layout height).
   lg,
 
-  /// Hero contextual 92px track with 84px thumb.
+  /// Hero track, 92px with an 84px thumb or 96/88px on a liquid backdrop.
   xl,
 }
 
@@ -228,9 +230,11 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
   final ValueNotifier<int> _paintTick = ValueNotifier<int>(0);
 
   GlassSlideState _internalState = GlassSlideState.idle;
+  bool _liquid = false;
   bool _inFlight = false;
   bool _dragging = false;
   bool _pointerDown = false;
+  Offset _pointerAt = Offset.zero;
   bool _keyboardActive = false;
   bool _focused = false;
   bool _hovered = false;
@@ -262,12 +266,18 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
       GlassSlideSize.sm => (40.0, 32.0, 4.0, 13.0, 16.0),
       GlassSlideSize.md => (48.0, 40.0, 4.0, 14.0, 18.0),
       GlassSlideSize.lg => (56.0, 48.0, 4.0, 15.0, 20.0),
-      GlassSlideSize.xl => (92.0, 84.0, 4.0, 19.0, 30.0),
+      GlassSlideSize.xl =>
+        _liquid ? (96.0, 88.0, 4.0, 20.0, 32.0) : (92.0, 84.0, 4.0, 19.0, 30.0),
     };
-    final textScale = mounted ? MediaQuery.textScalerOf(context).scale(1.0) : 1.0;
+    final textScale = mounted
+        ? MediaQuery.textScalerOf(context).scale(1.0)
+        : 1.0;
     if (textScale >= 1.35) {
       final (baseH, _, pad, fontSize, iconSize) = base;
-      final neededH = math.max(baseH, (fontSize * textScale * 2.35).ceilToDouble());
+      final neededH = math.max(
+        baseH,
+        (fontSize * textScale * 2.35).ceilToDouble(),
+      );
       return (neededH, neededH - pad * 2.0, pad, fontSize, iconSize);
     }
     return base;
@@ -305,6 +315,8 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _liquid =
+        LiquidLens.available(context) && !GlassTheme.of(context).highContrast;
     _syncAmbientAnimations();
     _syncIdleHintTimer();
   }
@@ -372,6 +384,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     final shouldShimmer =
         widget.shimmer &&
         !reduced &&
+        !GlassTheme.of(context).highContrast &&
         widget.enabled &&
         state == GlassSlideState.idle &&
         !_hasError &&
@@ -477,7 +490,9 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
   }
 
   Future<void> _commitConfirmation() async {
-    if (_inFlight || !widget.enabled || _effectiveState != GlassSlideState.idle) {
+    if (_inFlight ||
+        !widget.enabled ||
+        _effectiveState != GlassSlideState.idle) {
       return;
     }
     _inFlight = true;
@@ -619,9 +634,11 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
           _pointerDown ||
           _dragging ||
           _keyboardActive ||
-          state != GlassSlideState.idle ||
-          _reopening ||
-          _thumbPos.value > 0.06 * d;
+          (_liquid
+              ? (_thumbPos.value - thumbTarget).abs() > .06 * d
+              : state != GlassSlideState.idle ||
+                    _reopening ||
+                    _thumbPos.value > .06 * d);
       final pressTarget = holdClarity ? 1.0 : 0.0;
 
       final membraneTarget =
@@ -669,7 +686,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
           spinTarget = 0.0;
           dissolveTarget = 1.0;
           morphTarget = 1.0;
-        } else if (reduced || _trackCollapse.value > 0.60) {
+        } else if (!_liquid && (reduced || _trackCollapse.value > 0.60)) {
           spinTarget = 1.0;
         }
       }
@@ -726,13 +743,22 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         final thumbSettled = _thumbPos.isSettled(thumbTarget, 0.02, 0.05);
         final tailSettled = _tailPos.isSettled(tailTarget, 0.02, 0.05);
         final pressSettled = _pressClarity.isSettled(pressTarget, 0.002, 0.005);
-        final membraneSettled =
-            _membraneSwell.isSettled(membraneTarget, 0.002, 0.005);
-        final collapseSettled =
-            _trackCollapse.isSettled(collapseTarget, 0.002, 0.005);
+        final membraneSettled = _membraneSwell.isSettled(
+          membraneTarget,
+          0.002,
+          0.005,
+        );
+        final collapseSettled = _trackCollapse.isSettled(
+          collapseTarget,
+          0.002,
+          0.005,
+        );
         final spinSettled = _spinMix.isSettled(spinTarget, 0.002, 0.005);
-        final dissolveSettled =
-            _dissolveMix.isSettled(dissolveTarget, 0.002, 0.005);
+        final dissolveSettled = _dissolveMix.isSettled(
+          dissolveTarget,
+          0.002,
+          0.005,
+        );
         final morphSettled = _morphMix.isSettled(morphTarget, 0.002, 0.005);
         final popXSettled = _popX.isSettled(0.0, 0.002, 0.005);
         final popYSettled = _popY.isSettled(0.0, 0.002, 0.005);
@@ -975,8 +1001,10 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        // Measure the liquid track inside the focus ring. Leave the classic
+        // control's existing drag distance and layout untouched.
         final trackWidth = constraints.hasBoundedWidth
-            ? constraints.maxWidth
+            ? math.max(0.0, constraints.maxWidth - (_liquid ? 8 : 0))
             : minDefaultWidth;
         final travel = (trackWidth - d - pad * 2).clamp(1.0, 2000.0);
         _currentTravel = travel;
@@ -1022,11 +1050,20 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
               borderWidth: theme.highContrast ? 2.5 : 2.0,
               child: Listener(
                 behavior: HitTestBehavior.translucent,
-                onPointerDown: _canInteract ? (_) => _onPointerDown() : null,
+                onPointerDown: _canInteract
+                    ? (event) {
+                        _pointerAt = event.localPosition;
+                        _onPointerDown();
+                      }
+                    : null,
+                onPointerMove: (event) => _pointerAt = event.localPosition,
                 onPointerUp: (_) => _onPointerUpOrCancel(),
                 onPointerCancel: (_) => _onPointerUpOrCancel(),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  dragStartBehavior: _liquid
+                      ? DragStartBehavior.down
+                      : DragStartBehavior.start,
                   onHorizontalDragStart: _canInteract ? _onDragStart : null,
                   onHorizontalDragUpdate: _canInteract ? _onDragUpdate : null,
                   onHorizontalDragEnd: _canInteract ? _onDragEnd : null,
@@ -1101,7 +1138,9 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         ? 0.0
         : math.min(0.20, 1.15 * push / thumbDiameter);
 
-    final double refSpeed = math.max(520.0, thumbDiameter * 10.0);
+    final double refSpeed = _liquid
+        ? 22 * thumbDiameter
+        : math.max(520.0, thumbDiameter * 10.0);
     final double speedNorm = reduced
         ? 0.0
         : (_thumbPos.velocity.abs() / refSpeed).clamp(0.0, 1.0);
@@ -1136,15 +1175,17 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     final double bulgeReach = 1.35 * thumbR;
 
     // Track colors: bounded frosted capsule bed (Mosaic/Aurora softened behind it).
-    final Color trackBedBase = hc
+    final Color trackBedBase = _liquid
+        ? (isDark ? const Color(0x1affffff) : const Color(0x0f000000))
+        : hc
         ? (isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000))
         : (isDark ? const Color(0x22FFFFFF) : const Color(0x42FFFFFF));
     final double trackOpacity =
         (widget.enabled ? 1.0 : 0.55) * (1.0 - dissolve);
-    final double trackBlurSigma = hc
+    final double trackBlurSigma = hc || _liquid
         ? 0.0
         : theme.subtle.blurSigma.clamp(0.0, 12.0) * trackOpacity;
-    final Color? trackSoftBorder = hc
+    final Color? trackSoftBorder = hc || _liquid
         ? null
         : (isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
               .withValues(alpha: (isDark ? 0.14 : 0.09) * trackOpacity);
@@ -1157,6 +1198,10 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         ? theme.danger
         : (hc || !widget.enabled)
         ? (widget.enabled ? theme.primaryInk : theme.disabledInk)
+        : _liquid
+        ? (widget.shimmer && !reduced
+              ? (isDark ? const Color(0xff737373) : const Color(0xffa1a1a1))
+              : (isDark ? const Color(0xffd4d4d4) : const Color(0xff525252)))
         : (isDark ? const Color(0xFFA8AAB3) : const Color(0xFF45464D));
     final Color shimmerPeakColor = isDark
         ? const Color(0xFFFFFFFF)
@@ -1164,13 +1209,15 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
 
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final int labelMaxLines = textScale >= 1.35 ? 2 : 1;
-    final TextStyle idleStyle = TextStyle(
-      color: dimLabelColor,
-      fontSize: fontSize,
-      fontWeight: FontWeight.w500,
-      letterSpacing: -0.15,
-      height: labelMaxLines > 1 ? 1.08 : null,
-    );
+    final TextStyle idleStyle =
+        (_liquid ? DefaultTextStyle.of(context).style : const TextStyle())
+            .copyWith(
+              color: dimLabelColor,
+              fontSize: fontSize,
+              fontWeight: FontWeight.w500,
+              letterSpacing: _liquid ? 0 : -0.15,
+              height: labelMaxLines > 1 ? 1.08 : null,
+            );
 
     final Color onFillInk = fillAccent.computeLuminance() > 0.58
         ? const Color(0xFF0B0B0C)
@@ -1186,9 +1233,12 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
               (widget.enabled ? 1.0 : 0.55)
         : 0.0;
 
-    const double textShift = 0.0;
-    final double textLeftPad = pad + thumbDiameter + 6.0;
-    const double textRightPad = 14.0;
+    final progress = clampedVisPos / travel;
+    final double textShift = _liquid && !reduced
+        ? math.min(12.0, math.max(0.0, (trackWidth - height) / 16)) * progress
+        : 0;
+    final double textLeftPad = _liquid ? height : pad + thumbDiameter + 6.0;
+    final double textRightPad = _liquid ? 0.0 : 14.0;
     final double textAvailW = math.max(
       1.0,
       trackWidth - textLeftPad - textRightPad,
@@ -1196,7 +1246,8 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
 
     // Idle text visibility fades smoothly when track collapses into ring.
     final double idleTextOpacity = state == GlassSlideState.idle
-        ? (1.0 - collapse * 2.4).clamp(0.0, 1.0)
+        ? (1.0 - collapse * 2.4).clamp(0.0, 1.0) *
+              (_liquid ? 1 - .7 * progress : 1)
         : 0.0;
     final double statusTextOpacity =
         state == GlassSlideState.idle && !_reopening
@@ -1210,6 +1261,18 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         widget.enabled &&
         state == GlassSlideState.idle &&
         !_hasError;
+
+    Shader shimmerShader(Rect bounds) {
+      final center = (_shimmerController.value * 2 - 1) * (_liquid ? 1.5 : 1.6);
+      final width = _liquid
+          ? 4 * activeText.length / math.max(1.0, bounds.width)
+          : .55;
+      return LinearGradient(
+        begin: Alignment(center - width, 0),
+        end: Alignment(center + width, 0),
+        colors: [dimLabelColor, shimmerPeakColor, dimLabelColor],
+      ).createShader(bounds);
+    }
 
     Widget? idleLabelWidget;
     if (state == GlassSlideState.idle && idleTextOpacity > 0.01) {
@@ -1228,22 +1291,9 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
           ? AnimatedBuilder(
               animation: _shimmerController,
               builder: (context, child) {
-                final t = _shimmerController.value;
-                final center = -1.6 + t * 3.2;
                 return ShaderMask(
                   blendMode: BlendMode.srcIn,
-                  shaderCallback: (bounds) {
-                    return LinearGradient(
-                      begin: Alignment(center - 0.55, 0),
-                      end: Alignment(center + 0.55, 0),
-                      colors: [
-                        dimLabelColor,
-                        shimmerPeakColor,
-                        dimLabelColor,
-                      ],
-                      stops: const [0.0, 0.5, 1.0],
-                    ).createShader(bounds);
-                  },
+                  shaderCallback: shimmerShader,
                   child: child,
                 );
               },
@@ -1286,7 +1336,11 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
               style: TextStyle(
                 color: theme.primaryInk,
                 fontSize: fontSize,
-                fontWeight: hc ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: hc
+                    ? FontWeight.w700
+                    : _liquid
+                    ? FontWeight.w500
+                    : FontWeight.w600,
                 letterSpacing: -0.2,
               ),
             ),
@@ -1300,8 +1354,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
     final Color dragGlyphColor = widget.showFill
         ? onFillInk
         : (isDark ? const Color(0xFFFFFFFF) : const Color(0xFF171717));
-    final double glyphLerp =
-        ((clarity - 0.35) / 0.55).clamp(0.0, 1.0);
+    final double glyphLerp = ((clarity - 0.35) / 0.55).clamp(0.0, 1.0);
     final Color activeGlyphColor = Color.lerp(
       Color.lerp(restGlyphColor, dragGlyphColor, glyphLerp)!,
       onConfirmedInk,
@@ -1314,29 +1367,98 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         clarity > 0.4 &&
         dissolve < 0.8;
 
-    final Widget trackPaint = CustomPaint(
-      painter: _SlideTrackPainter(
-        trackLeft: trackLeft,
-        trackRight: trackRight,
-        height: height,
-        thumbCenterX: thumbCenterX,
-        bulgeAmp: bulgeAmp,
-        bulgeReach: bulgeReach,
-        bedColor: trackBedBase.withValues(
-          alpha: trackBedBase.a * trackOpacity,
-        ),
-        innerTopShadowColor: hc
-            ? Colors.transparent
-            : (isDark
-                  ? const Color(0x2E000000)
-                  : const Color(0x0A000000))
+    final bed = _SlideTrackPainter(
+      trackLeft: trackLeft,
+      trackRight: trackRight,
+      height: height,
+      thumbCenterX: thumbCenterX,
+      bulgeAmp: bulgeAmp,
+      bulgeReach: bulgeReach,
+      bedColor: trackBedBase.withValues(alpha: trackBedBase.a * trackOpacity),
+      innerTopShadowColor: hc || _liquid
+          ? Colors.transparent
+          : (isDark ? const Color(0x2E000000) : const Color(0x0A000000))
                 .withValues(alpha: (isDark ? 0.18 : 0.04) * trackOpacity),
-        softBorderColor: trackSoftBorder,
-        hcBorderColor: trackHcBorder,
-        hovered: _hovered && _canInteract,
-        isDark: isDark,
-      ),
+      softBorderColor: trackSoftBorder,
+      hcBorderColor: trackHcBorder,
+      hovered: !_liquid && _hovered && _canInteract,
+      isDark: isDark,
     );
+    final trackPaint = CustomPaint(painter: bed);
+
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final fill = fillAlpha > .005
+        ? _SlideFillPainter(
+            trackLeft: trackLeft,
+            height: height,
+            pad: pad,
+            thumbRadius: thumbR,
+            headCenterX: pad + clampedVisPos + leftLean + thumbR,
+            tailCenterX: pad + tailVisPos + leftLean + thumbR,
+            bulgeAmp: bulgeAmp * 0.8,
+            bulgeReach: bulgeReach,
+            fillColor: fillAccent.withValues(alpha: fillAlpha),
+            label: idleLabelWidget == null ? null : activeText,
+            labelStyle: idleStyle.copyWith(
+              color: onFillInk.withValues(alpha: idleTextOpacity),
+            ),
+            textRect: Rect.fromLTWH(
+              textLeftPad + textShift,
+              0,
+              textAvailW,
+              height,
+            ),
+            textDirection: direction,
+            textScaler: scaler,
+          )
+        : null;
+
+    // Draw only the content underneath this lens. The fill painter has the
+    // same visibility gate as the idle text, including during collapse.
+    void paintTrack(Canvas canvas) {
+      final size = Size(trackWidth, height);
+      canvas.scale(1 / scaleX, 1 / scaleY);
+      canvas.translate(-thumbCenterX, -height / 2);
+      // Approximate the reference mip filtering before the bend, keeping
+      // small strokes legible without a hard rainbow at the turning point.
+      canvas.saveLayer(
+        null,
+        Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: .46, sigmaY: .46),
+      );
+      bed.paint(canvas, size);
+      if (idleLabelWidget != null) {
+        final tp = TextPainter(
+          text: TextSpan(text: activeText, style: idleStyle),
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: labelMaxLines,
+          ellipsis: '…',
+          textAlign: TextAlign.center,
+        )..layout(maxWidth: textAvailW);
+        final pos = Offset(
+          textLeftPad + textShift + (textAvailW - tp.width) / 2,
+          (height - tp.height) / 2,
+        );
+        canvas.saveLayer(
+          pos & tp.size,
+          Paint()..color = Colors.white.withValues(alpha: idleTextOpacity),
+        );
+        tp.paint(canvas, pos);
+        if (shouldUseShimmer) {
+          canvas.drawRect(
+            pos & tp.size,
+            Paint()
+              ..shader = shimmerShader(pos & tp.size)
+              ..blendMode = BlendMode.srcIn,
+          );
+        }
+        canvas.restore();
+        tp.dispose();
+      }
+      fill?.paint(canvas, size);
+      canvas.restore();
+    }
 
     return Stack(
       clipBehavior: Clip.none,
@@ -1369,32 +1491,7 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
         ?idleLabelWidget,
 
         // 3. Lagging fill + concave pinched neck bridge + clipped inverted label.
-        if (fillAlpha > 0.005)
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _SlideFillPainter(
-                trackLeft: trackLeft,
-                height: height,
-                pad: pad,
-                thumbRadius: thumbR,
-                headCenterX: pad + clampedVisPos + leftLean + thumbR,
-                tailCenterX: pad + tailVisPos + leftLean + thumbR,
-                bulgeAmp: bulgeAmp * 0.8,
-                bulgeReach: bulgeReach,
-                fillColor: fillAccent.withValues(alpha: fillAlpha),
-                label: widget.label,
-                labelStyle: idleStyle.copyWith(color: onFillInk),
-                textRect: Rect.fromLTWH(
-                  textLeftPad + textShift,
-                  0,
-                  textAvailW,
-                  height,
-                ),
-                textDirection: Directionality.of(context),
-                textScaler: MediaQuery.textScalerOf(context),
-              ),
-            ),
-          ),
+        if (fill != null) Positioned.fill(child: CustomPaint(painter: fill)),
 
         // 4. Status label emerging beside retracted confirmation ring.
         ?statusLabelWidget,
@@ -1409,24 +1506,56 @@ class _GlassSlideToConfirmState extends State<GlassSlideToConfirm>
             scaleX: scaleX,
             scaleY: scaleY,
             alignment: Alignment.center,
-            child: _GlassThumb(
-              diameter: thumbDiameter,
-              isDark: isDark,
-              highContrast: hc,
-              enabled: widget.enabled,
-              clarity: clarity,
-              dissolve: dissolve,
-              spin: spin,
-              morph: morph,
-              confirmedColor: confirmedTint,
-              ambientTintColor: widget.ambientTintColor,
-              ambientTintAlignment: widget.ambientTintAlignment,
-              iconSize: iconSize,
-              glyphColor: activeGlyphColor,
-              glyphGlow: glyphGlow,
-              customIcon: widget.icon,
-              spinnerAnimation: _spinnerController,
-            ),
+            child: _liquid
+                ? LiquidLens.wrap(
+                    context,
+                    Transform.scale(
+                      scaleX: 1 / scaleX,
+                      scaleY: 1 / scaleY,
+                      child: Center(
+                        child: _ThumbGlyph(
+                          iconSize: iconSize,
+                          color: activeGlyphColor,
+                          glow: glyphGlow,
+                          spin: spin,
+                          morph: morph,
+                          dissolve: dissolve,
+                          customIcon: widget.icon,
+                          spinnerAnimation: _spinnerController,
+                        ),
+                      ),
+                    ),
+                    LensLight(
+                      touch: _pointerAt - Offset(thumbCenterX, height / 2),
+                      white:
+                          (_pointerDown ? (isDark ? .16 : .30) : 0.0) * clarity,
+                      thumb: true,
+                      press: clarity,
+                      done: dissolve,
+                      success: confirmedTint,
+                      ambient: widget.ambientTintColor,
+                      toward: widget.ambientTintAlignment,
+                      paintTrack: paintTrack,
+                    ),
+                  )
+                : _GlassThumb(
+                    diameter: thumbDiameter,
+                    isDark: isDark,
+                    highContrast: hc,
+                    enabled: widget.enabled,
+                    clarity: clarity,
+                    dissolve: dissolve,
+                    spin: spin,
+                    morph: morph,
+                    confirmedColor: confirmedTint,
+                    ambientTintColor: widget.ambientTintColor,
+                    ambientTintAlignment: widget.ambientTintAlignment,
+                    iconSize: iconSize,
+                    glyphColor: activeGlyphColor,
+                    glyphGlow: glyphGlow,
+                    customIcon: widget.icon,
+                    spinnerAnimation: _spinnerController,
+                  ),
           ),
         ),
       ],
@@ -1448,13 +1577,12 @@ Path _buildMembraneCapsulePath({
   final effectiveRight = left + width;
 
   if (bulgeAmp.abs() < 0.05 || bulgeReach <= 1.0) {
-    return Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(left, 0, width, height),
-          Radius.circular(r),
-        ),
-      );
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, 0, width, height),
+        Radius.circular(r),
+      ),
+    );
   }
 
   final leftCapEnd = left + r;
@@ -1484,8 +1612,7 @@ Path _buildMembraneCapsulePath({
   // Straight top body with Gaussian membrane bell.
   if (rightCapStart > leftCapEnd) {
     for (var i = 1; i <= bodySteps; i++) {
-      final x =
-          leftCapEnd + (rightCapStart - leftCapEnd) * (i / bodySteps);
+      final x = leftCapEnd + (rightCapStart - leftCapEnd) * (i / bodySteps);
       path.lineTo(x, -bulgeAt(x));
     }
   }
@@ -1506,8 +1633,7 @@ Path _buildMembraneCapsulePath({
   // Straight bottom body.
   if (rightCapStart > leftCapEnd) {
     for (var i = 1; i <= bodySteps; i++) {
-      final x =
-          rightCapStart - (rightCapStart - leftCapEnd) * (i / bodySteps);
+      final x = rightCapStart - (rightCapStart - leftCapEnd) * (i / bodySteps);
       path.lineTo(x, height + bulgeAt(x));
     }
   }
@@ -1610,11 +1736,7 @@ class _SlideTrackPainter extends CustomPainter {
     );
 
     final effectiveBed = hovered
-        ? Color.lerp(
-            bedColor,
-            isDark ? Colors.white : Colors.black,
-            0.03,
-          )!
+        ? Color.lerp(bedColor, isDark ? Colors.white : Colors.black, 0.03)!
         : bedColor;
 
     canvas.drawPath(path, Paint()..color = effectiveBed);
@@ -1693,7 +1815,7 @@ class _SlideFillPainter extends CustomPainter {
   final double bulgeAmp;
   final double bulgeReach;
   final Color fillColor;
-  final String label;
+  final String? label;
   final TextStyle labelStyle;
   final Rect textRect;
   final TextDirection textDirection;
@@ -1712,13 +1834,12 @@ class _SlideFillPainter extends CustomPainter {
 
     if (gap <= 0.5) {
       final rightCx = math.max(clampedTail, clampedHead);
-      return Path()
-        ..addRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTRB(leftCx - fr, topY, rightCx + fr, botY),
-            Radius.circular(fr),
-          ),
-        );
+      return Path()..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(leftCx - fr, topY, rightCx + fr, botY),
+          Radius.circular(fr),
+        ),
+      );
     }
 
     // Concave pinched neck bridge connecting lagging tail to leading thumb.
@@ -1775,6 +1896,7 @@ class _SlideFillPainter extends CustomPainter {
     canvas.drawPath(fillPath, Paint()..color = fillColor);
 
     // Draw inverted contrast copy of label clipped strictly inside fillPath.
+    if (label == null) return;
     canvas.save();
     canvas.clipPath(fillPath);
     final tp = TextPainter(
@@ -1788,6 +1910,7 @@ class _SlideFillPainter extends CustomPainter {
     final dx = textRect.left + (textRect.width - tp.width) / 2.0;
     final dy = (height - tp.height) / 2.0;
     tp.paint(canvas, Offset(dx, dy));
+    tp.dispose();
     canvas.restore();
   }
 
@@ -1969,9 +2092,7 @@ class _GlassThumbOpticalPainter extends CustomPainter {
     final r = size.shortestSide / 2.0;
 
     // ── Layer 3: Ceramic-Frosted Dome -> Clear Optical Lens -> Confirmed Fill ──
-    final domeStops = isDark
-        ? const [0.0, 0.65, 1.0]
-        : const [0.0, 0.68, 1.0];
+    final domeStops = isDark ? const [0.0, 0.65, 1.0] : const [0.0, 0.68, 1.0];
     final domeColors = isDark
         ? const [Color(0xFFFCFDFF), Color(0xFFECEFF4), Color(0xFFD5DBE4)]
         : const [Color(0xFFFFFFFF), Color(0xFFF6F7F9), Color(0xFFE7EAEF)];
@@ -2019,7 +2140,8 @@ class _GlassThumbOpticalPainter extends CustomPainter {
 
       // Subtle smoky inner lens contrast in clear mode so glyph stays crisp.
       if (clarity > 0.05) {
-        final innerShadeAlpha = (isDark ? 0.07 : 0.05) * clarity * (1 - dissolve);
+        final innerShadeAlpha =
+            (isDark ? 0.07 : 0.05) * clarity * (1 - dissolve);
         canvas.drawCircle(
           center,
           r,
@@ -2058,10 +2180,7 @@ class _GlassThumbOpticalPainter extends CustomPainter {
     final bleedAlpha = clarity * (1.0 - dissolve);
     if (ambientTintColor != null && bleedAlpha > 0.01) {
       final tint = ambientTintColor!;
-      final theta = math.atan2(
-        ambientTintAlignment.y,
-        ambientTintAlignment.x,
-      );
+      final theta = math.atan2(ambientTintAlignment.y, ambientTintAlignment.x);
       final peakAlpha = (isDark ? 0.88 : 0.70) * bleedAlpha;
       final sideAlpha = (isDark ? 0.72 : 0.58) * bleedAlpha;
 
@@ -2105,34 +2224,41 @@ class _GlassThumbOpticalPainter extends CustomPainter {
     // ── Layer 5: Three-Contour Specular Rim & Inner Bevel ──
     final dragRimBoost = 1.0 + 0.12 * clarity;
     // Contour A: Outer crisp hairline.
-    final outerStops = isDark
-        ? const [0.0, 0.50, 1.0]
-        : const [0.0, 0.48, 1.0];
+    final outerStops = isDark ? const [0.0, 0.50, 1.0] : const [0.0, 0.48, 1.0];
     final outerColors = highContrast
         ? [
-            (isDark ? Colors.white : const Color(0xFF0B0B0C))
-                .withValues(alpha: 0.85),
-            (isDark ? Colors.white : const Color(0xFF0B0B0C))
-                .withValues(alpha: 0.55),
-            (isDark ? Colors.white : const Color(0xFF0B0B0C))
-                .withValues(alpha: 0.85),
+            (isDark ? Colors.white : const Color(0xFF0B0B0C)).withValues(
+              alpha: 0.85,
+            ),
+            (isDark ? Colors.white : const Color(0xFF0B0B0C)).withValues(
+              alpha: 0.55,
+            ),
+            (isDark ? Colors.white : const Color(0xFF0B0B0C)).withValues(
+              alpha: 0.85,
+            ),
           ]
         : isDark
         ? [
-            const Color(0xD8FFFFFF)
-                .withValues(alpha: (0.85 * dragRimBoost).clamp(0, 1)),
-            const Color(0x30FFFFFF)
-                .withValues(alpha: (0.19 * dragRimBoost).clamp(0, 1)),
-            const Color(0x68FFFFFF)
-                .withValues(alpha: (0.41 * dragRimBoost).clamp(0, 1)),
+            const Color(
+              0xD8FFFFFF,
+            ).withValues(alpha: (0.85 * dragRimBoost).clamp(0, 1)),
+            const Color(
+              0x30FFFFFF,
+            ).withValues(alpha: (0.19 * dragRimBoost).clamp(0, 1)),
+            const Color(
+              0x68FFFFFF,
+            ).withValues(alpha: (0.41 * dragRimBoost).clamp(0, 1)),
           ]
         : [
-            const Color(0xF5FFFFFF)
-                .withValues(alpha: (0.96 * dragRimBoost).clamp(0, 1)),
-            const Color(0x45FFFFFF)
-                .withValues(alpha: (0.27 * dragRimBoost).clamp(0, 1)),
-            const Color(0x88FFFFFF)
-                .withValues(alpha: (0.53 * dragRimBoost).clamp(0, 1)),
+            const Color(
+              0xF5FFFFFF,
+            ).withValues(alpha: (0.96 * dragRimBoost).clamp(0, 1)),
+            const Color(
+              0x45FFFFFF,
+            ).withValues(alpha: (0.27 * dragRimBoost).clamp(0, 1)),
+            const Color(
+              0x88FFFFFF,
+            ).withValues(alpha: (0.53 * dragRimBoost).clamp(0, 1)),
           ];
 
     canvas.drawCircle(
@@ -2236,11 +2362,7 @@ class _ThumbGlyph extends StatelessWidget {
     if (customIcon == null) {
       markChild = CustomPaint(
         size: Size.square(iconSize),
-        painter: _ChevronToCheckPainter(
-          morph: morph,
-          color: color,
-          glow: glow,
-        ),
+        painter: _ChevronToCheckPainter(morph: morph, color: color, glow: glow),
       );
     } else {
       // Cross-swap custom icon with checkmark on confirmation.
@@ -2286,10 +2408,7 @@ class _ThumbGlyph extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           if (markOpacity > 0.01)
-            Opacity(
-              opacity: markOpacity,
-              child: markChild,
-            ),
+            Opacity(opacity: markOpacity, child: markChild),
           if (spinnerOpacity > 0.01)
             Opacity(
               opacity: spinnerOpacity,
@@ -2429,9 +2548,11 @@ Color _bestContrastInk(Color background) {
   final bgLum = background.computeLuminance();
   const darkInk = Color(0xFF0B0B0C);
   const lightInk = Color(0xFFFFFFFF);
-  final darkRatio = (math.max(bgLum, darkInk.computeLuminance()) + 0.05) /
+  final darkRatio =
+      (math.max(bgLum, darkInk.computeLuminance()) + 0.05) /
       (math.min(bgLum, darkInk.computeLuminance()) + 0.05);
-  final lightRatio = (math.max(bgLum, lightInk.computeLuminance()) + 0.05) /
+  final lightRatio =
+      (math.max(bgLum, lightInk.computeLuminance()) + 0.05) /
       (math.min(bgLum, lightInk.computeLuminance()) + 0.05);
   return darkRatio >= lightRatio ? darkInk : lightInk;
 }

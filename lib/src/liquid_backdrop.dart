@@ -38,50 +38,132 @@ class _Scene extends InheritedWidget {
   bool updateShouldNotify(_Scene oldWidget) => oldWidget.source != source;
 }
 
+// These are paint inputs, internal to Button and Slide. Offsets are relative
+// to the centre of the glass, independent of stage size and pixel density.
+class LensLight {
+  const LensLight({
+    this.press = 0,
+    this.thumb = false,
+    this.done = 0,
+    this.success = const Color(0xffffffff),
+    this.aim = Offset.zero,
+    this.growth = Offset.zero,
+    this.touch = Offset.zero,
+    this.glow = 0,
+    this.spread = 0,
+    this.white = 0,
+    this.ambient,
+    this.toward = Alignment.topCenter,
+    this.paintTrack,
+  });
+  final double press;
+  final bool thumb;
+  final double done;
+  final Color success;
+  final Offset aim;
+  final Offset growth;
+  final Offset touch;
+  final double glow;
+  final double spread;
+  final double white;
+  final Color? ambient;
+  final Alignment toward;
+  final void Function(Canvas)? paintTrack;
+}
+
 class LiquidLens extends SingleChildRenderObjectWidget {
-  const LiquidLens._(this.scene, this.anchor, {required super.child});
+  const LiquidLens._(
+    this.scene,
+    this.anchor,
+    this.light,
+    this.dpr, {
+    required super.child,
+  });
   final LiquidBackdrop scene;
   final BuildContext anchor;
+  final LensLight light;
+  final double dpr;
 
-  static Widget wrap(BuildContext context, Widget child) {
+  static bool available(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Scene>() != null;
+
+  static Widget wrap(BuildContext context, Widget child, LensLight light) {
     final anchor = context.getElementForInheritedWidgetOfExactType<_Scene>();
     if (anchor == null) return child;
     context.dependOnInheritedElement(anchor);
-    return LiquidLens._((anchor.widget as _Scene).source, anchor, child: child);
+    return LiquidLens._(
+      (anchor.widget as _Scene).source,
+      anchor,
+      light,
+      MediaQuery.devicePixelRatioOf(context),
+      child: child,
+    );
   }
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _LensBox(scene, anchor);
+  RenderObject createRenderObject(BuildContext context) => _LensBox(this);
   @override
   void updateRenderObject(BuildContext context, covariant _LensBox box) =>
-      box.update(scene, anchor);
+      box.update(this);
 }
 
 class _LensBox extends RenderProxyBox {
-  _LensBox(this.scene, this.anchor) : shader = scene.program.fragmentShader();
-  LiquidBackdrop scene;
-  BuildContext anchor;
+  _LensBox(this.lens) : shader = lens.scene.program.fragmentShader();
+  LiquidLens lens;
   ui.FragmentShader shader;
-  void update(LiquidBackdrop next, BuildContext nextAnchor) {
-    if (scene.program != next.program) {
+  void update(LiquidLens next) {
+    if (lens.scene.program != next.scene.program) {
       shader.dispose();
-      shader = next.program.fragmentShader();
+      shader = next.scene.program.fragmentShader();
     }
-    scene = next;
-    anchor = nextAnchor;
+    lens = next;
     markNeedsPaint();
   }
 
   @override
+  Rect get paintBounds => (Offset.zero & size).inflate(size.height);
+
+  @override
   void paint(PaintingContext context, Offset offset) {
-    final stage = anchor.findRenderObject()! as RenderBox;
+    final stage = lens.anchor.findRenderObject()! as RenderBox;
+    if (size.isEmpty || stage.size.isEmpty) return;
     final matrix = getTransformTo(stage);
-    final origin = MatrixUtils.transformPoint(matrix, Offset.zero);
-    final x = MatrixUtils.transformPoint(matrix, const Offset(1, 0)) - origin;
-    final y = MatrixUtils.transformPoint(matrix, const Offset(0, 1)) - origin;
+    final origin = MatrixUtils.transformPoint(matrix, size.center(Offset.zero));
+    final x =
+        MatrixUtils.transformPoint(matrix, size.center(const Offset(1, 0))) -
+        origin;
+    final y =
+        MatrixUtils.transformPoint(matrix, size.center(const Offset(0, 1))) -
+        origin;
+    final l = lens.light;
+    final ambient = l.ambient ?? const Color(0x00000000);
+    final bearing = Offset(l.toward.x, l.toward.y);
+    final toward = bearing.distance == 0
+        ? Offset.zero
+        : bearing / bearing.distance * ambient.a;
+
+    // Only the moving thumb needs a second sampler. Rasterise a local patch
+    // under it, never the screen or a previous frame of the thumb itself.
+    final layerSize = size + const Offset(16, 16);
+    ui.Image? layer;
+    final draw = l.paintTrack;
+    if (draw != null && l.press > .001 && l.done < .999) {
+      final recorder = ui.PictureRecorder();
+      final scale = lens.dpr.clamp(1.0, 2.0);
+      final width = (layerSize.width * scale).ceil();
+      final height = (layerSize.height * scale).ceil();
+      final canvas = Canvas(recorder)
+        ..scale(width / layerSize.width, height / layerSize.height)
+        ..translate(layerSize.width / 2, layerSize.height / 2);
+      draw(canvas);
+      final picture = recorder.endRecording();
+      layer = picture.toImageSync(width, height);
+      picture.dispose();
+    }
+
     final values = [
-      size.width,
+      size.width + 2 * l.growth.dx,
+      size.height + 2 * l.growth.dy,
       size.height,
       origin.dx / stage.size.width,
       origin.dy / stage.size.height,
@@ -89,17 +171,41 @@ class _LensBox extends RenderProxyBox {
       x.dy / stage.size.height,
       y.dx / stage.size.width,
       y.dy / stage.size.height,
-      scene.refraction ? 1.0 : 0.0,
+      lens.scene.refraction ? 1.0 : 0.0,
+      1 / lens.dpr,
+      l.thumb ? 1.0 : 0.0,
+      l.press,
+      l.done,
+      l.success.r,
+      l.success.g,
+      l.success.b,
+      l.aim.dx,
+      l.aim.dy,
+      l.touch.dx,
+      l.touch.dy,
+      l.glow,
+      l.spread,
+      l.white,
+      ambient.r,
+      ambient.g,
+      ambient.b,
+      toward.dx,
+      toward.dy,
+      layer == null ? 0.0 : 1.0,
+      layerSize.width,
+      layerSize.height,
     ];
     for (var i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
     }
-    shader.setImageSampler(0, scene.image);
+    shader.setImageSampler(0, lens.scene.image);
+    shader.setImageSampler(1, layer ?? lens.scene.image);
     final canvas = context.canvas;
     canvas.save();
-    canvas.translate(offset.dx, offset.dy);
-    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+    canvas.translate(offset.dx - l.growth.dx, offset.dy - l.growth.dy);
+    canvas.drawRect(paintBounds.shift(l.growth), Paint()..shader = shader);
     canvas.restore();
+    layer?.dispose();
     super.paint(context, offset);
   }
 

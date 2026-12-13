@@ -14,3 +14,9 @@ dev_dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/geist/Geist.ttf
+  assets:
+    - assets/geist/OFL.txt

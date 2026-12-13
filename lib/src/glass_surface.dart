@@ -115,7 +115,9 @@ class GlassSurface extends StatelessWidget {
       content = Opacity(opacity: opacity, child: content);
     }
 
-    if (paintRim || sheenAlpha > 0.001) {
+    // A focus border may appear after pointer down. Keep the content under
+    // the same parent so the editor and active gesture survive that change.
+    if (showSpecularRim || sheenAlpha > 0.001) {
       content = Stack(
         fit: StackFit.passthrough,
         children: [

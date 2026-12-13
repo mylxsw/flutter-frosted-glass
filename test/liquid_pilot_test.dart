@@ -75,6 +75,30 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Liquid focus rim keeps the editable mounted through typing and clear',
+    (tester) async {
+      final controller = TextEditingController(text: 'abc');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        stage(GlassTextField(controller: controller, showClearButton: true)),
+      );
+      await tester.pumpAndSettle();
+      final field = find.byType(EditableText);
+      final original = tester.element(field);
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(tester.element(field), same(original));
+      expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+      tester.testTextInput.enterText('abc12');
+      await tester.pump();
+      expect(controller.text, 'abc12');
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      expect(controller.text, isEmpty);
+    },
+  );
+
   testWidgets('GlassSegmentedTabs scrub and keyboard move the sampled lens', (
     tester,
   ) async {

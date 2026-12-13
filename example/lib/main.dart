@@ -1,11 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
+import 'liquid_pilot.dart' show LiquidPilot, loadLiquidProgram;
 import 'src/gallery_shell.dart';
 import 'src/gallery_state.dart';
 
-void main() {
-  runApp(const GalleryApp());
+void main(List<String> args) {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  final uri = Uri.base;
+  // Keep explicit launches on the original gallery path.
+  if (args.isNotEmpty ||
+      uri.hasQuery ||
+      uri.fragment.isNotEmpty && uri.fragment != '/' ||
+      binding.platformDispatcher.defaultRouteName != '/') {
+    runApp(const GalleryApp());
+    return;
+  }
+
+  runApp(
+    FutureBuilder(
+      future: loadLiquidProgram(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return const GalleryApp();
+        if (snapshot.hasData) {
+          return LiquidPilot(
+            snapshot.requireData,
+            galleryBuilder: (context) =>
+                GalleryApp(onBack: () => Navigator.of(context).pop()),
+          );
+        }
+        return const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: Scaffold(body: Center(child: CircularProgressIndicator())),
+        );
+      },
+    ),
+  );
 }
 
 /// Interactive gallery application showcasing all 16 frosted glass components.
@@ -16,12 +46,14 @@ class GalleryApp extends StatefulWidget {
     this.initialBackdrop = GalleryBackdropKind.studioNeutral,
     this.initialRouteId,
     this.textScaleOverride,
+    this.onBack,
   });
 
   final ThemeMode initialThemeMode;
   final GalleryBackdropKind initialBackdrop;
   final String? initialRouteId;
   final double? textScaleOverride;
+  final VoidCallback? onBack;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -74,7 +106,18 @@ class _GalleryAppState extends State<GalleryApp> {
           home = MediaQuery.withClampedTextScaling(
             minScaleFactor: clampedScale,
             maxScaleFactor: clampedScale,
-            child: GalleryShell(controller: _controller),
+            child: home,
+          );
+        }
+
+        if (widget.onBack case final back?) {
+          home = Scaffold(
+            appBar: AppBar(
+              leading: BackButton(onPressed: back),
+              title: const Text('Liquid Glass'),
+              toolbarHeight: 48,
+            ),
+            body: home,
           );
         }
 

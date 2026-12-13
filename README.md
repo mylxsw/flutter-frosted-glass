@@ -2,7 +2,7 @@
 
 A pure-Flutter frosted glass component library and interactive 6-platform gallery implementing the neutral editorial & optical frosted-glass design language ([`docs/reference-fidelity-global-design.md`](./docs/reference-fidelity-global-design.md)). Built on Flutter's native bounded `BackdropFilter` (`ClipRRect` / `ClipOval` + `ui.ImageFilter.blur(..., tileMode: TileMode.clamp)`) and pure-Flutter vector/gradient optics, keeping foreground text and icons razor sharp across iOS, Android, macOS, Windows, Linux, and Web.
 
-> **Honest Material Note:** All optical highlights, specular rims, dome fills, membrane bulges, and spring animations are implemented using native Flutter SDK primitives (`BackdropFilter` + `Canvas` / `Gradient` / `BoxShadow`) rather than WebGL2 refraction shaders.
+> The Liquid Glass demo uses a Flutter fragment shader for refraction. The 16-component gallery uses Flutter blur, gradients and shadows.
 
 ## Package Exports (`package:frosted_glass/frosted_glass.dart`)
 
@@ -15,12 +15,16 @@ A pure-Flutter frosted glass component library and interactive 6-platform galler
 
 ## Gallery (`example/`)
 
-Run the interactive gallery from `example/`:
+Run the example from `example/`:
 
 ```sh
 cd example
 flutter run
 ```
+
+The example opens on **Tabs, Switch and Select** with refraction enabled. Choose **Button · Slide to Confirm** at the top to try the other two controls. Choose **Tabs · Switch · Select** to switch back.
+
+Open **Gallery (16)** for the full gallery and use the top-left back arrow to return. If the shader fails to load, the gallery opens directly. Existing Web links with a query such as `?textScale=2.0` also open the gallery.
 
 Every public visual component has a 1:1 gallery entry with live interactive previews (`Preview | States | Code`), secondary Inspector drawer controls, Light/Dark themes, optional backdrop presets (`Studio Neutral` default, `Coastal Mesh`, `Drift Aurora`, `Editorial Pattern`, `Studio Matte`), keyboard navigation (`Tab`, `Arrows`, `Enter`/`Space`, `Home`/`End`, `Escape`, `Cmd/Ctrl+K`), reduced-motion & high-contrast adaptation, and dynamically generated copyable Dart snippets.
 

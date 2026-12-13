@@ -8,25 +8,27 @@ import 'package:frosted_glass/frosted_glass.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final program = await ui.FragmentProgram.fromAsset(
-    'packages/frosted_glass/shaders/liquid_lens.frag',
-  );
-  runApp(_Pilot(program));
+  runApp(LiquidPilot(await loadLiquidProgram()));
 }
+
+Future<ui.FragmentProgram> loadLiquidProgram() => ui.FragmentProgram.fromAsset(
+  'packages/frosted_glass/shaders/liquid_lens.frag',
+);
 
 const _paper = Color(0xffececee);
 const _night = Color(0xff121315);
 const _orange = Color(0xffff6900);
 const _ink = Color(0xff171717);
 
-class _Pilot extends StatefulWidget {
-  const _Pilot(this.program);
+class LiquidPilot extends StatefulWidget {
+  const LiquidPilot(this.program, {super.key, this.galleryBuilder});
+  final WidgetBuilder? galleryBuilder;
   final ui.FragmentProgram program;
   @override
-  State<_Pilot> createState() => _PilotState();
+  State<LiquidPilot> createState() => _PilotState();
 }
 
-class _PilotState extends State<_Pilot> {
+class _PilotState extends State<LiquidPilot> {
   bool dark = false;
   bool grid = false;
   bool refract = true;
@@ -77,6 +79,19 @@ class _PilotState extends State<_Pilot> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
+                            if (widget.galleryBuilder case final gallery?)
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  _switchDemo(),
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(builder: gallery),
+                                    ),
+                                    child: const Text('Gallery (16)'),
+                                  ),
+                                ],
+                              ),
                             if (!original)
                               _nextStage(ink)
                             else ...[
@@ -102,15 +117,8 @@ class _PilotState extends State<_Pilot> {
                               child: Column(
                                 children: [
                                   _controls(theme, ink),
-                                  TextButton(
-                                    onPressed: () =>
-                                        setState(() => original = !original),
-                                    child: Text(
-                                      original
-                                          ? 'Tabs · Switch · Select'
-                                          : 'Button · Slide to Confirm',
-                                    ),
-                                  ),
+                                  if (widget.galleryBuilder == null)
+                                    _switchDemo(),
                                 ],
                               ),
                             ),
@@ -127,6 +135,13 @@ class _PilotState extends State<_Pilot> {
       ),
     );
   }
+
+  Widget _switchDemo() => TextButton(
+    onPressed: () => setState(() => original = !original),
+    child: Text(
+      original ? 'Tabs · Switch · Select' : 'Button · Slide to Confirm',
+    ),
+  );
 
   Widget _nextStage(Color ink) {
     const periods = ['Day', 'Week', 'Month', 'Year'];

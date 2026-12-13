@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// A frosted-glass text input field with animated focus rim, morphing clear
 /// button, optional password masking, and damped error-shake feedback.
@@ -155,15 +156,14 @@ class _GlassTextFieldState extends State<GlassTextField>
             : GlassRadii.pillRadius);
 
     final well = GlassSurface(
+      lensDepth: _focused ? 1.15 : .65,
       tier: GlassMaterialTier.regular,
       borderRadius: resolvedRadius,
       borderColor: borderColor,
       useBackdropGroup: widget.useBackdropGroup,
       tint: widget.enabled
           ? (theme.isDark ? const Color(0xB3171717) : const Color(0xB3FFFFFF))
-          : (theme.isDark
-                ? const Color(0x59171717)
-                : const Color(0x66FFFFFF)),
+          : (theme.isDark ? const Color(0x59171717) : const Color(0x66FFFFFF)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
@@ -192,7 +192,8 @@ class _GlassTextFieldState extends State<GlassTextField>
                 child: Semantics(
                   textField: true,
                   enabled: widget.enabled,
-                  label: widget.semanticLabel ?? widget.label ?? widget.hintText,
+                  label:
+                      widget.semanticLabel ?? widget.label ?? widget.hintText,
                   child: TextField(
                     controller: _controller,
                     focusNode: _focusNode,
@@ -248,18 +249,30 @@ class _GlassTextFieldState extends State<GlassTextField>
                         child: InkWell(
                           borderRadius: GlassRadii.pillRadius,
                           onTap: _clear,
-                          child: Container(
-                            width: 26,
-                            height: 26,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: theme.secondaryInk.withValues(alpha: 0.16),
-                            ),
-                            child: Icon(
-                              Icons.close_rounded,
-                              size: 15,
-                              color: theme.primaryInk,
-                            ),
+                          child: Builder(
+                            builder: (context) {
+                              final clear = Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: theme.secondaryInk.withValues(
+                                    alpha: 0.16,
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 15,
+                                  color: theme.primaryInk,
+                                ),
+                              );
+                              if (theme.highContrast || !_hasText) return clear;
+                              return LiquidLens.wrap(
+                                context,
+                                clear,
+                                const LensLight(press: .45),
+                              );
+                            },
                           ),
                         ),
                       ),

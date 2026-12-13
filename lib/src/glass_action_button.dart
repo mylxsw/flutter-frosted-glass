@@ -273,6 +273,7 @@ class _GlassActionButtonState extends State<GlassActionButton>
                   children: [
                     Flexible(
                       child: GlassSurface(
+                        lensDepth: _pressed ? 1.55 : 1.15,
                         key: _surfaceKey,
                         tier: tier,
                         tint: effectiveTint,
@@ -319,6 +320,7 @@ class _GlassActionButtonState extends State<GlassActionButton>
                       height: height,
                       child: isSplit
                           ? GlassSurface(
+                              lensDepth: _pressed ? 1.55 : 1.15,
                               tier: tier,
                               tint: effectiveTint,
                               borderColor: borderColor,

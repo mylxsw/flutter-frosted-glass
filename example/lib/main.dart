@@ -1,7 +1,10 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 import 'liquid_pilot.dart' show LiquidPilot, loadLiquidProgram;
+import 'src/gallery_backdrop.dart';
 import 'src/gallery_shell.dart';
 import 'src/gallery_state.dart';
 
@@ -9,13 +12,11 @@ void main(List<String> args) {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final uri = Uri.base;
   // Keep explicit launches on the original gallery path.
-  if (args.isNotEmpty ||
+  final direct =
+      args.isNotEmpty ||
       uri.queryParameters.containsKey('textScale') ||
       uri.fragment.isNotEmpty && uri.fragment != '/' ||
-      binding.platformDispatcher.defaultRouteName != '/') {
-    runApp(const GalleryApp());
-    return;
-  }
+      binding.platformDispatcher.defaultRouteName != '/';
 
   runApp(
     FutureBuilder(
@@ -23,10 +24,14 @@ void main(List<String> args) {
       builder: (context, snapshot) {
         if (snapshot.hasError) return const GalleryApp();
         if (snapshot.hasData) {
+          if (direct) return GalleryApp(program: snapshot.requireData);
           return LiquidPilot(
             snapshot.requireData,
-            galleryBuilder: (context) =>
-                GalleryApp(onBack: () => Navigator.of(context).pop()),
+            galleryBuilder: (context) => GalleryApp(
+              program: snapshot.requireData,
+              initialRouteId: 'surface',
+              onBack: () => Navigator.of(context).pop(),
+            ),
           );
         }
         return const MaterialApp(
@@ -47,6 +52,7 @@ class GalleryApp extends StatefulWidget {
     this.initialRouteId,
     this.textScaleOverride,
     this.onBack,
+    this.program,
   });
 
   final ThemeMode initialThemeMode;
@@ -54,6 +60,7 @@ class GalleryApp extends StatefulWidget {
   final String? initialRouteId;
   final double? textScaleOverride;
   final VoidCallback? onBack;
+  final ui.FragmentProgram? program;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -112,6 +119,7 @@ class _GalleryAppState extends State<GalleryApp> {
 
         if (widget.onBack case final back?) {
           home = Scaffold(
+            backgroundColor: Colors.transparent,
             appBar: AppBar(
               leading: BackButton(onPressed: back),
               title: const Text('Liquid Glass'),
@@ -139,6 +147,14 @@ class _GalleryAppState extends State<GalleryApp> {
             brightness: Brightness.dark,
             extensions: [darkGlass],
           ),
+          builder: widget.program == null
+              ? null
+              : (context, child) => GalleryBackdrop(
+                  kind: _controller.backdrop,
+                  program: widget.program,
+                  refraction: _controller.refraction,
+                  child: child!,
+                ),
           home: home,
         );
       },

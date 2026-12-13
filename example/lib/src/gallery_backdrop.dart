@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
@@ -11,10 +12,14 @@ class GalleryBackdrop extends StatefulWidget {
   const GalleryBackdrop({
     super.key,
     required this.kind,
+    this.program,
+    this.refraction = true,
     required this.child,
   });
 
   final GalleryBackdropKind kind;
+  final ui.FragmentProgram? program;
+  final bool refraction;
   final Widget child;
 
   @override
@@ -62,8 +67,96 @@ class _GalleryBackdropState extends State<GalleryBackdrop>
 
   @override
   void dispose() {
+    _texture?.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  ui.Image? _texture;
+  (GalleryBackdropKind, bool, Size)? _key;
+
+  // A single authored texture below the Navigator, shared by all routes.
+  // Drift changes only the image transform, never the raster or its contents.
+  ui.Image _scene(Size size, bool dark) {
+    final key = (widget.kind, dark, size);
+    if (_key == key) return _texture!;
+    final recorder = ui.PictureRecorder();
+    final scale = math.min(2.0, 2400 / size.longestSide);
+    final canvas = Canvas(recorder)..scale(scale);
+    final rect = Offset.zero & size;
+    final painter = switch (widget.kind) {
+      GalleryBackdropKind.studioNeutral => _StudioMattePainter(isDark: dark),
+      GalleryBackdropKind.studioMatte => _StudioMattePainter(isDark: dark),
+      GalleryBackdropKind.coastalMesh => _CoastalMeshPainter(isDark: dark),
+      GalleryBackdropKind.driftAurora => _DriftAuroraPainter(
+        isDark: dark,
+        phase: .25,
+      ),
+      GalleryBackdropKind.editorialPattern => _EditorialPatternPainter(
+        isDark: dark,
+      ),
+    };
+    painter.paint(canvas, size);
+    final paper = dark ? const Color(0xff121315) : const Color(0xfff7f8fa);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..color = paper.withValues(
+          alpha: widget.kind == GalleryBackdropKind.studioNeutral ? .76 : .5,
+        ),
+    );
+    if (widget.kind != GalleryBackdropKind.studioMatte) {
+      final ink = Paint()
+        ..strokeWidth = 1.3
+        ..color = (dark ? Colors.white : const Color(0xff132243)).withValues(
+          alpha: .17,
+        );
+      for (double x = -size.height * .36; x < size.width; x += 34) {
+        canvas.drawLine(
+          Offset(x, 0),
+          Offset(x + size.height * .36, size.height),
+          ink,
+        );
+      }
+      const colors = [Color(0xff438bff), Color(0xffee6834), Color(0xff0cb599)];
+      for (int i = 0; i * 182 < size.width + size.height * .36; i++) {
+        final x = i * 182.0 - size.height * .36;
+        canvas.drawLine(
+          Offset(x, 0),
+          Offset(x + size.height * .36, size.height),
+          Paint()
+            ..strokeWidth = 28
+            ..color = colors[i % 3].withValues(alpha: dark ? .34 : .28),
+        );
+      }
+    }
+    if (widget.kind == GalleryBackdropKind.studioNeutral) {
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              paper,
+              paper.withValues(alpha: .96),
+              paper.withValues(alpha: 0),
+              paper.withValues(alpha: 0),
+              paper,
+            ],
+            stops: const [0, .20, .40, .62, 1],
+          ).createShader(rect),
+      );
+    }
+    final pic = recorder.endRecording();
+    _texture?.dispose();
+    _texture = pic.toImageSync(
+      (size.width * scale).ceil(),
+      (size.height * scale).ceil(),
+    );
+    pic.dispose();
+    _key = key;
+    return _texture!;
   }
 
   @override
@@ -71,6 +164,27 @@ class _GalleryBackdropState extends State<GalleryBackdrop>
     final theme = GlassTheme.of(context);
     final isDark = theme.isDark;
 
+    if (widget.program case final program?) {
+      return LayoutBuilder(
+        builder: (context, box) {
+          if (box.biggest.isEmpty) return widget.child;
+          final image = _scene(box.biggest, isDark);
+          return AnimatedBuilder(
+            animation: _controller,
+            child: widget.child,
+            builder: (context, child) => LiquidBackdrop(
+              image: image,
+              program: program,
+              refraction: widget.refraction,
+              pan: widget.kind.isAnimated && !theme.reducedMotion
+                  ? math.sin(_controller.value * 2 * math.pi) * 70
+                  : 0,
+              child: child!,
+            ),
+          );
+        },
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -130,18 +244,19 @@ class _CoastalMeshPainter extends CustomPainter {
 
     // Soft radial orbs
     final orb1 = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          (isDark ? const Color(0xFF4EC4B6) : const Color(0xFFF6FAFA))
-              .withValues(alpha: isDark ? 0.34 : 0.42),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(
-          center: Offset(size.width * 0.25, size.height * 0.28),
-          radius: size.shortestSide * 0.45,
-        ),
-      );
+      ..shader =
+          RadialGradient(
+            colors: [
+              (isDark ? const Color(0xFF4EC4B6) : const Color(0xFFF6FAFA))
+                  .withValues(alpha: isDark ? 0.34 : 0.42),
+              Colors.transparent,
+            ],
+          ).createShader(
+            Rect.fromCircle(
+              center: Offset(size.width * 0.25, size.height * 0.28),
+              radius: size.shortestSide * 0.45,
+            ),
+          );
     canvas.drawCircle(
       Offset(size.width * 0.25, size.height * 0.28),
       size.shortestSide * 0.45,
@@ -149,17 +264,18 @@ class _CoastalMeshPainter extends CustomPainter {
     );
 
     final orb2 = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFFF0BA88).withValues(alpha: isDark ? 0.28 : 0.48),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(
-          center: Offset(size.width * 0.78, size.height * 0.72),
-          radius: size.shortestSide * 0.42,
-        ),
-      );
+      ..shader =
+          RadialGradient(
+            colors: [
+              const Color(0xFFF0BA88).withValues(alpha: isDark ? 0.28 : 0.48),
+              Colors.transparent,
+            ],
+          ).createShader(
+            Rect.fromCircle(
+              center: Offset(size.width * 0.78, size.height * 0.72),
+              radius: size.shortestSide * 0.42,
+            ),
+          );
     canvas.drawCircle(
       Offset(size.width * 0.78, size.height * 0.72),
       size.shortestSide * 0.42,

@@ -257,6 +257,7 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
         },
         child: SizeChangedLayoutNotifier(
           child: GlassSurface(
+            lensDepth: 0,
             tier: GlassMaterialTier.subtle,
             blurSigma: 0,
             tint: liquid
@@ -378,6 +379,7 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
                                     },
                                   )
                                 : GlassSurface(
+                                    lensDepth: 0,
                                     tier: GlassMaterialTier.prominent,
                                     blurSigma: lensSigma,
                                     tint: lensTint,

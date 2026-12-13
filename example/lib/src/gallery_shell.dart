@@ -58,6 +58,7 @@ class _GalleryShellState extends State<GalleryShell> {
 
   void _openInspectorSheet(BuildContext context, bool isNarrow) {
     showGlassSheet<void>(
+      useRootNavigator: false,
       context: context,
       side: isNarrow ? GlassSheetSide.bottom : GlassSheetSide.trailing,
       title: Row(
@@ -92,122 +93,135 @@ class _GalleryShellState extends State<GalleryShell> {
               : MediaQuery.sizeOf(context).width;
           final isNarrow = width < 720;
           final isWide = width >= 1080;
-        final borderColor =
-            isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
-        final isNeutral =
-            widget.controller.backdrop == GalleryBackdropKind.studioNeutral;
-        final sidebarBg = isNeutral
-            ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
-            : (isDark ? const Color(0xDB08090A) : const Color(0xDBFBFBFC));
+          final borderColor = isDark
+              ? const Color(0x13FFFFFF)
+              : const Color(0x14000000);
+          final isNeutral =
+              widget.controller.backdrop == GalleryBackdropKind.studioNeutral;
+          final sidebarBg = isNeutral
+              ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
+              : (isDark ? const Color(0xDB08090A) : const Color(0xDBFBFBFC));
 
-        return Shortcuts(
-          shortcuts: const <ShortcutActivator, Intent>{
-            SingleActivator(LogicalKeyboardKey.keyK, meta: true):
-                _FocusSearchIntent(),
-            SingleActivator(LogicalKeyboardKey.keyK, control: true):
-                _FocusSearchIntent(),
-            SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
-          },
-          child: Actions(
-            actions: <Type, Action<Intent>>{
-              _FocusSearchIntent: CallbackAction<_FocusSearchIntent>(
-                onInvoke: (_) {
-                  _focusSearch(isNarrow);
-                  return null;
-                },
-              ),
-              DismissIntent: CallbackAction<DismissIntent>(
-                onInvoke: (_) {
-                  _handleEscape();
-                  return null;
-                },
-              ),
+          return Shortcuts(
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.keyK, meta: true):
+                  _FocusSearchIntent(),
+              SingleActivator(LogicalKeyboardKey.keyK, control: true):
+                  _FocusSearchIntent(),
+              SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
             },
-            child: GlassToastOverlay(
-              controller: widget.controller.toastController,
-              child: Scaffold(
-                key: _scaffoldKey,
-                backgroundColor: Colors.transparent,
-                drawer: isNarrow
-                    ? Drawer(
-                        backgroundColor:
-                            isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC),
-                        elevation: 0,
-                        width: 280,
-                        child: SafeArea(
-                          child: _NavigationRail(
-                            controller: widget.controller,
-                            searchController: _searchController,
-                            searchFocusNode: _searchFocusNode,
-                            onItemSelected: () =>
-                                Navigator.of(context).maybePop(),
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                _FocusSearchIntent: CallbackAction<_FocusSearchIntent>(
+                  onInvoke: (_) {
+                    _focusSearch(isNarrow);
+                    return null;
+                  },
+                ),
+                DismissIntent: CallbackAction<DismissIntent>(
+                  onInvoke: (_) {
+                    _handleEscape();
+                    return null;
+                  },
+                ),
+              },
+              child: GlassToastOverlay(
+                controller: widget.controller.toastController,
+                child: Scaffold(
+                  key: _scaffoldKey,
+                  backgroundColor: Colors.transparent,
+                  drawer: isNarrow
+                      ? Drawer(
+                          backgroundColor: isDark
+                              ? const Color(0xFF08090A)
+                              : const Color(0xFFFBFBFC),
+                          elevation: 0,
+                          width: 280,
+                          child: SafeArea(
+                            child: _NavigationRail(
+                              controller: widget.controller,
+                              searchController: _searchController,
+                              searchFocusNode: _searchFocusNode,
+                              onItemSelected: () =>
+                                  Navigator.of(context).maybePop(),
+                            ),
                           ),
-                        ),
-                      )
-                    : null,
-                body: GalleryBackdrop(
-                  kind: widget.controller.backdrop,
-                  child: SafeArea(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!isNarrow)
-                          ClipRect(
-                            child: isNeutral
-                                ? Container(
-                                    width: isWide ? 240 : 236,
-                                    decoration: BoxDecoration(
-                                      color: sidebarBg,
-                                      border: Border(
-                                        right: BorderSide(color: borderColor),
-                                      ),
-                                    ),
-                                    child: _NavigationRail(
-                                      controller: widget.controller,
-                                      searchController: _searchController,
-                                      searchFocusNode: _searchFocusNode,
-                                    ),
-                                  )
-                                : BackdropFilter(
-                                    filter: ui.ImageFilter.blur(
-                                      sigmaX: 20,
-                                      sigmaY: 20,
-                                      tileMode: ui.TileMode.clamp,
-                                    ),
-                                    child: Container(
-                                      width: isWide ? 240 : 236,
-                                      decoration: BoxDecoration(
-                                        color: sidebarBg,
-                                        border: Border(
-                                          right: BorderSide(color: borderColor),
+                        )
+                      : null,
+                  body: Builder(
+                    builder: (context) {
+                      final body = SafeArea(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!isNarrow)
+                              ClipRect(
+                                child: isNeutral
+                                    ? Container(
+                                        width: isWide ? 240 : 236,
+                                        decoration: BoxDecoration(
+                                          color: sidebarBg,
+                                          border: Border(
+                                            right: BorderSide(
+                                              color: borderColor,
+                                            ),
+                                          ),
+                                        ),
+                                        child: _NavigationRail(
+                                          controller: widget.controller,
+                                          searchController: _searchController,
+                                          searchFocusNode: _searchFocusNode,
+                                        ),
+                                      )
+                                    : BackdropFilter(
+                                        filter: ui.ImageFilter.blur(
+                                          sigmaX: 20,
+                                          sigmaY: 20,
+                                          tileMode: ui.TileMode.clamp,
+                                        ),
+                                        child: Container(
+                                          width: isWide ? 240 : 236,
+                                          decoration: BoxDecoration(
+                                            color: sidebarBg,
+                                            border: Border(
+                                              right: BorderSide(
+                                                color: borderColor,
+                                              ),
+                                            ),
+                                          ),
+                                          child: _NavigationRail(
+                                            controller: widget.controller,
+                                            searchController: _searchController,
+                                            searchFocusNode: _searchFocusNode,
+                                          ),
                                         ),
                                       ),
-                                      child: _NavigationRail(
-                                        controller: widget.controller,
-                                        searchController: _searchController,
-                                        searchFocusNode: _searchFocusNode,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                        Expanded(
-                          child: _CenterEditorialStage(
-                            controller: widget.controller,
-                            isNarrow: isNarrow,
-                            onOpenDrawer: () =>
-                                _scaffoldKey.currentState?.openDrawer(),
-                            onOpenInspector: () =>
-                                _openInspectorSheet(context, isNarrow),
-                          ),
+                              ),
+                            Expanded(
+                              child: _CenterEditorialStage(
+                                controller: widget.controller,
+                                isNarrow: isNarrow,
+                                onOpenDrawer: () =>
+                                    _scaffoldKey.currentState?.openDrawer(),
+                                onOpenInspector: () =>
+                                    _openInspectorSheet(context, isNarrow),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                      return LiquidBackdrop.present(context)
+                          ? body
+                          : GalleryBackdrop(
+                              kind: widget.controller.backdrop,
+                              child: body,
+                            );
+                    },
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
         },
       ),
     );
@@ -1016,20 +1030,22 @@ class _ComponentShowcaseFrame extends StatelessWidget {
     final theme = GlassTheme.of(context);
     final isDark = theme.isDark;
     final isNeutral = controller.backdrop == GalleryBackdropKind.studioNeutral;
-    final borderColor =
-        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final borderColor = isDark
+        ? const Color(0x13FFFFFF)
+        : const Color(0x14000000);
     final headerBarBg = isNeutral
         ? (isDark ? const Color(0xFF0D0E10) : const Color(0xFFFFFFFF))
         : (isDark ? const Color(0xDB0D0E10) : const Color(0xDBFFFFFF));
-    final stageBg = isNeutral
+    final stageBg = isNeutral && !LiquidBackdrop.present(context)
         ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
         : Colors.transparent;
     final statesBg = isNeutral
         ? (isDark ? const Color(0xFF08090A) : const Color(0xFFFBFBFC))
         : (isDark ? const Color(0x7308090A) : const Color(0x73FBFBFC));
     final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
-    final activePillBg =
-        isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFFFFF);
+    final activePillBg = isDark
+        ? const Color(0xFF1A1B1E)
+        : const Color(0xFFFFFFFF);
     final code = spec.buildSnippet(controller.inspector);
 
     final headerTextBlock = Column(
@@ -1130,9 +1146,25 @@ class _ComponentShowcaseFrame extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        if (LiquidBackdrop.present(context) &&
+                            !theme.highContrast &&
+                            controller.workbenchTab == 0)
+                          _QuietPillButton(
+                            semanticLabel: 'Toggle refraction',
+                            bgColor: activePillBg,
+                            borderColor: borderColor,
+                            fgColor: theme.primaryInk,
+                            icon: Icons.lens_blur,
+                            label: controller.refraction
+                                ? 'Refraction on'
+                                : 'Refraction off',
+                            onTap: controller.toggleRefraction,
+                          ),
                         if (spec.id == 'slide-to-confirm' &&
                             controller.workbenchTab == 0) ...[
                           _QuietPillButton(
@@ -1155,7 +1187,8 @@ class _ComponentShowcaseFrame extends StatelessWidget {
                               ),
                             ),
                           ],
-                        ] else if (!isNarrow)
+                        ] else if (!isNarrow &&
+                            !LiquidBackdrop.present(context))
                           Padding(
                             padding: const EdgeInsets.only(right: 4),
                             child: Text(
@@ -1175,9 +1208,7 @@ class _ComponentShowcaseFrame extends StatelessWidget {
               if (controller.workbenchTab == 0)
                 Container(
                   color: stageBg,
-                  constraints: BoxConstraints(
-                    minHeight: isNarrow ? 300 : 376,
-                  ),
+                  constraints: BoxConstraints(minHeight: isNarrow ? 300 : 376),
                   padding: EdgeInsets.symmetric(
                     horizontal: isNarrow ? 16 : 36,
                     vertical: isNarrow ? 24 : 36,

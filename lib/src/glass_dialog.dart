@@ -43,6 +43,7 @@ class GlassDialog extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: GlassSurface(
+            lensDepth: .95,
             tier: tier,
             borderRadius: GlassRadii.xlRadius,
             padding: const EdgeInsets.all(GlassSpacing.lg),
@@ -98,6 +99,7 @@ class GlassDialog extends StatelessWidget {
 /// with a gentle spring rise animation (honoring reduced motion).
 Future<T?> showGlassDialog<T>({
   required BuildContext context,
+  bool useRootNavigator = true,
   Widget? title,
   Widget? content,
   List<Widget> actions = const [],
@@ -109,6 +111,7 @@ Future<T?> showGlassDialog<T>({
   final reduced = theme.reducedMotion;
 
   return showGeneralDialog<T>(
+    useRootNavigator: useRootNavigator,
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,

@@ -137,6 +137,7 @@ class _GlassSwitchState extends State<GlassSwitch>
           width: _trackWidth,
           height: _trackHeight,
           child: GlassSurface(
+            lensDepth: 0,
             tier: t > 0.5 ? GlassMaterialTier.tinted : GlassMaterialTier.subtle,
             clipBehavior: liquid ? Clip.none : Clip.antiAlias,
             blurSigma: liquid ? 0 : 10,
@@ -214,6 +215,7 @@ class _GlassSwitchState extends State<GlassSwitch>
                       height: thumbHeight,
                       child: activeLens
                           ? GlassSurface(
+                              lensDepth: 0,
                               tier: GlassMaterialTier.regular,
                               blurSigma: 6,
                               tint: Colors.white.withValues(alpha: 0.42),

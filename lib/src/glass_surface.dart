@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// A bounded frosted-glass surface that blurs Flutter content painted behind
 /// it while keeping foreground widgets razor sharp.
@@ -25,6 +26,7 @@ class GlassSurface extends StatelessWidget {
     this.useBackdropGroup = false,
     this.backdropGroupKey,
     this.surfaceOpacity = 1.0,
+    this.lensDepth = 1.0,
   }) : assert(blurSigma >= 0 && blurSigma < double.infinity),
        assert(surfaceOpacity >= 0 && surfaceOpacity <= 1.0);
 
@@ -73,6 +75,10 @@ class GlassSurface extends StatelessWidget {
   /// Opacity (`0..1`) applied to glass fill, rim, shadow, and foreground
   /// without wrapping [BackdropFilter] in an isolating [Opacity] layer.
   final double surfaceOpacity;
+
+  /// Depth of the refracting rim on an explicit LiquidBackdrop. Zero keeps
+  /// the conventional well underneath a control with its own moving lens.
+  final double lensDepth;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +164,12 @@ class GlassSurface extends StatelessWidget {
       );
     }
 
+    final liquid =
+        lensDepth > 0 &&
+        effectiveSigma > 0 &&
+        showSpecularRim &&
+        !theme.highContrast &&
+        LiquidLens.available(context);
     final panel = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
@@ -167,7 +179,23 @@ class GlassSurface extends StatelessWidget {
           colors: [topFill, baseFill],
         ),
       ),
-      child: content,
+      child: liquid
+          ? LiquidLens.wrap(
+              context,
+              content,
+              LensLight(
+                radius: [
+                  radius.topLeft.x,
+                  radius.topRight.x,
+                  radius.bottomLeft.x,
+                  radius.bottomRight.x,
+                  1.0,
+                ].reduce((a, b) => a > b ? a : b),
+                shell: lensDepth.clamp(.1, 1.6),
+                opacity: opacity,
+              ),
+            )
+          : content,
     );
 
     final scaledSigma = effectiveSigma * (opacity < 0.999 ? opacity : 1.0);
@@ -188,8 +216,11 @@ class GlassSurface extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: (theme.isDark ? const Color(0x3D000000) : const Color(0x0F000000))
-                .withValues(alpha: (theme.isDark ? 0.24 : 0.06) * opacity),
+            color:
+                (theme.isDark
+                        ? const Color(0x3D000000)
+                        : const Color(0x0F000000))
+                    .withValues(alpha: (theme.isDark ? 0.24 : 0.06) * opacity),
             blurRadius: theme.isDark ? 4 : 3,
             offset: Offset(0, theme.isDark ? 2 : 1),
           ),

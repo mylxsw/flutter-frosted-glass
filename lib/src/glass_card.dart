@@ -147,6 +147,7 @@ class _GlassCardState extends State<GlassCard>
 
     Widget buildSurface(Size size) {
       final surface = GlassSurface(
+        lensDepth: _hovered ? 1.05 : .8,
         borderRadius: widget.borderRadius,
         blurSigma: widget.blurSigma,
         tint: widget.tint,

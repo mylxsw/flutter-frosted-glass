@@ -51,8 +51,7 @@ final List<ComponentSpec> kComponentCatalog = [
     name: 'GlassSurface',
     category: ComponentCategory.surfaces,
     verb: 'Lens',
-    summary:
-        'Drag the glass to see the lines bend beneath the text.',
+    summary: 'Drag the glass to see the lines bend beneath the text.',
     buildLivePreview: (context, controller) =>
         _DraggableSurfaceStage(controller: controller, isCard: false),
     buildStatesMatrix: (context, controller) => _StateGrid(
@@ -62,14 +61,13 @@ final List<ComponentSpec> kComponentCatalog = [
             label: tier.name.toUpperCase(),
             child: GlassSurface(
               tier: tier,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Text(
                 '${tier.name} tier',
                 style: TextStyle(
-                  color: tier == GlassMaterialTier.tinted && !_usesLiquid(context, controller)
+                  color:
+                      tier == GlassMaterialTier.tinted &&
+                          !_usesLiquid(context, controller)
                       ? GlassTheme.of(context).onAccent
                       : GlassTheme.of(context).primaryInk,
                   fontWeight: FontWeight.w600,
@@ -101,18 +99,20 @@ final List<ComponentSpec> kComponentCatalog = [
       _InspectorToggle(
         label: 'Specular Rim',
         value: controller.inspector.showSpecularRim,
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.showSpecularRim = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.showSpecularRim = v,
+        ),
       ),
       _InspectorToggle(
         label: 'Drag Surface',
         value: controller.inspector.dragSurface,
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.dragSurface = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.dragSurface = v,
+        ),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSurface(
@@ -181,8 +181,9 @@ GlassSurface(
       _InspectorToggle(
         label: 'Interactive',
         value: controller.inspector.interactive,
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.interactive = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.interactive = v,
+        ),
       ),
       _InspectorToggle(
         label: 'Selected',
@@ -193,8 +194,9 @@ GlassSurface(
       _InspectorToggle(
         label: 'Drag Surface',
         value: controller.inspector.dragSurface,
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.dragSurface = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.dragSurface = v,
+        ),
       ),
       _InspectorToggle(
         label: 'Disabled',
@@ -203,8 +205,8 @@ GlassSurface(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassCard(
@@ -290,8 +292,8 @@ GlassCard(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassButton(
@@ -369,8 +371,8 @@ GlassButton(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassActionButton(
@@ -466,8 +468,8 @@ GlassActionButton(
         ),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassButtonGroup(
@@ -584,8 +586,9 @@ GlassButtonGroup(
           (GlassSlideSize.lg, 'LG'),
           (GlassSlideSize.xl, 'XL'),
         ],
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.slideSize = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.slideSize = v,
+        ),
       ),
       _InspectorToggle(
         label: 'Trailing Fill',
@@ -640,8 +643,8 @@ GlassButtonGroup(
         ),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSlideToConfirm(
@@ -751,8 +754,8 @@ GlassSlideToConfirm(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSegmentedTabs(
@@ -804,19 +807,11 @@ GlassSegmentedTabs(
             ),
             const _StateSpecimen(
               label: 'DISABLED OFF',
-              child: GlassSwitch(
-                value: false,
-                enabled: false,
-                onChanged: null,
-              ),
+              child: GlassSwitch(value: false, enabled: false, onChanged: null),
             ),
             const _StateSpecimen(
               label: 'DISABLED ON',
-              child: GlassSwitch(
-                value: true,
-                enabled: false,
-                onChanged: null,
-              ),
+              child: GlassSwitch(value: true, enabled: false, onChanged: null),
             ),
           ],
         ),
@@ -837,8 +832,8 @@ GlassSegmentedTabs(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSwitch(
@@ -926,8 +921,8 @@ GlassSwitch(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassCheckbox(
@@ -1016,9 +1011,7 @@ GlassCheckbox(
                   value: 'coastal',
                   enabled: false,
                   onChanged: null,
-                  items: [
-                    GlassSelectItem(value: 'coastal', label: 'Disabled'),
-                  ],
+                  items: [GlassSelectItem(value: 'coastal', label: 'Disabled')],
                 ),
               ),
             ),
@@ -1048,8 +1041,8 @@ GlassCheckbox(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSelect<String>(
@@ -1082,17 +1075,12 @@ GlassSelect<String>(
           label: 'EMPTY',
           child: SizedBox(
             width: 220,
-            child: GlassTextField(
-              hintText: 'Project slug',
-            ),
+            child: GlassTextField(hintText: 'Project slug'),
           ),
         ),
         _StateSpecimen(
           label: 'FILLED + CLEAR',
-          child: SizedBox(
-            width: 220,
-            child: _StatefulSampleTextField(),
-          ),
+          child: SizedBox(width: 220, child: _StatefulSampleTextField()),
         ),
         _StateSpecimen(
           label: 'ERROR',
@@ -1108,10 +1096,7 @@ GlassSelect<String>(
           label: 'DISABLED',
           child: SizedBox(
             width: 220,
-            child: GlassTextField(
-              hintText: 'Read-only field',
-              enabled: false,
-            ),
+            child: GlassTextField(hintText: 'Read-only field', enabled: false),
           ),
         ),
       ],
@@ -1152,8 +1137,8 @@ GlassSelect<String>(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassTextField(
@@ -1211,11 +1196,7 @@ GlassTextField(
               label: 'DISABLED',
               child: SizedBox(
                 width: 220,
-                child: GlassSlider(
-                  value: 0.4,
-                  enabled: false,
-                  onChanged: null,
-                ),
+                child: GlassSlider(value: 0.4, enabled: false, onChanged: null),
               ),
             ),
           ],
@@ -1244,8 +1225,8 @@ GlassTextField(
             controller.updateInspector(() => controller.inspector.disabled = v),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassSlider(
@@ -1271,8 +1252,9 @@ GlassSlider(
       final s = controller.inspector;
       final theme = GlassTheme.of(context);
       final isDark = theme.isDark;
-      final borderColor =
-          isDark ? const Color(0x1FFFFFFF) : const Color(0x1A000000);
+      final borderColor = isDark
+          ? const Color(0x1FFFFFFF)
+          : const Color(0x1A000000);
       return Stack(
         alignment: Alignment.center,
         children: [
@@ -1284,7 +1266,9 @@ GlassSlider(
                 width: 300,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: LiquidBackdrop.present(context) ? Colors.transparent : isDark
+                  color: LiquidBackdrop.present(context)
+                      ? Colors.transparent
+                      : isDark
                       ? const Color(0xE00D0E10)
                       : const Color(0xEBFFFFFF),
                   borderRadius: BorderRadius.circular(28),
@@ -1341,10 +1325,7 @@ GlassSlider(
       children: [
         _StateSpecimen(
           label: 'NEUTRAL',
-          child: GlassBadge(
-            label: 'Neutral',
-            tone: GlassTone.neutral,
-          ),
+          child: GlassBadge(label: 'Neutral', tone: GlassTone.neutral),
         ),
         _StateSpecimen(
           label: 'ACCENT + PULSE',
@@ -1393,8 +1374,9 @@ GlassSlider(
           (GlassTone.danger, 'Danger'),
           (GlassTone.info, 'Info'),
         ],
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.badgeTone = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.badgeTone = v,
+        ),
       ),
       _SizeSelector(controller: controller),
       _InspectorToggle(
@@ -1406,18 +1388,20 @@ GlassSlider(
       _InspectorToggle(
         label: 'Pulse Dot',
         value: controller.inspector.badgePulse,
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.badgePulse = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.badgePulse = v,
+        ),
       ),
       _InspectorToggle(
         label: 'Leading Icon',
         value: controller.inspector.badgeIcon,
-        onChanged: (v) =>
-            controller.updateInspector(() => controller.inspector.badgeIcon = v),
+        onChanged: (v) => controller.updateInspector(
+          () => controller.inspector.badgeIcon = v,
+        ),
       ),
     ],
-    buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
+    buildSnippet: (s) =>
+        '''import 'package:flutter/material.dart';
 import 'package:frosted_glass/frosted_glass.dart';
 
 GlassBadge(
@@ -1436,8 +1420,7 @@ GlassBadge(
     name: 'GlassDialog',
     category: ComponentCategory.overlays,
     verb: 'Rise',
-    summary:
-        'A glass dialog rises over a dimmed page.',
+    summary: 'A glass dialog rises over a dimmed page.',
     buildLivePreview: (context, controller) {
       final isDark = GlassTheme.of(context).isDark;
       return Stack(
@@ -1614,7 +1597,6 @@ GlassBadge(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 await showGlassDialog<void>(
@@ -1817,7 +1799,6 @@ await showGlassDialog<void>(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 await showGlassSheet<void>(
@@ -1972,7 +1953,6 @@ await showGlassSheet<void>(
       ),
     ],
     buildSnippet: (s) => '''import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:frosted_glass/frosted_glass.dart';
 
 final toastController = GlassToastController();
@@ -2273,7 +2253,8 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                                       height: 44,
                                       decoration: BoxDecoration(
                                         color:
-                                            colors[(i + offset) % colors.length],
+                                            colors[(i + offset) %
+                                                colors.length],
                                         borderRadius: GlassRadii.pillRadius,
                                       ),
                                     ),
@@ -2379,10 +2360,7 @@ class _AgendaRow extends StatelessWidget {
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: theme.secondaryInk,
-                  fontSize: 11.5,
-                ),
+                style: TextStyle(color: theme.secondaryInk, fontSize: 11.5),
               ),
             ],
           ),
@@ -2602,7 +2580,9 @@ class _ButtonDemo extends StatelessWidget {
                   .withValues(alpha: 0.92),
               foregroundColor: _usesLiquid(context, controller)
                   ? theme.primaryInk
-                  : isDark ? const Color(0xFF0B0B0C) : Colors.white,
+                  : isDark
+                  ? const Color(0xFF0B0B0C)
+                  : Colors.white,
               onPressed: () => controller.toastController.show(
                 title: 'Publish pressed',
                 tone: GlassTone.neutral,
@@ -2646,7 +2626,9 @@ class _StageRadialGrid extends StatelessWidget {
     return IgnorePointer(
       child: CustomPaint(
         size: const Size(520, 260),
-        painter: LiquidBackdrop.present(context) ? null : _StageRadialGridPainter(isDark: isDark),
+        painter: LiquidBackdrop.present(context)
+            ? null
+            : _StageRadialGridPainter(isDark: isDark),
       ),
     );
   }
@@ -2732,8 +2714,9 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
     final s = widget.controller.inspector;
     final theme = GlassTheme.of(context);
     final isDark = theme.isDark;
-    final borderColor =
-        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final borderColor = isDark
+        ? const Color(0x13FFFFFF)
+        : const Color(0x14000000);
     final heroColor = isDark
         ? const Color(0xFFF4F4F5)
         : const Color(0xFF0B0B0C);
@@ -2783,14 +2766,17 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                wideScene ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            crossAxisAlignment: wideScene
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
             children: [
               Wrap(
                 spacing: 4,
                 runSpacing: 2,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                alignment: wideScene ? WrapAlignment.start : WrapAlignment.center,
+                alignment: wideScene
+                    ? WrapAlignment.start
+                    : WrapAlignment.center,
                 children: [
                   Icon(Icons.bolt_rounded, size: 17, color: statusColor),
                   Text(
@@ -2975,11 +2961,7 @@ class _SlideToConfirmDemoState extends State<_SlideToConfirmDemo> {
             else
               Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  infoBlock,
-                  const SizedBox(height: 24),
-                  actionStack,
-                ],
+                children: [infoBlock, const SizedBox(height: 24), actionStack],
               ),
             const SizedBox(height: 28),
             Container(
@@ -3040,10 +3022,10 @@ class _ModeOptionPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
     final isDark = theme.isDark;
-    final activeBg =
-        isDark ? const Color(0xFF1F2024) : const Color(0xFFFFFFFF);
-    final borderColor =
-        isDark ? const Color(0x1FFFFFFF) : const Color(0x18000000);
+    final activeBg = isDark ? const Color(0xFF1F2024) : const Color(0xFFFFFFFF);
+    final borderColor = isDark
+        ? const Color(0x1FFFFFFF)
+        : const Color(0x18000000);
 
     return InkWell(
       borderRadius: GlassRadii.pillRadius,
@@ -3051,9 +3033,7 @@ class _ModeOptionPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected
-              ? activeBg
-              : activeBg.withValues(alpha: 0.72),
+          color: selected ? activeBg : activeBg.withValues(alpha: 0.72),
           borderRadius: GlassRadii.pillRadius,
           border: Border.all(
             color: selected ? borderColor : borderColor.withValues(alpha: 0.55),
@@ -3103,10 +3083,38 @@ class _SegmentedTabsDemoState extends State<_SegmentedTabsDemo> {
   int _index = 1;
 
   static const _ranges = [
-    (label: 'Day', value: 8.4, decimals: 1, unit: 'km', note: 'Distance this day', icon: Icons.today_rounded),
-    (label: 'Week', value: 52.1, decimals: 1, unit: 'km', note: 'Distance this week', icon: Icons.date_range_rounded),
-    (label: 'Month', value: 214.0, decimals: 0, unit: 'km', note: 'Distance this month', icon: Icons.calendar_month_rounded),
-    (label: 'Year', value: 2480.0, decimals: 0, unit: 'km', note: 'Distance this year', icon: Icons.timeline_rounded),
+    (
+      label: 'Day',
+      value: 8.4,
+      decimals: 1,
+      unit: 'km',
+      note: 'Distance this day',
+      icon: Icons.today_rounded,
+    ),
+    (
+      label: 'Week',
+      value: 52.1,
+      decimals: 1,
+      unit: 'km',
+      note: 'Distance this week',
+      icon: Icons.date_range_rounded,
+    ),
+    (
+      label: 'Month',
+      value: 214.0,
+      decimals: 0,
+      unit: 'km',
+      note: 'Distance this month',
+      icon: Icons.calendar_month_rounded,
+    ),
+    (
+      label: 'Year',
+      value: 2480.0,
+      decimals: 0,
+      unit: 'km',
+      note: 'Distance this year',
+      icon: Icons.timeline_rounded,
+    ),
   ];
 
   @override
@@ -3290,9 +3298,7 @@ class _SelectDemoState extends State<_SelectDemo> {
             value: _selected,
             enabled: !s.disabled,
             errorText: s.selectHasError ? 'Please select a valid target' : null,
-            onChanged: s.disabled
-                ? null
-                : (v) => setState(() => _selected = v),
+            onChanged: s.disabled ? null : (v) => setState(() => _selected = v),
             items: [
               GlassSelectItem(
                 value: 'impeller',
@@ -3458,8 +3464,9 @@ class _SliderDemoState extends State<_SliderDemo> {
                       divisions: s.sliderDiscrete ? 5 : null,
                       showValueBubble: s.sliderValueBubble,
                       enabled: !s.disabled,
-                      onChanged:
-                          s.disabled ? null : (v) => setState(() => _value = v),
+                      onChanged: s.disabled
+                          ? null
+                          : (v) => setState(() => _value = v),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -3551,7 +3558,11 @@ class _StateSpecimen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
     final isDark = theme.isDark;
-    final bg = LiquidBackdrop.present(context) ? Colors.transparent : isDark ? const Color(0xCC121315) : const Color(0xCCECECEE);
+    final bg = LiquidBackdrop.present(context)
+        ? Colors.transparent
+        : isDark
+        ? const Color(0xCC121315)
+        : const Color(0xCCECECEE);
     final border = isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
     return Container(
       decoration: BoxDecoration(
@@ -3575,7 +3586,9 @@ class _StateSpecimen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           CustomPaint(
-            painter: LiquidBackdrop.present(context) ? null : _StateCellGridPainter(isDark: isDark),
+            painter: LiquidBackdrop.present(context)
+                ? null
+                : _StateCellGridPainter(isDark: isDark),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: child,
@@ -3666,8 +3679,9 @@ class _SizeSelector extends StatelessWidget {
         (GlassControlSize.md, 'MD'),
         (GlassControlSize.lg, 'LG'),
       ],
-      onChanged: (v) =>
-          controller.updateInspector(() => controller.inspector.controlSize = v),
+      onChanged: (v) => controller.updateInspector(
+        () => controller.inspector.controlSize = v,
+      ),
     );
   }
 }

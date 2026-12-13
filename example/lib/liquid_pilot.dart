@@ -445,7 +445,8 @@ class _BackdropState extends State<_Backdrop> {
                 );
           final x = col * 40.0;
           final y = row * 40.0 + (widget.tall ? 12 : 4);
-          if (test && widget.tall) line.color = line.color.withValues(alpha: .29);
+          if (test && widget.tall)
+            line.color = line.color.withValues(alpha: .29);
           final stroke = test ? 2.0 : 1.0;
           canvas.drawRect(Rect.fromLTWH(x, y, 40, stroke), line);
           canvas.drawRect(Rect.fromLTWH(x, y, stroke, 40), line);

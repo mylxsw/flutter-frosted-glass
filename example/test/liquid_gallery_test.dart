@@ -8,6 +8,16 @@ import 'package:frosted_glass_gallery/src/component_catalog.dart';
 import 'package:frosted_glass_gallery/src/gallery_state.dart';
 
 void main() {
+  test('Gallery snippets omit the example-only OverflowBoxFit import', () {
+    for (final spec in kComponentCatalog) {
+      expect(
+        spec.buildSnippet(InspectorState()),
+        isNot(contains('OverflowBoxFit')),
+        reason: spec.id,
+      );
+    }
+  });
+
   for (final width in [390.0, 1280.0]) {
     testWidgets('Gallery Preview loads the scene on all 16 pages at $width', (
       tester,

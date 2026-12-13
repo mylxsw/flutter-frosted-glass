@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_glass/frosted_glass.dart';
@@ -22,24 +23,115 @@ void main() {
   });
   tearDownAll(() => background.dispose());
 
-  Widget stage(Widget child, {bool reduced = false}) => MaterialApp(
-    home: Scaffold(
-      body: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduced),
-        child: LiquidBackdrop(
-          image: background,
-          program: program,
-          child: Center(child: child),
+  Widget stage(Widget child, {bool reduced = false, ui.Image? scene}) =>
+      MaterialApp(
+        home: Scaffold(
+          body: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: LiquidBackdrop(
+              image: scene ?? background,
+              program: program,
+              child: Center(child: child),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Future<void> frames(WidgetTester tester, int count) async {
     for (var i = 0; i < count; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
   }
+
+  testWidgets(
+    'Liquid coverage and highlights follow resolved elliptical corners',
+    (tester) async {
+      const size = Size(200, 100);
+      const wide = BorderRadiusDirectional.only(
+        topStart: Radius.elliptical(36, 8),
+      );
+      const scaled = BorderRadius.only(
+        topLeft: Radius.elliptical(170, 95),
+        topRight: Radius.elliptical(90, 20),
+        bottomLeft: Radius.elliptical(22, 30),
+        bottomRight: Radius.elliptical(60, 90),
+      );
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(Colors.black, BlendMode.src);
+      final picture = recorder.endRecording();
+      final black = picture.toImageSync(2, 2);
+      picture.dispose();
+      addTearDown(black.dispose);
+      const key = ValueKey('isolated lens');
+      for (final (radius, direction, clip) in [
+        (wide, TextDirection.ltr, Clip.antiAlias),
+        (wide, TextDirection.rtl, Clip.none),
+        (scaled, TextDirection.ltr, Clip.antiAlias),
+      ]) {
+        await tester.pumpWidget(
+          stage(
+            Directionality(
+              textDirection: direction,
+              child: RepaintBoundary(
+                key: key,
+                child: GlassSurface(
+                  borderRadius: radius,
+                  showShadow: false,
+                  clipBehavior: clip,
+                  tint: Colors.transparent,
+                  child: SizedBox.fromSize(size: size),
+                ),
+              ),
+            ),
+            scene: black,
+          ),
+        );
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(key),
+        );
+        final pixels = (await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          final data = await image.toByteData();
+          image.dispose();
+          return data;
+        }))!;
+        final shape = radius
+            .resolve(direction)
+            .toRRect(Offset.zero & size)
+            .scaleRadii();
+        int channel(int x, int y, int index) =>
+            pixels.getUint8((y * size.width.toInt() + x) * 4 + index);
+
+        // Ignore antialiasing only where a pixel straddles the contour.
+        var mismatches = 0;
+        for (var y = 0; y < size.height; y++) {
+          for (var x = 0; x < size.width; x++) {
+            final center = Offset(x + .5, y + .5);
+            final inside = shape.contains(center);
+            if (inside == (channel(x, y, 3) >= 128)) continue;
+            if ([
+              for (final dx in [-.5, .5])
+                for (final dy in [-.5, .5]) center + Offset(dx, dy),
+            ].every((p) => shape.contains(p) == inside)) {
+              mismatches++;
+            }
+          }
+        }
+        expect(mismatches, 0, reason: '$shape, $direction, $clip');
+        // At x=10.5 the 36×8 arc crosses y≈2.35. The rim is one pixel inside.
+        if (radius == wide && direction == TextDirection.ltr) {
+          expect(channel(10, 3, 0), greaterThan(75));
+          expect(channel(10, 11, 0), lessThan(45));
+        }
+        if (radius == scaled) {
+          // Flutter scales all radii by 200/260. The top-left arc still
+          // extends across the midpoint, reaching y≈1.49 at x=104.5.
+          expect(channel(104, 2, 0), greaterThan(75));
+          expect(channel(104, 6, 0), lessThan(45));
+        }
+      }
+    },
+  );
 
   testWidgets(
     'Surface samples without rim or sigma and falls back without a usable scene',

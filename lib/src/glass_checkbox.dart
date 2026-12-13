@@ -295,17 +295,11 @@ class _CheckboxGlyphPainter extends CustomPainter {
     final path = Path()..moveTo(p1.dx, p1.dy);
     if (progress < 0.45) {
       final t = progress / 0.45;
-      path.lineTo(
-        p1.dx + (p2.dx - p1.dx) * t,
-        p1.dy + (p2.dy - p1.dy) * t,
-      );
+      path.lineTo(p1.dx + (p2.dx - p1.dx) * t, p1.dy + (p2.dy - p1.dy) * t);
     } else {
       final t = (progress - 0.45) / 0.55;
       path.lineTo(p2.dx, p2.dy);
-      path.lineTo(
-        p2.dx + (p3.dx - p2.dx) * t,
-        p2.dy + (p3.dy - p2.dy) * t,
-      );
+      path.lineTo(p2.dx + (p3.dx - p2.dx) * t, p2.dy + (p3.dy - p2.dy) * t);
     }
     canvas.drawPath(path, paint);
   }

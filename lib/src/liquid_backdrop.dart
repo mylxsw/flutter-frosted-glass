@@ -80,6 +80,7 @@ class LensLight {
     this.neck = 0,
     this.shell = 0,
     this.corners = BorderRadius.zero,
+    this.clippedByParent = false,
     this.tint = const Color(0),
     this.rim = true,
     this.opacity = 1,
@@ -90,6 +91,7 @@ class LensLight {
   final double neck;
   final double shell;
   final BorderRadius corners;
+  final bool clippedByParent;
   final Color tint;
   final bool rim;
   final double opacity;
@@ -214,6 +216,11 @@ class _LensBox extends RenderProxyBox {
 
     final pan = lens.scene.pan;
     final width = stage.size.width + 2 * pan.abs();
+    // Use Flutter's common scale factor for all eight resolved radii. A
+    // single asymmetric corner may legitimately extend past the midpoint.
+    final shape = l.shell > 0
+        ? l.corners.toRRect(Offset.zero & size).scaleRadii()
+        : RRect.zero;
     final values = [
       size.width + 2 * l.growth.dx,
       size.height + 2 * l.growth.dy,
@@ -251,10 +258,14 @@ class _LensBox extends RenderProxyBox {
       l.neck,
       l.shell,
       l.opacity,
-      l.corners.topLeft.x,
-      l.corners.topRight.x,
-      l.corners.bottomLeft.x,
-      l.corners.bottomRight.x,
+      shape.tlRadiusX,
+      shape.tlRadiusY,
+      shape.trRadiusX,
+      shape.trRadiusY,
+      shape.blRadiusX,
+      shape.blRadiusY,
+      shape.brRadiusX,
+      shape.brRadiusY,
       l.tint.r,
       l.tint.g,
       l.tint.b,
@@ -269,7 +280,14 @@ class _LensBox extends RenderProxyBox {
     final canvas = context.canvas;
     canvas.save();
     canvas.translate(offset.dx - l.growth.dx, offset.dy - l.growth.dy);
-    canvas.drawRect(paintBounds.shift(l.growth), Paint()..shader = shader);
+    final paint = Paint()..shader = shader;
+    // Clip once. Unclipped controls let their thumbs grow beyond the track,
+    // so only the track paint itself must follow the rounded outline.
+    if (l.shell > 0 && !l.clippedByParent) {
+      canvas.drawRRect(shape, paint);
+    } else {
+      canvas.drawRect(paintBounds.shift(l.growth), paint);
+    }
     canvas.restore();
     layer?.dispose();
     super.paint(context, offset);

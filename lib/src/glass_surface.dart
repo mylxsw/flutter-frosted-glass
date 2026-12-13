@@ -166,6 +166,7 @@ class GlassSurface extends StatelessWidget {
         content,
         LensLight(
           corners: radius,
+          clippedByParent: clipBehavior != Clip.none,
           shell: lensDepth.clamp(.1, 1.6),
           opacity: opacity,
           rim: showSpecularRim,
@@ -274,7 +275,8 @@ class _SpecularRimPainter extends CustomPainter {
       return;
     }
     final rect = Offset.zero & size;
-    final outerRRect = borderRadius.toRRect(rect).deflate(0.5);
+    final shape = borderRadius.toRRect(rect).scaleRadii();
+    final outerRRect = shape.deflate(0.5);
 
     final outerPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -284,7 +286,7 @@ class _SpecularRimPainter extends CustomPainter {
 
     // Subtle top-edge luminous specular highlight + faint bottom caustic bounce.
     final highlightRect = rect.deflate(1.0);
-    final innerRRect = borderRadius.toRRect(highlightRect);
+    final innerRRect = shape.deflate(1.0);
     final bottomAlpha = (specularColor.a * (isDark ? 0.28 : 0.42)).clamp(
       0.0,
       1.0,

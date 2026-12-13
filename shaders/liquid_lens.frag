@@ -26,21 +26,39 @@ uniform float corner;
 uniform float neck;
 uniform float shell;
 uniform float opacity;
-uniform vec4 corners;
+uniform vec4 topRadii;
+uniform vec4 bottomRadii;
 uniform vec4 tint;
 uniform float specular;
 uniform sampler2D scene;
 uniform sampler2D track;
 out vec4 fragColor;
 
+// Flutter owns coverage. The normalized ellipse has its zero exactly on
+// the arc. Divide by the gradient magnitude for pixel-scale rim lighting.
+float cornerDistance(vec2 inset, vec2 r, float d) {
+  if (inset.x >= r.x || inset.y >= r.y || min(r.x, r.y) <= 0.) return d;
+  vec2 q = r - inset;
+  if (r.x == r.y) return max(d, length(q) - r.x);
+  vec2 u = q / r;
+  float k = length(u);
+  return max(d, (k - 1.) * k / max(length(u / r), .000001));
+}
+
 float distanceToGlass(vec2 p) {
   vec2 halfSize = extent * .5;
+  if (shell > 0.) {
+    vec2 start = halfSize + p;
+    vec2 end = halfSize - p;
+    vec2 sides = abs(p) - halfSize;
+    float d = max(sides.x, sides.y);
+    d = cornerDistance(start, topRadii.xy, d);
+    d = cornerDistance(vec2(end.x, start.y), topRadii.zw, d);
+    d = cornerDistance(vec2(start.x, end.y), bottomRadii.xy, d);
+    return cornerDistance(end, bottomRadii.zw, d);
+  }
   float r = min(halfSize.x, halfSize.y);
   if (corner > 0.) r = min(r, corner);
-  if (shell > 0.) {
-    vec2 row = p.y < 0. ? corners.xy : corners.zw;
-    r = min(r, p.x < 0. ? row.x : row.y);
-  }
   if (abs(neck) > .001) {
     float nearEdge = smoothstep(0.,halfSize.y,p.y*sign(neck));
     float u = p.x / (.36*extent.x*abs(neck)+1.);
@@ -80,12 +98,10 @@ void main() {
   float bevel = mix(.42 * extent.y, 62. * optical, press);
   if (corner > 0.) bevel = min(bevel,corner);
   float aa = pixel;
-  float mask = 1. - smoothstep(-aa, aa, d);
 
   // A shallow central magnification flows into a steeper rounded bevel.
   // Only coverage fades at the silhouette, never the texture at the shoulder.
   if (shell > 0.) {
-    if (d >= aa) { fragColor = vec4(0.); return; }
     float span = min(extent.x, extent.y);
     float lip = min(18., span * .26);
     float edge = 1. - smoothstep(0., max(.01, lip), -d);
@@ -103,11 +119,11 @@ void main() {
     float rim = 1.-smoothstep(0.,max(1.2,pixel*2.),abs(d+1.));
     c *= 1. - .11 * edge * (1. - facing);
     c = mix(c, vec3(1.), specular * (.09 * edge + rim * (.17 + .46 * glint)));
-    float a = opacity * mask;
-    fragColor = vec4(c*a,a);
+    fragColor = vec4(c * opacity, opacity);
     return;
   }
 
+  float mask = 1. - smoothstep(-aa, aa, d);
   float softness = 34. * optical * mix(.6, 1., press);
   vec2 offset = vec2(0., 22. * optical * mix(.5, 1., press));
   float contact = 1. - smoothstep(-6.*unit, softness, distanceToGlass(p-offset));

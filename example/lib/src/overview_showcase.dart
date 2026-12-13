@@ -55,8 +55,9 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
         ? (isDark ? const Color(0xFF121315) : const Color(0xFFECECEE))
         : Colors.transparent;
     final mutedBg = isDark ? const Color(0xFF131416) : const Color(0xFFF3F3F5);
-    final borderColor =
-        isDark ? const Color(0x13FFFFFF) : const Color(0x14000000);
+    final borderColor = isDark
+        ? const Color(0x13FFFFFF)
+        : const Color(0x14000000);
     final arrowBg = isDark
         ? Colors.white.withValues(alpha: 0.07)
         : Colors.black.withValues(alpha: 0.06);
@@ -72,8 +73,10 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
             ? 2
             : 1;
         const gap = 16.0;
-        final tileWidth =
-            ((width - gap * (columns - 1)) / columns).clamp(220.0, 960.0);
+        final tileWidth = ((width - gap * (columns - 1)) / columns).clamp(
+          220.0,
+          960.0,
+        );
         final narrowHighScale = width < 720 && textScale >= 1.4;
 
         return Column(
@@ -154,12 +157,16 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                               ),
                               const SizedBox(height: 12),
                               ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 480),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 480,
+                                ),
                                 child: Text(
                                   '16 Flutter components with liquid glass and a frosted fallback.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: theme.primaryInk.withValues(alpha: 0.78),
+                                    color: theme.primaryInk.withValues(
+                                      alpha: 0.78,
+                                    ),
                                     fontSize: isWide ? 16.5 : 14.5,
                                     height: 1.55,
                                   ),
@@ -170,10 +177,7 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                         ),
                       const SizedBox(height: 36),
                       SizedBox(
-                        width: math.min(
-                          narrowHighScale ? width : 292.0,
-                          width,
-                        ),
+                        width: math.min(narrowHighScale ? width : 292.0, width),
                         child: GlassSlideToConfirm(
                           controller: _heroSlideController,
                           size: narrowHighScale
@@ -271,23 +275,23 @@ class _OverviewShowcaseState extends State<OverviewShowcase> {
                     ),
                   ),
                   Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (final spec in kComponentCatalog)
-                          SizedBox(
-                            width: tileWidth,
-                            child: _OverviewTile(
-                              spec: spec,
-                              controller: widget.controller,
-                              surfaceBg: surfaceBg,
-                              stageBg: stageBg,
-                              borderColor: borderColor,
-                              arrowBg: arrowBg,
-                            ),
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final spec in kComponentCatalog)
+                        SizedBox(
+                          width: tileWidth,
+                          child: _OverviewTile(
+                            spec: spec,
+                            controller: widget.controller,
+                            surfaceBg: surfaceBg,
+                            stageBg: stageBg,
+                            borderColor: borderColor,
+                            arrowBg: arrowBg,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -447,7 +451,11 @@ class _MiniSpecimen extends StatelessWidget {
     );
   }
 
-  Widget _buildSpecimen(BuildContext context, GlassThemeData theme, bool isDark) {
+  Widget _buildSpecimen(
+    BuildContext context,
+    GlassThemeData theme,
+    bool isDark,
+  ) {
     return switch (spec.id) {
       'surface' => Stack(
         alignment: Alignment.center,
@@ -507,7 +515,10 @@ class _MiniSpecimen extends StatelessWidget {
                       'Cloudy · H:19°',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -624,10 +635,7 @@ class _MiniSpecimen extends StatelessWidget {
       'slider' => IgnorePointer(
         child: SizedBox(
           width: 210,
-          child: GlassSlider(
-            value: 0.40,
-            onChanged: (_) {},
-          ),
+          child: GlassSlider(value: 0.40, onChanged: (_) {}),
         ),
       ),
       'badge' => Wrap(
@@ -635,15 +643,9 @@ class _MiniSpecimen extends StatelessWidget {
         children: [
           GlassTheme(
             data: theme.copyWith(warning: const Color(0xFFEA580C)),
-            child: const GlassBadge(
-              label: 'New',
-              tone: GlassTone.warning,
-            ),
+            child: const GlassBadge(label: 'New', tone: GlassTone.warning),
           ),
-          const GlassBadge(
-            label: 'v0.1',
-            tone: GlassTone.accent,
-          ),
+          const GlassBadge(label: 'v0.1', tone: GlassTone.accent),
         ],
       ),
       'dialog' => Stack(
@@ -689,7 +691,11 @@ class _MiniSpecimen extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.drag_handle_rounded, size: 16, color: theme.primaryInk),
+                Icon(
+                  Icons.drag_handle_rounded,
+                  size: 16,
+                  color: theme.primaryInk,
+                ),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -714,10 +720,7 @@ class _MiniSpecimen extends StatelessWidget {
           _miniGrid(isDark),
           const SizedBox(
             width: 224,
-            child: GlassToast(
-              title: 'Event created',
-              tone: GlassTone.accent,
-            ),
+            child: GlassToast(title: 'Event created', tone: GlassTone.accent),
           ),
         ],
       ),

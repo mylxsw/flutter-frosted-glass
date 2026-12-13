@@ -34,6 +34,7 @@ class _PilotState extends State<LiquidPilot> {
   bool refract = true;
   bool reduced = false;
   bool original = false;
+  bool showingGallery = false;
   int period = 1;
   bool notifications = true;
   String? delivery;
@@ -57,6 +58,7 @@ class _PilotState extends State<LiquidPilot> {
       colorSchemeSeed: const Color(0xff737580),
     );
     return MaterialApp(
+      title: showingGallery ? 'Frosted Glass Gallery' : 'Liquid Glass',
       debugShowCheckedModeBanner: false,
       theme: theme,
       themeAnimationDuration: Duration.zero,
@@ -85,9 +87,16 @@ class _PilotState extends State<LiquidPilot> {
                                 children: [
                                   _switchDemo(),
                                   TextButton(
-                                    onPressed: () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(builder: gallery),
-                                    ),
+                                    onPressed: () async {
+                                      setState(() => showingGallery = true);
+                                      await Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: gallery,
+                                        ),
+                                      );
+                                      if (mounted)
+                                        setState(() => showingGallery = false);
+                                    },
                                     child: const Text('Gallery (16)'),
                                   ),
                                 ],

@@ -10,7 +10,7 @@ void main(List<String> args) {
   final uri = Uri.base;
   // Keep explicit launches on the original gallery path.
   if (args.isNotEmpty ||
-      uri.hasQuery ||
+      uri.queryParameters.containsKey('textScale') ||
       uri.fragment.isNotEmpty && uri.fragment != '/' ||
       binding.platformDispatcher.defaultRouteName != '/') {
     runApp(const GalleryApp());

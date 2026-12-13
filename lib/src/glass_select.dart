@@ -5,6 +5,7 @@ import 'glass_focus_ring.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// Option item for [GlassSelect].
 @immutable
@@ -58,8 +59,11 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
     with SingleTickerProviderStateMixin {
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _portalController = OverlayPortalController();
+  final GlobalKey _leaderKey = GlobalKey();
   final GlobalKey _triggerKey = GlobalKey();
-  final FocusNode _triggerFocusNode = FocusNode(debugLabel: 'GlassSelectTrigger');
+  final FocusNode _triggerFocusNode = FocusNode(
+    debugLabel: 'GlassSelectTrigger',
+  );
   final FocusNode _menuFocusNode = FocusNode(debugLabel: 'GlassSelectMenu');
   late final AnimationController _menuController;
 
@@ -194,6 +198,31 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
     _closeMenu();
   }
 
+  Widget _surface(GlassThemeData theme, GlassSurface fallback) {
+    if (!LiquidLens.available(context) ||
+        theme.highContrast ||
+        widget.errorText?.isNotEmpty == true) {
+      return fallback;
+    }
+    return AnimatedBuilder(
+      animation: _menuController,
+      child: fallback.child,
+      builder: (context, child) {
+        final t = _menuController.value.clamp(0.0, 1.0);
+        return LiquidLens.wrap(
+          context,
+          child!,
+          LensLight(
+            radius: 24,
+            press: _hovered ? .5 : .15,
+            growth: Offset(2 * t, 1 * t),
+            neck: (_openUpward ? -1 : 1) * 4 * t * (1 - t),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = GlassTheme.of(context);
@@ -225,9 +254,11 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
           controller: _portalController,
           overlayChildBuilder: (overlayContext) => _buildOverlay(theme),
           child: CompositedTransformTarget(
+            key: _leaderKey,
             link: _layerLink,
             child: Semantics(
               button: true,
+              expanded: _isOpen,
               enabled: _isInteractive,
               label: widget.semanticLabel ?? widget.label ?? widget.placeholder,
               value: selected?.label ?? widget.placeholder,
@@ -289,66 +320,69 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                   onTap: _isInteractive
                       ? () => _isOpen ? _closeMenu() : _openMenu()
                       : null,
-                  child: GlassSurface(
-                    tier: GlassMaterialTier.regular,
-                    borderRadius: GlassRadii.mdRadius,
-                    borderColor: borderColor,
-                    useBackdropGroup: widget.useBackdropGroup,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: [
-                            if (selected?.leading != null) ...[
-                              IconTheme.merge(
-                                data: IconThemeData(
-                                  size: 18,
+                  child: _surface(
+                    theme,
+                    GlassSurface(
+                      tier: GlassMaterialTier.regular,
+                      borderRadius: GlassRadii.mdRadius,
+                      borderColor: borderColor,
+                      useBackdropGroup: widget.useBackdropGroup,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              if (selected?.leading != null) ...[
+                                IconTheme.merge(
+                                  data: IconThemeData(
+                                    size: 18,
+                                    color: widget.enabled
+                                        ? theme.accent
+                                        : theme.disabledInk,
+                                  ),
+                                  child: selected!.leading!,
+                                ),
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  selected?.label ?? widget.placeholder,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: !widget.enabled
+                                        ? theme.disabledInk
+                                        : selected != null
+                                        ? theme.primaryInk
+                                        : theme.secondaryInk,
+                                    fontSize: 14,
+                                    fontWeight: selected != null
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              AnimatedRotation(
+                                turns: _isOpen ? 0.5 : 0.0,
+                                duration: theme.reducedMotion
+                                    ? GlassMotion.reducedDuration
+                                    : const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                child: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 20,
                                   color: widget.enabled
-                                      ? theme.accent
+                                      ? theme.secondaryInk
                                       : theme.disabledInk,
                                 ),
-                                child: selected!.leading!,
                               ),
-                              const SizedBox(width: 10),
                             ],
-                            Expanded(
-                              child: Text(
-                                selected?.label ?? widget.placeholder,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: !widget.enabled
-                                      ? theme.disabledInk
-                                      : selected != null
-                                      ? theme.primaryInk
-                                      : theme.secondaryInk,
-                                  fontSize: 14,
-                                  fontWeight: selected != null
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            AnimatedRotation(
-                              turns: _isOpen ? 0.5 : 0.0,
-                              duration: theme.reducedMotion
-                                  ? GlassMotion.reducedDuration
-                                  : const Duration(milliseconds: 200),
-                              curve: Curves.easeOutCubic,
-                              child: Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 20,
-                                color: widget.enabled
-                                    ? theme.secondaryInk
-                                    : theme.disabledInk,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -389,9 +423,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
         CompositedTransformFollower(
           link: _layerLink,
           showWhenUnlinked: false,
-          targetAnchor: _openUpward
-              ? Alignment.topLeft
-              : Alignment.bottomLeft,
+          targetAnchor: _openUpward ? Alignment.topLeft : Alignment.bottomLeft,
           followerAnchor: _openUpward
               ? Alignment.bottomLeft
               : Alignment.topLeft,
@@ -401,10 +433,12 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
               SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
               SingleActivator(LogicalKeyboardKey.period, meta: true):
                   DismissIntent(),
-              SingleActivator(LogicalKeyboardKey.arrowDown):
-                  _SelectMoveIntent(1),
-              SingleActivator(LogicalKeyboardKey.arrowUp):
-                  _SelectMoveIntent(-1),
+              SingleActivator(LogicalKeyboardKey.arrowDown): _SelectMoveIntent(
+                1,
+              ),
+              SingleActivator(LogicalKeyboardKey.arrowUp): _SelectMoveIntent(
+                -1,
+              ),
               SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
               SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
             },
@@ -442,6 +476,72 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                     animation: _menuController,
                     builder: (context, _) {
                       final t = _menuController.value.clamp(0.0, 1.0);
+                      final items = SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < widget.items.length; i++)
+                              _buildMenuItem(theme, i),
+                          ],
+                        ),
+                      );
+                      if (LiquidLens.available(context) &&
+                          !theme.highContrast &&
+                          widget.errorText?.isNotEmpty != true) {
+                        final edge = _openUpward
+                            ? Alignment.bottomCenter
+                            : Alignment.topCenter;
+                        final swell = 4 * t * (1 - t);
+                        final radius = BorderRadius.circular(24);
+                        return SizedBox(
+                          width: _triggerWidth,
+                          child: Align(
+                            alignment: edge,
+                            heightFactor: 1,
+                            child: SizedBox(
+                              width: _triggerWidth * (1 - .17 * swell),
+                              child: LiquidLens.wrap(
+                                context,
+                                ClipRRect(
+                                  borderRadius: radius,
+                                  child: Align(
+                                    alignment: edge,
+                                    heightFactor: t,
+                                    child: Opacity(
+                                      opacity: ((t - .35) / .65).clamp(
+                                        0.0,
+                                        1.0,
+                                      ),
+                                      child: Container(
+                                        color:
+                                            (theme.isDark
+                                                    ? const Color(0xff242426)
+                                                    : Colors.white)
+                                                .withValues(alpha: .64),
+                                        constraints: BoxConstraints(
+                                          maxHeight: widget.maxMenuHeight,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 6,
+                                        ),
+                                        child: items,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                LensLight(
+                                  radius: 24,
+                                  menuAnchor: _leaderKey,
+                                  upward: _openUpward,
+                                  neck: (_openUpward ? 1 : -1) * swell,
+                                  press: swell,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
                       final scale = theme.reducedMotion
                           ? 1.0
                           : 0.94 + 0.06 * _menuController.value;
@@ -461,16 +561,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                             borderRadius: GlassRadii.mdRadius,
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             surfaceOpacity: t,
-                            child: SingleChildScrollView(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (var i = 0; i < widget.items.length; i++)
-                                    _buildMenuItem(theme, i),
-                                ],
-                              ),
-                            ),
+                            child: items,
                           ),
                         ),
                       );
@@ -540,7 +631,9 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                     style: TextStyle(
                       color: ink,
                       fontSize: 14,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                     ),
                   ),
                 ),

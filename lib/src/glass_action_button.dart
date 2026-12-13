@@ -5,6 +5,7 @@ import 'glass_focus_ring.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// Lifecycle states for [GlassActionButton].
 enum GlassActionState { idle, busy, success, error }
@@ -138,11 +139,16 @@ class _GlassActionButtonState extends State<GlassActionButton>
       ),
     };
 
-    final effectiveInk = widget.enabled ? ink : theme.disabledInk;
+    final effectiveInk = !widget.enabled
+        ? theme.disabledInk
+        : !theme.highContrast && LiquidLens.available(context)
+        ? theme.primaryInk
+        : ink;
     final effectiveTint = widget.enabled
         ? tint
         : tint.withValues(alpha: tint.a * 0.55);
-    final isSplit = widget.state == GlassActionState.idle ||
+    final isSplit =
+        widget.state == GlassActionState.idle ||
         widget.state == GlassActionState.error;
 
     final Widget dropletGlyph = AnimatedSwitcher(

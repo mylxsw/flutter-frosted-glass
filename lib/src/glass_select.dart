@@ -323,7 +323,6 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                   child: _surface(
                     theme,
                     GlassSurface(
-                      lensDepth: 0,
                       tier: GlassMaterialTier.regular,
                       borderRadius: GlassRadii.mdRadius,
                       borderColor: borderColor,
@@ -519,7 +518,7 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                                             (theme.isDark
                                                     ? const Color(0xff242426)
                                                     : Colors.white)
-                                                .withValues(alpha: .64),
+                                                .withValues(alpha: .14),
                                         constraints: BoxConstraints(
                                           maxHeight: widget.maxMenuHeight,
                                         ),
@@ -558,7 +557,6 @@ class _GlassSelectState<T> extends State<GlassSelect<T>>
                             maxHeight: widget.maxMenuHeight,
                           ),
                           child: GlassSurface(
-                            lensDepth: 0,
                             tier: GlassMaterialTier.prominent,
                             borderRadius: GlassRadii.mdRadius,
                             padding: const EdgeInsets.symmetric(vertical: 6),

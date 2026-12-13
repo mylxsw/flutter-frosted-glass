@@ -133,7 +133,8 @@ class _GlassButtonState extends State<GlassButton>
     final ink = !_enabled
         ? theme.disabledInk
         : widget.foregroundColor ??
-              (widget.variant == GlassButtonVariant.tinted
+              (widget.variant == GlassButtonVariant.tinted &&
+                      (theme.highContrast || !LiquidLens.available(context))
                   ? theme.onAccent
                   : theme.primaryInk);
 
@@ -272,7 +273,6 @@ class _GlassButtonState extends State<GlassButton>
                 );
               }
               final surface = GlassSurface(
-                lensDepth: 0,
                 key: _surfaceKey,
                 tier: tier,
                 blurSigma: widget.blurSigma ?? spec.blurSigma,

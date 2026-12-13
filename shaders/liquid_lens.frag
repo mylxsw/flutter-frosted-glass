@@ -26,12 +26,37 @@ uniform float corner;
 uniform float neck;
 uniform float shell;
 uniform float opacity;
+uniform vec4 topRadii;
+uniform vec4 bottomRadii;
+uniform vec4 tint;
+uniform float specular;
 uniform sampler2D scene;
 uniform sampler2D track;
 out vec4 fragColor;
 
+// Flutter owns coverage. The normalized ellipse has its zero exactly on
+// the arc. Divide by the gradient magnitude for pixel-scale rim lighting.
+float cornerDistance(vec2 inset, vec2 r, float d) {
+  if (inset.x >= r.x || inset.y >= r.y || min(r.x, r.y) <= 0.) return d;
+  vec2 q = r - inset;
+  if (r.x == r.y) return max(d, length(q) - r.x);
+  vec2 u = q / r;
+  float k = length(u);
+  return max(d, (k - 1.) * k / max(length(u / r), .000001));
+}
+
 float distanceToGlass(vec2 p) {
   vec2 halfSize = extent * .5;
+  if (shell > 0.) {
+    vec2 start = halfSize + p;
+    vec2 end = halfSize - p;
+    vec2 sides = abs(p) - halfSize;
+    float d = max(sides.x, sides.y);
+    d = cornerDistance(start, topRadii.xy, d);
+    d = cornerDistance(vec2(end.x, start.y), topRadii.zw, d);
+    d = cornerDistance(vec2(start.x, end.y), bottomRadii.xy, d);
+    return cornerDistance(end, bottomRadii.zw, d);
+  }
   float r = min(halfSize.x, halfSize.y);
   if (corner > 0.) r = min(r, corner);
   if (abs(neck) > .001) {
@@ -73,29 +98,32 @@ void main() {
   float bevel = mix(.42 * extent.y, 62. * optical, press);
   if (corner > 0.) bevel = min(bevel,corner);
   float aa = pixel;
-  float mask = 1. - smoothstep(-aa, aa, d);
 
-  // Leave the actual local backdrop, including adjacent layers, visible
-  // through the centre. Only the curved perimeter samples the scene.
+  // A shallow central magnification flows into a steeper rounded bevel.
+  // Only coverage fades at the silhouette, never the texture at the shoulder.
   if (shell > 0.) {
-    float lip = clamp(min(extent.x,extent.y)*.26, 2., min(18.,max(2.,corner)));
-    float edge = 1. - smoothstep(0.,lip,-d);
-    if (edge <= 0. || d > aa) {
-      fragColor = vec4(0.);
-      return;
-    }
-    vec2 g = vec2(distanceToGlass(p+vec2(.5,0.)),distanceToGlass(p+vec2(0.,.5))) - d;
-    vec2 n = normalize(g + .00001);
-    vec2 at = p - n * (lip * .92 * shell * strength * edge * edge);
-    vec3 c = behind(at);
-    float glint = pow(abs(dot(n,normalize(vec2(-.55,-1.)))),4.);
+    float span = min(extent.x, extent.y);
+    float lip = min(18., span * .26);
+    float edge = 1. - smoothstep(0., max(.01, lip), -d);
+    vec2 dx = vec2(.5, 0.);
+    vec2 g = vec2(distanceToGlass(p+dx)-distanceToGlass(p-dx),
+                  distanceToGlass(p+dx.yx)-distanceToGlass(p-dx.yx));
+    vec2 n = g / max(length(g), .001);
+    float zoom = min(.035, 8. / max(extent.x, extent.y));
+    // Keep the radial derivative positive even on a deep pressed surface.
+    float bend = min(.58, .5 * shell);
+    vec2 at = p - strength * (p * zoom * shell + n * lip * bend * edge);
+    vec3 c = mix(behind(at), tint.rgb, tint.a);
+    float facing = dot(n, normalize(vec2(-.55,-1.)));
+    float glint = pow(abs(facing), 4.);
     float rim = 1.-smoothstep(0.,max(1.2,pixel*2.),abs(d+1.));
-    c = mix(c, vec3(1.), rim*(.20+.54*glint));
-    float a = opacity * mask * edge * (.76 + .22*rim);
-    fragColor = vec4(c*a,a);
+    c *= 1. - .11 * edge * (1. - facing);
+    c = mix(c, vec3(1.), specular * (.09 * edge + rim * (.17 + .46 * glint)));
+    fragColor = vec4(c * opacity, opacity);
     return;
   }
 
+  float mask = 1. - smoothstep(-aa, aa, d);
   float softness = 34. * optical * mix(.6, 1., press);
   vec2 offset = vec2(0., 22. * optical * mix(.5, 1., press));
   float contact = 1. - smoothstep(-6.*unit, softness, distanceToGlass(p-offset));
@@ -168,7 +196,9 @@ void main() {
   float radius = restHeight * mix(.70+.70*spread,1.65+3.*spread,wide);
   float intensity = 3.55*glow*exp(-dot(delta,delta)/(radius*radius));
   float luma = max(.0001,dot(glass,vec3(.2126,.7152,.0722)));
-  glass *= pow(luma,1./(1.+intensity))/luma;
+  // Preserve local contrast under the moving glare, even on light paper.
+  float gain = pow(luma,1./(1.+intensity))/luma;
+  glass = mix(glass, glass * gain, .52);
   glass = mix(glass,vec3(1.),white*max(0.,1.-length(delta)/clamp(.9*extent.x,36.,180.)));
   glass += vec3(1.,.92,.86)*smoothstep(.72,.98,1.-h)*down*.08;
 

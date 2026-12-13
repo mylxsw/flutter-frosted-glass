@@ -17,12 +17,15 @@ class LiquidBackdrop extends StatelessWidget {
   final ui.Image image;
   final ui.FragmentProgram program;
   final Widget child;
+
+  /// False keeps the same scene visible and uses conventional control materials.
   final bool refraction;
 
   /// Horizontal texture travel, in logical pixels within a fixed overscan.
   final double pan;
 
-  static bool present(BuildContext context) => LiquidLens.available(context);
+  static bool present(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Scene>() != null;
 
   @override
   Widget build(BuildContext context) => _Scene(
@@ -50,6 +53,12 @@ class _Scene extends InheritedWidget {
   bool updateShouldNotify(_Scene oldWidget) => oldWidget.source != source;
 }
 
+// Apply the same light cover to the visible well and its local thumb sample.
+Color liquidTint(Color fill) {
+  final chromatic = (fill.r - fill.g).abs() + (fill.g - fill.b).abs() > .15;
+  return fill.withValues(alpha: fill.a * (chromatic ? .42 : .16));
+}
+
 // These are paint inputs, internal to liquid controls. Offsets are relative
 // to the centre of the glass, independent of stage size and pixel density.
 class LensLight {
@@ -70,6 +79,10 @@ class LensLight {
     this.radius = 0,
     this.neck = 0,
     this.shell = 0,
+    this.corners = BorderRadius.zero,
+    this.clippedByParent = false,
+    this.tint = const Color(0),
+    this.rim = true,
     this.opacity = 1,
     this.menuAnchor,
     this.upward = false,
@@ -77,6 +90,10 @@ class LensLight {
   final double radius;
   final double neck;
   final double shell;
+  final BorderRadius corners;
+  final bool clippedByParent;
+  final Color tint;
+  final bool rim;
   final double opacity;
   final GlobalKey? menuAnchor;
   final bool upward;
@@ -109,12 +126,12 @@ class LiquidLens extends SingleChildRenderObjectWidget {
   final double dpr;
 
   static bool available(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Scene>() != null;
+      context.dependOnInheritedWidgetOfExactType<_Scene>()?.source.refraction ??
+      false;
 
   static Widget wrap(BuildContext context, Widget child, LensLight light) {
-    final anchor = context.getElementForInheritedWidgetOfExactType<_Scene>();
-    if (anchor == null) return child;
-    context.dependOnInheritedElement(anchor);
+    if (!available(context)) return child;
+    final anchor = context.getElementForInheritedWidgetOfExactType<_Scene>()!;
     return LiquidLens._(
       (anchor.widget as _Scene).source,
       anchor,
@@ -199,6 +216,11 @@ class _LensBox extends RenderProxyBox {
 
     final pan = lens.scene.pan;
     final width = stage.size.width + 2 * pan.abs();
+    // Use Flutter's common scale factor for all eight resolved radii. A
+    // single asymmetric corner may legitimately extend past the midpoint.
+    final shape = l.shell > 0
+        ? l.corners.toRRect(Offset.zero & size).scaleRadii()
+        : RRect.zero;
     final values = [
       size.width + 2 * l.growth.dx,
       size.height + 2 * l.growth.dy,
@@ -236,6 +258,19 @@ class _LensBox extends RenderProxyBox {
       l.neck,
       l.shell,
       l.opacity,
+      shape.tlRadiusX,
+      shape.tlRadiusY,
+      shape.trRadiusX,
+      shape.trRadiusY,
+      shape.blRadiusX,
+      shape.blRadiusY,
+      shape.brRadiusX,
+      shape.brRadiusY,
+      l.tint.r,
+      l.tint.g,
+      l.tint.b,
+      l.tint.a,
+      l.rim ? 1.0 : 0.0,
     ];
     for (var i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
@@ -245,7 +280,14 @@ class _LensBox extends RenderProxyBox {
     final canvas = context.canvas;
     canvas.save();
     canvas.translate(offset.dx - l.growth.dx, offset.dy - l.growth.dy);
-    canvas.drawRect(paintBounds.shift(l.growth), Paint()..shader = shader);
+    final paint = Paint()..shader = shader;
+    // Clip once. Unclipped controls let their thumbs grow beyond the track,
+    // so only the track paint itself must follow the rounded outline.
+    if (l.shell > 0 && !l.clippedByParent) {
+      canvas.drawRRect(shape, paint);
+    } else {
+      canvas.drawRect(paintBounds.shift(l.growth), paint);
+    }
     canvas.restore();
     layer?.dispose();
     super.paint(context, offset);

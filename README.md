@@ -1,8 +1,8 @@
 # Flutter Frosted Glass
 
-A pure-Flutter frosted glass component library and interactive 6-platform gallery implementing the neutral editorial & optical frosted-glass design language ([`docs/reference-fidelity-global-design.md`](./docs/reference-fidelity-global-design.md)). Built on Flutter's native bounded `BackdropFilter` (`ClipRRect` / `ClipOval` + `ui.ImageFilter.blur(..., tileMode: TileMode.clamp)`) and pure-Flutter vector/gradient optics, keeping foreground text and icons razor sharp across iOS, Android, macOS, Windows, Linux, and Web.
+The five demos and all 16 Gallery components use the same Liquid Glass shader. A `LiquidBackdrop` paints one image and supplies it to the lenses. Place it above the Navigator for menus, dialogs and sheets. The shader samples that image across each surface, not arbitrary Flutter siblings or the system desktop. Moving thumbs can also sample a local drawing of their track.
 
-> The Liquid Glass demo uses a Flutter fragment shader for refraction. The 16-component gallery uses Flutter blur, gradients and shadows.
+Load `packages/frosted_glass/shaders/liquid_lens.frag` with `FragmentProgram.fromAsset`. If loading fails, omit `LiquidBackdrop` as the Gallery does. Missing scenes, `refraction: false` and high contrast use the conventional materials. `GlassSurface.blurSigma` controls only fallback blur (zero skips it). `lensDepth: 0` explicitly requests that fallback. The Gallery toggle switches between **Liquid glass** and **Frosted fallback** on the same background.
 
 ## Package Exports (`package:frosted_glass/frosted_glass.dart`)
 

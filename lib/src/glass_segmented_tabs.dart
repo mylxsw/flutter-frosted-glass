@@ -243,6 +243,7 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
 
     // Keep the backdrop visible while giving labels a consistent light or
     // dark ground even when the underlying artwork has strong contrast.
+    final well = theme.primaryInk.withValues(alpha: theme.isDark ? .14 : .065);
     final trackTint = theme.isDark
         ? const Color(0xC2151518)
         : const Color(0xB3E2E2E6);
@@ -257,12 +258,10 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
         },
         child: SizeChangedLayoutNotifier(
           child: GlassSurface(
-            lensDepth: 0,
+            lensDepth: .65,
             tier: GlassMaterialTier.subtle,
             blurSigma: 0,
-            tint: liquid
-                ? theme.primaryInk.withValues(alpha: theme.isDark ? .14 : .065)
-                : trackTint,
+            tint: liquid ? well : trackTint,
             clipBehavior: liquid ? Clip.none : Clip.antiAlias,
             borderColor: theme.highContrast
                 ? theme.primaryInk.withValues(alpha: 0.65)
@@ -367,19 +366,31 @@ class _GlassSegmentedTabsState extends State<GlassSegmentedTabs>
                                           done: theme.isDark ? 1 - mix : 0,
                                           success: const Color(0xff48484c),
                                           growth: Offset(2 * mix, 5 * mix),
-                                          paintTrack: (canvas) =>
-                                              canvas.drawColor(
-                                                trackTint.withValues(
-                                                  alpha: .32,
-                                                ),
-                                                BlendMode.src,
-                                              ),
+                                          paintTrack: (canvas) {
+                                            final stack =
+                                                _stackKey.currentContext!
+                                                        .findRenderObject()!
+                                                    as RenderBox;
+                                            final bounds =
+                                                (Offset(
+                                                          -left - width / 2,
+                                                          -top - h / 2,
+                                                        ) &
+                                                        stack.size)
+                                                    .inflate(_trackPadding);
+                                            canvas.drawRRect(
+                                              GlassRadii.pillRadius
+                                                  .toRRect(bounds)
+                                                  .scaleRadii(),
+                                              Paint()..color = liquidTint(well),
+                                            );
+                                          },
                                         ),
                                       );
                                     },
                                   )
                                 : GlassSurface(
-                                    lensDepth: 0,
+                                    lensDepth: .65,
                                     tier: GlassMaterialTier.prominent,
                                     blurSigma: lensSigma,
                                     tint: lensTint,

@@ -5,6 +5,7 @@ import 'glass_focus_ring.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// A frosted-glass checkbox supporting checked, unchecked, and indeterminate
 /// tristate values with animated stroke drawing and snappy spring pop.
@@ -174,7 +175,11 @@ class _GlassCheckboxState extends State<GlassCheckbox>
               painter: _CheckboxGlyphPainter(
                 progress: _checkController.value,
                 indeterminate: widget.tristate && widget.value == null,
-                color: _isInteractive ? theme.onAccent : theme.disabledInk,
+                color: !_isInteractive
+                    ? theme.disabledInk
+                    : !theme.highContrast && LiquidLens.available(context)
+                    ? theme.primaryInk
+                    : theme.onAccent,
               ),
             ),
           ),
@@ -290,17 +295,11 @@ class _CheckboxGlyphPainter extends CustomPainter {
     final path = Path()..moveTo(p1.dx, p1.dy);
     if (progress < 0.45) {
       final t = progress / 0.45;
-      path.lineTo(
-        p1.dx + (p2.dx - p1.dx) * t,
-        p1.dy + (p2.dy - p1.dy) * t,
-      );
+      path.lineTo(p1.dx + (p2.dx - p1.dx) * t, p1.dy + (p2.dy - p1.dy) * t);
     } else {
       final t = (progress - 0.45) / 0.55;
       path.lineTo(p2.dx, p2.dy);
-      path.lineTo(
-        p2.dx + (p3.dx - p2.dx) * t,
-        p2.dy + (p3.dy - p2.dy) * t,
-      );
+      path.lineTo(p2.dx + (p3.dx - p2.dx) * t, p2.dy + (p3.dy - p2.dy) * t);
     }
     canvas.drawPath(path, paint);
   }

@@ -266,7 +266,9 @@ class _GlassSliderState extends State<GlassSlider> {
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     borderRadius: GlassRadii.pillRadius,
-                                    color: _isInteractive
+                                    color: liquid
+                                        ? theme.accent.withValues(alpha: .52)
+                                        : _isInteractive
                                         ? theme.accent
                                         : theme.disabledInk,
                                   ),
@@ -362,9 +364,7 @@ class _GlassSliderState extends State<GlassSlider> {
                                       );
                                       canvas.clipRRect(rounded);
                                       canvas.drawColor(
-                                        theme
-                                            .tierSpec(GlassMaterialTier.subtle)
-                                            .fillColor,
+                                        liquidTint(theme.subtle.fillColor),
                                         BlendMode.srcOver,
                                       );
                                       canvas.drawRect(
@@ -374,7 +374,10 @@ class _GlassSliderState extends State<GlassSlider> {
                                           0,
                                           rail.bottom,
                                         ),
-                                        Paint()..color = theme.accent,
+                                        Paint()
+                                          ..color = theme.accent.withValues(
+                                            alpha: .52,
+                                          ),
                                       );
                                       final count = widget.divisions;
                                       if (count != null && count <= 20) {

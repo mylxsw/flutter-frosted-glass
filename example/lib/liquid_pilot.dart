@@ -117,6 +117,7 @@ class _PilotState extends State<LiquidPilot> {
                                   program: widget.program,
                                   dark: dark,
                                   refract: refract,
+                                  grid: grid ? true : null,
                                   child: _alarm(compact, theme, ink),
                                 ),
                               ),
@@ -349,7 +350,9 @@ class _PilotState extends State<LiquidPilot> {
             onPressed: () => setState(() => grid = !grid),
           ),
           IconButton(
-            tooltip: 'Refraction',
+            tooltip: refract
+                ? 'Switch to frosted fallback'
+                : 'Enable liquid glass',
             icon: const Icon(Icons.lens_blur),
             isSelected: refract,
             onPressed: () => setState(() => refract = !refract),
@@ -411,7 +414,9 @@ class _BackdropState extends State<_Backdrop> {
   @override
   void didUpdateWidget(_Backdrop oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.dark != widget.dark || oldWidget.grid != widget.grid) {
+    if (oldWidget.dark != widget.dark ||
+        oldWidget.grid != widget.grid ||
+        oldWidget.tall != widget.tall) {
       image.dispose();
       image = _paint();
     }
@@ -440,7 +445,7 @@ class _BackdropState extends State<_Backdrop> {
                 );
           final x = col * 40.0;
           final y = row * 40.0 + (widget.tall ? 12 : 4);
-          if (widget.tall && test)
+          if (test && widget.tall)
             line.color = line.color.withValues(alpha: .29);
           final stroke = test ? 2.0 : 1.0;
           canvas.drawRect(Rect.fromLTWH(x, y, 40, stroke), line);

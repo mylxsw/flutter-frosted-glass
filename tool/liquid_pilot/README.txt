@@ -1,4 +1,8 @@
-Liquid Glass   ·   Button / Slide to Confirm · Tabs / Switch / Select
+Liquid Glass · Gallery (16)
+
+从默认首页点 Gallery (16)，直接进入 Surface。桌面左栏或窄屏左上角菜单可选全部 16 件。
+Preview 里 Refraction on/off 可在相同背景比较折射。Inspector → Aurora 可看动态背景。
+右上角切换亮暗，左上角返回五件演示。高对比度会停用折射。
 
 请先完整解压，保留 web 文件夹。需要 Python 3.8+ 和现代浏览器。
 macOS 双击 Start.command。如系统阻止脚本，打开终端，进入解压目录运行 python3 launch.py

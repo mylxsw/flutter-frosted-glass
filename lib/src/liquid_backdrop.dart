@@ -11,6 +11,7 @@ class LiquidBackdrop extends StatelessWidget {
     required this.program,
     required this.child,
     this.refraction = true,
+    this.pan = 0,
   });
 
   final ui.Image image;
@@ -18,13 +19,24 @@ class LiquidBackdrop extends StatelessWidget {
   final Widget child;
   final bool refraction;
 
+  /// Horizontal texture travel, in logical pixels within a fixed overscan.
+  final double pan;
+
+  static bool present(BuildContext context) => LiquidLens.available(context);
+
   @override
   Widget build(BuildContext context) => _Scene(
     source: this,
     child: Stack(
       fit: StackFit.expand,
       children: [
-        RawImage(image: image, fit: BoxFit.fill),
+        Positioned(
+          top: 0,
+          bottom: 0,
+          left: -pan.abs() + pan,
+          right: -pan.abs() - pan,
+          child: RawImage(image: image, fit: BoxFit.fill),
+        ),
         child,
       ],
     ),
@@ -57,11 +69,15 @@ class LensLight {
     this.paintTrack,
     this.radius = 0,
     this.neck = 0,
+    this.shell = 0,
+    this.opacity = 1,
     this.menuAnchor,
     this.upward = false,
   });
   final double radius;
   final double neck;
+  final double shell;
+  final double opacity;
   final GlobalKey? menuAnchor;
   final bool upward;
   final double press;
@@ -129,7 +145,8 @@ class _LensBox extends RenderProxyBox {
   }
 
   @override
-  Rect get paintBounds => (Offset.zero & size).inflate(size.height);
+  Rect get paintBounds =>
+      (Offset.zero & size).inflate(lens.light.shell > 0 ? 0 : size.height);
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -180,15 +197,17 @@ class _LensBox extends RenderProxyBox {
       picture.dispose();
     }
 
+    final pan = lens.scene.pan;
+    final width = stage.size.width + 2 * pan.abs();
     final values = [
       size.width + 2 * l.growth.dx,
       size.height + 2 * l.growth.dy,
       l.radius > 0 ? size.height.clamp(1.0, 52.0) : size.height,
-      origin.dx / stage.size.width,
+      (origin.dx + pan.abs() - pan) / width,
       origin.dy / stage.size.height,
-      x.dx / stage.size.width,
+      x.dx / width,
       x.dy / stage.size.height,
-      y.dx / stage.size.width,
+      y.dx / width,
       y.dy / stage.size.height,
       lens.scene.refraction ? 1.0 : 0.0,
       1 / lens.dpr,
@@ -215,6 +234,8 @@ class _LensBox extends RenderProxyBox {
       layerSize.height,
       l.radius,
       l.neck,
+      l.shell,
+      l.opacity,
     ];
     for (var i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);

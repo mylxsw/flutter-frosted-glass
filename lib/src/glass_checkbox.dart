@@ -100,15 +100,19 @@ class _GlassCheckboxState extends State<GlassCheckbox>
 
   @override
   void dispose() {
+    _focus.dispose();
     _checkController.dispose();
     _popController.dispose();
     super.dispose();
   }
 
+  final _focus = FocusNode(debugLabel: 'GlassCheckbox');
+
   void _handleTap() {
     if (!_isInteractive) {
       return;
     }
+    _focus.requestFocus();
     if (GlassTheme.isTouchPlatform(context)) {
       HapticFeedback.selectionClick();
     }
@@ -153,6 +157,7 @@ class _GlassCheckboxState extends State<GlassCheckbox>
                         : const Color(0x24000000)));
 
         final surface = GlassSurface(
+          lensDepth: _isMarked ? 1.3 : .85,
           tier: _isMarked
               ? GlassMaterialTier.tinted
               : GlassMaterialTier.regular,
@@ -183,6 +188,7 @@ class _GlassCheckboxState extends State<GlassCheckbox>
     );
 
     final interactiveBox = GlassInteractiveWrapper(
+      focusNode: _focus,
       enabled: _isInteractive,
       focused: _focused,
       borderRadius: _boxRadius,

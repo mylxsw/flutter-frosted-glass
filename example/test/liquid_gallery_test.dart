@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosted_glass/frosted_glass.dart';
+import 'package:frosted_glass/src/liquid_backdrop.dart' show LiquidLens;
+import 'package:frosted_glass_gallery/liquid_pilot.dart';
+import 'package:frosted_glass_gallery/main.dart';
+import 'package:frosted_glass_gallery/src/component_catalog.dart';
+
+void main() {
+  for (final width in [390.0, 1280.0]) {
+    testWidgets('Gallery Preview loads the scene on all 16 pages at $width', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(Size(width, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final program = await loadLiquidProgram();
+      for (final spec in kComponentCatalog) {
+        await tester.pumpWidget(
+          GalleryApp(
+            key: ValueKey(spec.id),
+            program: program,
+            initialRouteId: spec.id,
+            initialThemeMode: width == 390 ? ThemeMode.dark : ThemeMode.light,
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull, reason: spec.id);
+        expect(find.text('Refraction on'), findsOneWidget, reason: spec.id);
+        final component = find.byWidgetPredicate(
+          (widget) =>
+              widget.runtimeType.toString().split('<').first == spec.name,
+        );
+        expect(
+          find.descendant(of: component, matching: find.byType(LiquidLens)),
+          findsWidgets,
+          reason: spec.id,
+        );
+        await tester.tap(find.text('Refraction on'));
+        await tester.pump();
+        expect(find.text('Refraction off'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('Nested gallery modal keeps its own scene and closes locally', (
+    tester,
+  ) async {
+    final program = await loadLiquidProgram();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GalleryApp(
+          program: program,
+          initialRouteId: 'dialog',
+          onBack: () {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.text('Launch Modal Dialog'));
+    await tester.tap(find.text('Launch Modal Dialog'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(GlassDialog).last,
+        matching: find.byType(LiquidLens),
+      ),
+      findsWidgets,
+    );
+    await tester.tap(find.text('Confirm'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('Frosted Modal Dialog'), findsNothing);
+    expect(find.text('Launch Modal Dialog'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}

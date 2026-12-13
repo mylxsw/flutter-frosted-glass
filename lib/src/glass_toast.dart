@@ -9,6 +9,7 @@ import 'glass_button.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// Data entry managed by [GlassToastController].
 @immutable
@@ -259,6 +260,7 @@ class _GlassToastState extends State<GlassToast> with TickerProviderStateMixin {
       child: Material(
         type: MaterialType.transparency,
         child: GlassSurface(
+          lensDepth: .85,
           tier: GlassMaterialTier.prominent,
           borderRadius: const BorderRadius.all(Radius.circular(20)),
           useBackdropGroup: false,
@@ -543,6 +545,7 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
     return Material(
       type: MaterialType.transparency,
       child: GlassSurface(
+        lensDepth: .85,
         tier: GlassMaterialTier.subtle,
         borderRadius: const BorderRadius.all(Radius.circular(14)),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -758,7 +761,19 @@ class _GlassToastOverlayState extends State<GlassToastOverlay> {
       transform: Matrix4.diagonal3Values(scale, scale, 1.0)
         ..setTranslationRaw(0.0, offsetY, 0.0),
       transformAlignment: Alignment.topCenter,
-      child: IgnorePointer(ignoring: index > 0, child: toast),
+      child: IgnorePointer(
+        ignoring: index > 0,
+        child: reduced || !LiquidBackdrop.present(context) || index > 0
+            ? toast
+            : TweenAnimationBuilder<double>(
+                tween: Tween(begin: 24, end: 0),
+                curve: Curves.easeOutCubic,
+                duration: const Duration(milliseconds: 260),
+                builder: (context, dy, child) =>
+                    Transform.translate(offset: Offset(0, dy), child: child),
+                child: toast,
+              ),
+      ),
     );
 
     if (index == 0) {

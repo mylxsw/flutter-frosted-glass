@@ -24,6 +24,8 @@ uniform float overlay;
 uniform vec2 layerSize;
 uniform float corner;
 uniform float neck;
+uniform float shell;
+uniform float opacity;
 uniform sampler2D scene;
 uniform sampler2D track;
 out vec4 fragColor;
@@ -72,6 +74,27 @@ void main() {
   if (corner > 0.) bevel = min(bevel,corner);
   float aa = pixel;
   float mask = 1. - smoothstep(-aa, aa, d);
+
+  // Leave the actual local backdrop, including adjacent layers, visible
+  // through the centre. Only the curved perimeter samples the scene.
+  if (shell > 0.) {
+    float lip = clamp(min(extent.x,extent.y)*.26, 2., min(18.,max(2.,corner)));
+    float edge = 1. - smoothstep(0.,lip,-d);
+    if (edge <= 0. || d > aa) {
+      fragColor = vec4(0.);
+      return;
+    }
+    vec2 g = vec2(distanceToGlass(p+vec2(.5,0.)),distanceToGlass(p+vec2(0.,.5))) - d;
+    vec2 n = normalize(g + .00001);
+    vec2 at = p - n * (lip * .92 * shell * strength * edge * edge);
+    vec3 c = behind(at);
+    float glint = pow(abs(dot(n,normalize(vec2(-.55,-1.)))),4.);
+    float rim = 1.-smoothstep(0.,max(1.2,pixel*2.),abs(d+1.));
+    c = mix(c, vec3(1.), rim*(.20+.54*glint));
+    float a = opacity * mask * edge * (.76 + .22*rim);
+    fragColor = vec4(c*a,a);
+    return;
+  }
 
   float softness = 34. * optical * mix(.6, 1., press);
   vec2 offset = vec2(0., 22. * optical * mix(.5, 1., press));

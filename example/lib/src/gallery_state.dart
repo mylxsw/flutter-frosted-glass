@@ -183,6 +183,12 @@ class GalleryController extends ChangeNotifier {
 
   ThemeMode _themeMode;
   GalleryBackdropKind _backdrop;
+  bool refraction = true;
+  void toggleRefraction() {
+    refraction = !refraction;
+    notifyListeners();
+  }
+
   bool _reducedMotion = false;
   bool _highContrast = false;
   String? _selectedRouteId; // null => Overview (Showcase)

@@ -7,6 +7,7 @@ import 'glass_focus_ring.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// A frosted-glass slider whose circular thumb expands into a glass lens pill
 /// during drag with an optional floating tabular value bubble and discrete ticks.
@@ -51,6 +52,13 @@ class _GlassSliderState extends State<GlassSlider> {
   static const double _thumbIdleHeight = 22;
   static const double _thumbDragWidth = 48;
   static const double _thumbDragHeight = 28;
+
+  final _focus = FocusNode(debugLabel: 'GlassSlider');
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   bool _dragging = false;
   bool _focused = false;
@@ -118,6 +126,8 @@ class _GlassSliderState extends State<GlassSlider> {
     final theme = GlassTheme.of(context);
     final reduced = theme.reducedMotion;
     final t = _normalizedValue;
+    final liquid =
+        _isInteractive && !theme.highContrast && LiquidLens.available(context);
     final expanded = !reduced && _dragging;
     final thumbW = expanded ? _thumbDragWidth : _thumbIdleWidth;
     final thumbH = expanded ? _thumbDragHeight : _thumbIdleHeight;
@@ -132,15 +142,12 @@ class _GlassSliderState extends State<GlassSlider> {
       enabled: _isInteractive,
       label: widget.semanticLabel,
       value: formatted,
-      increasedValue: _formatValue(
-        _snapValue(widget.value + stepDelta),
-      ),
-      decreasedValue: _formatValue(
-        _snapValue(widget.value - stepDelta),
-      ),
+      increasedValue: _formatValue(_snapValue(widget.value + stepDelta)),
+      decreasedValue: _formatValue(_snapValue(widget.value - stepDelta)),
       onIncrease: _isInteractive ? () => _stepBy(1) : null,
       onDecrease: _isInteractive ? () => _stepBy(-1) : null,
       child: GlassInteractiveWrapper(
+        focusNode: _focus,
         enabled: _isInteractive,
         focused: _focused,
         borderRadius: GlassRadii.pillRadius,
@@ -203,6 +210,7 @@ class _GlassSliderState extends State<GlassSlider> {
               behavior: HitTestBehavior.opaque,
               onTapDown: _isInteractive
                   ? (details) {
+                      _focus.requestFocus();
                       widget.onChangeStart?.call(widget.value);
                       _updateFromLocalX(details.localPosition.dx, width);
                       widget.onChangeEnd?.call(widget.value);
@@ -210,6 +218,7 @@ class _GlassSliderState extends State<GlassSlider> {
                   : null,
               onHorizontalDragStart: _isInteractive
                   ? (details) {
+                      _focus.requestFocus();
                       setState(() => _dragging = true);
                       widget.onChangeStart?.call(widget.value);
                       _updateFromLocalX(details.localPosition.dx, width);
@@ -321,36 +330,101 @@ class _GlassSliderState extends State<GlassSlider> {
                         ),
                       ),
                     Positioned(
-                      left: thumbCenterX - thumbW / 2,
-                      child: AnimatedContainer(
-                        duration: reduced
-                            ? GlassMotion.reducedDuration
-                            : const Duration(milliseconds: 140),
-                        curve: Curves.easeOutBack,
-                        width: thumbW,
-                        height: thumbH,
-                        child: GlassSurface(
-                          tier: GlassMaterialTier.prominent,
-                          blurSigma: expanded ? 10 : 0,
-                          tint: !_isInteractive
-                              ? theme.disabledInk
-                              : expanded
-                              ? (theme.isDark
-                                    ? const Color(0x3DFFFFFF)
-                                    : const Color(0x4DFFFFFF))
-                              : const Color(0xFFFFFFFF),
-                          borderRadius: GlassRadii.pillRadius,
-                          useBackdropGroup: false,
-                          borderColor: _isInteractive
-                              ? (expanded
-                                    ? Colors.white.withValues(alpha: 0.85)
-                                    : _hovered
-                                    ? theme.accent.withValues(alpha: 0.65)
-                                    : (theme.isDark
-                                          ? const Color(0x4DFFFFFF)
-                                          : const Color(0x1A000000)))
-                              : theme.disabledInk,
-                          child: const SizedBox.expand(),
+                      left: thumbCenterX - _thumbDragWidth / 2,
+                      width: _thumbDragWidth,
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: reduced
+                              ? GlassMotion.reducedDuration
+                              : const Duration(milliseconds: 140),
+                          curve: Curves.easeOutBack,
+                          width: thumbW,
+                          height: thumbH,
+                          child: liquid
+                              ? LiquidLens.wrap(
+                                  context,
+                                  const SizedBox.expand(),
+                                  LensLight(
+                                    thumb: true,
+                                    press: expanded
+                                        ? 1
+                                        : (_focused || _hovered ? .84 : .68),
+                                    paintTrack: (canvas) {
+                                      final rail = Rect.fromLTWH(
+                                        -t * usable,
+                                        -_trackHeight / 2,
+                                        usable,
+                                        _trackHeight,
+                                      );
+                                      final rounded = RRect.fromRectAndRadius(
+                                        rail,
+                                        const Radius.circular(5),
+                                      );
+                                      canvas.clipRRect(rounded);
+                                      canvas.drawColor(
+                                        theme
+                                            .tierSpec(GlassMaterialTier.subtle)
+                                            .fillColor,
+                                        BlendMode.srcOver,
+                                      );
+                                      canvas.drawRect(
+                                        Rect.fromLTRB(
+                                          rail.left,
+                                          rail.top,
+                                          0,
+                                          rail.bottom,
+                                        ),
+                                        Paint()..color = theme.accent,
+                                      );
+                                      final count = widget.divisions;
+                                      if (count != null && count <= 20) {
+                                        final tick = Paint()
+                                          ..color = Colors.white.withValues(
+                                            alpha: .65,
+                                          );
+                                        for (var i = 0; i <= count; i++) {
+                                          canvas.drawCircle(
+                                            Offset(
+                                              rail.left +
+                                                  3.5 +
+                                                  (usable - 7) * i / count,
+                                              0,
+                                            ),
+                                            1.5,
+                                            tick,
+                                          );
+                                        }
+                                      }
+                                    },
+                                  ),
+                                )
+                              : GlassSurface(
+                                  tier: GlassMaterialTier.prominent,
+                                  blurSigma: expanded ? 10 : 0,
+                                  tint: !_isInteractive
+                                      ? theme.disabledInk
+                                      : expanded
+                                      ? (theme.isDark
+                                            ? const Color(0x3DFFFFFF)
+                                            : const Color(0x4DFFFFFF))
+                                      : const Color(0xFFFFFFFF),
+                                  borderRadius: GlassRadii.pillRadius,
+                                  useBackdropGroup: false,
+                                  borderColor: _isInteractive
+                                      ? (expanded
+                                            ? Colors.white.withValues(
+                                                alpha: 0.85,
+                                              )
+                                            : _hovered
+                                            ? theme.accent.withValues(
+                                                alpha: 0.65,
+                                              )
+                                            : (theme.isDark
+                                                  ? const Color(0x4DFFFFFF)
+                                                  : const Color(0x1A000000)))
+                                      : theme.disabledInk,
+                                  child: const SizedBox.expand(),
+                                ),
                         ),
                       ),
                     ),

@@ -105,6 +105,7 @@ class _GlassBadgeState extends State<GlassBadge>
     return Semantics(
       label: widget.label,
       child: GlassSurface(
+        lensDepth: .7,
         tier: GlassMaterialTier.subtle,
         blurSigma: 10,
         tint: fill,

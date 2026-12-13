@@ -1474,6 +1474,7 @@ GlassBadge(
                       onPressed: () {
                         unawaited(
                           showGlassDialog<void>(
+                            useRootNavigator: false,
                             context: context,
                             title: const Text('Frosted Modal Dialog'),
                             content: const Text(
@@ -1573,6 +1574,7 @@ GlassBadge(
           expanded: true,
           variant: GlassButtonVariant.tinted,
           onPressed: () => showGlassDialog<void>(
+            useRootNavigator: false,
             context: context,
             title: const Text('Frosted Modal Dialog'),
             content: const Text(
@@ -1644,6 +1646,7 @@ await showGlassDialog<void>(
                       variant: GlassButtonVariant.tinted,
                       leading: const Icon(Icons.vertical_align_bottom_rounded),
                       onPressed: () => showGlassSheet<void>(
+                        useRootNavigator: false,
                         context: context,
                         side: GlassSheetSide.bottom,
                         title: const Text('Bottom Frosted Sheet'),
@@ -1669,6 +1672,7 @@ await showGlassDialog<void>(
                       variant: GlassButtonVariant.regular,
                       leading: const Icon(Icons.dock_rounded),
                       onPressed: () => showGlassSheet<void>(
+                        useRootNavigator: false,
                         context: context,
                         side: GlassSheetSide.trailing,
                         title: const Text('Side Inspector Sheet'),
@@ -1761,6 +1765,7 @@ await showGlassDialog<void>(
           expanded: true,
           variant: GlassButtonVariant.tinted,
           onPressed: () => showGlassSheet<void>(
+            useRootNavigator: false,
             context: context,
             side: GlassSheetSide.bottom,
             title: const Text('Bottom Frosted Sheet'),
@@ -1777,6 +1782,7 @@ await showGlassDialog<void>(
         child: GlassButton(
           expanded: true,
           onPressed: () => showGlassSheet<void>(
+            useRootNavigator: false,
             context: context,
             side: GlassSheetSide.trailing,
             title: const Text('Side Sheet'),
@@ -2001,7 +2007,8 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (GlassTheme.of(context).reducedMotion) {
+    if (GlassTheme.of(context).reducedMotion ||
+        LiquidBackdrop.present(context)) {
       _marqueeController.stop();
     } else if (!_marqueeController.isAnimating) {
       _marqueeController.repeat();
@@ -2081,11 +2088,7 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Icon(
-                    Icons.cloud_rounded,
-                    size: 18,
-                    color: theme.primaryInk,
-                  ),
+                  Icon(Icons.cloud_rounded, size: 18, color: theme.primaryInk),
                   const SizedBox(height: 4),
                   Text(
                     'Cloudy',
@@ -2097,10 +2100,7 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                   ),
                   Text(
                     'H:19°  L:15°',
-                    style: TextStyle(
-                      color: theme.secondaryInk,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: theme.secondaryInk, fontSize: 12),
                   ),
                 ],
               ),
@@ -2128,15 +2128,12 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                 children: [
                   const Text('Friday'),
                   const Spacer(),
-                  GlassBadge(
-                    label: s.tier.name,
-                    tone: GlassTone.accent,
-                  ),
+                  GlassBadge(label: s.tier.name, tone: GlassTone.accent),
                 ],
               ),
               footer: Text(
                 canDrag
-                    ? 'Drag freely across moving pills'
+                    ? 'Drag across the light bands'
                     : 'Sharp foreground ink at 1.0 scale',
               ),
               child: const Column(
@@ -2196,7 +2193,7 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
                       const SizedBox(height: 6),
                       Text(
                         canDrag
-                            ? 'Drag me across moving pills & grid lines (σ=${s.blurSigma.round()}).'
+                            ? 'Drag me across the grid (σ=${s.blurSigma.round()}).'
                             : 'Toggle Drag Surface in Inspector to test live refraction.',
                         style: TextStyle(
                           color: s.tier == GlassMaterialTier.tinted
@@ -2217,58 +2214,60 @@ class _DraggableSurfaceStageState extends State<_DraggableSurfaceStage>
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Drifting vibrant pill rows behind GlassSurface / GlassCard so
-              // live BackdropFilter refraction is unmistakably legible.
-              IgnorePointer(
-                child: ClipRect(
-                  child: AnimatedBuilder(
-                    animation: _marqueeController,
-                    builder: (context, _) {
-                      final phase = _marqueeController.value;
-                      const colors = [
-                        Color(0xFF0A84FF),
-                        Color(0xFFFF6B3D),
-                        Color(0xFF30D158),
-                        Color(0xFFFF375F),
-                        Color(0xFFFFD60A),
-                        Color(0xFFBF5AF2),
-                      ];
-                      final shift1 = (phase - 0.5) * 140.0;
-                      final shift2 = (0.5 - phase) * 140.0;
-                      Widget buildPillRow(double dx, int offset) {
-                        return Transform.translate(
-                          offset: Offset(dx, 0),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (var i = 0; i < 6; i++) ...[
-                                if (i > 0) const SizedBox(width: 12),
-                                Container(
-                                  width: 84,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: colors[(i + offset) % colors.length],
-                                    borderRadius: GlassRadii.pillRadius,
+              if (!LiquidBackdrop.present(context))
+                // Drifting vibrant pill rows behind GlassSurface / GlassCard so
+                // live BackdropFilter refraction is unmistakably legible.
+                IgnorePointer(
+                  child: ClipRect(
+                    child: AnimatedBuilder(
+                      animation: _marqueeController,
+                      builder: (context, _) {
+                        final phase = _marqueeController.value;
+                        const colors = [
+                          Color(0xFF0A84FF),
+                          Color(0xFFFF6B3D),
+                          Color(0xFF30D158),
+                          Color(0xFFFF375F),
+                          Color(0xFFFFD60A),
+                          Color(0xFFBF5AF2),
+                        ];
+                        final shift1 = (phase - 0.5) * 140.0;
+                        final shift2 = (0.5 - phase) * 140.0;
+                        Widget buildPillRow(double dx, int offset) {
+                          return Transform.translate(
+                            offset: Offset(dx, 0),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var i = 0; i < 6; i++) ...[
+                                  if (i > 0) const SizedBox(width: 12),
+                                  Container(
+                                    width: 84,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          colors[(i + offset) % colors.length],
+                                      borderRadius: GlassRadii.pillRadius,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
-                          ),
-                        );
-                      }
+                            ),
+                          );
+                        }
 
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          buildPillRow(shift1, 0),
-                          const SizedBox(height: 12),
-                          buildPillRow(shift2, 3),
-                        ],
-                      );
-                    },
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            buildPillRow(shift1, 0),
+                            const SizedBox(height: 12),
+                            buildPillRow(shift2, 3),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
               Transform.translate(
                 offset: clamped,
                 child: GestureDetector(
@@ -2468,19 +2467,28 @@ class _ButtonGroupDemoState extends State<_ButtonGroupDemo> {
       alignment: Alignment.center,
       children: [
         _StageRadialGrid(isDark: isDark),
-        GlassButtonGroup(
-          axis: s.groupVertical ? Axis.vertical : Axis.horizontal,
-          size: s.controlSize,
-          items: [
-            for (var i = 0; i < 3; i++)
-              GlassButtonGroupItem(
-                icon: icons[i],
-                label: s.groupIconOnly ? null : labels[i],
-                selected: _selected == i,
-                enabled: !(s.groupDisabledItem && i == 2),
-                onPressed: () => setState(() => _selected = i),
+        LayoutBuilder(
+          builder: (context, box) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: GlassButtonGroup(
+                axis: s.groupVertical ? Axis.vertical : Axis.horizontal,
+                size: s.controlSize,
+                items: [
+                  for (var i = 0; i < 3; i++)
+                    GlassButtonGroupItem(
+                      icon: box.maxWidth < 360 && !s.groupIconOnly
+                          ? null
+                          : icons[i],
+                      label: s.groupIconOnly ? null : labels[i],
+                      selected: _selected == i,
+                      enabled: !(s.groupDisabledItem && i == 2),
+                      onPressed: () => setState(() => _selected = i),
+                    ),
+                ],
               ),
-          ],
+            );
+          },
         ),
       ],
     );

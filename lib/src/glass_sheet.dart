@@ -199,6 +199,7 @@ class _GlassSheetState extends State<GlassSheet>
       child: Material(
         type: MaterialType.transparency,
         child: GlassSurface(
+          lensDepth: _dragExtent == 0 ? .9 : 1.15,
           tier: GlassMaterialTier.prominent,
           borderRadius: radius,
           padding: widget.padding,
@@ -230,6 +231,7 @@ class _GlassSheetState extends State<GlassSheet>
 /// backdrop scrim and gentle spring entrance.
 Future<T?> showGlassSheet<T>({
   required BuildContext context,
+  bool useRootNavigator = true,
   required WidgetBuilder builder,
   GlassSheetSide side = GlassSheetSide.bottom,
   double? initialChildSize,
@@ -241,6 +243,7 @@ Future<T?> showGlassSheet<T>({
   final isBottom = side == GlassSheetSide.bottom;
 
   return showGeneralDialog<T>(
+    useRootNavigator: useRootNavigator,
     context: context,
     barrierDismissible: isDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,

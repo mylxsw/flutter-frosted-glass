@@ -272,6 +272,7 @@ class _GlassButtonState extends State<GlassButton>
                 );
               }
               final surface = GlassSurface(
+                lensDepth: 0,
                 key: _surfaceKey,
                 tier: tier,
                 blurSigma: widget.blurSigma ?? spec.blurSigma,

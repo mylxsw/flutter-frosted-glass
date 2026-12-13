@@ -5,6 +5,7 @@ import 'glass_focus_ring.dart';
 import 'glass_motion.dart';
 import 'glass_surface.dart';
 import 'glass_theme.dart';
+import 'liquid_backdrop.dart';
 
 /// Item descriptor for [GlassButtonGroup].
 @immutable
@@ -94,9 +95,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       return;
     }
     for (var step = 1; step <= widget.items.length; step++) {
-      final candidate =
-          (currentIndex + delta * step) % widget.items.length;
-      final wrapped = candidate < 0 ? candidate + widget.items.length : candidate;
+      final candidate = (currentIndex + delta * step) % widget.items.length;
+      final wrapped = candidate < 0
+          ? candidate + widget.items.length
+          : candidate;
       final item = widget.items[wrapped];
       if (item.enabled && item.onPressed != null) {
         _focusNodes[wrapped].requestFocus();
@@ -149,7 +151,8 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
           }
 
           return Listener(
-            onPointerHover: (e) => setState(() => _pointerPos = e.localPosition),
+            onPointerHover: (e) =>
+                setState(() => _pointerPos = e.localPosition),
             onPointerMove: (e) => setState(() => _pointerPos = e.localPosition),
             child: MouseRegion(
               onExit: (_) => setState(() {
@@ -158,6 +161,11 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
               }),
               child: GlassSurface(
                 key: _surfaceKey,
+                lensDepth: _pressedIndex != null
+                    ? 1.45
+                    : _hoveredIndex != null
+                    ? 1.2
+                    : .85,
                 tier: widget.tier,
                 borderRadius: radius,
                 useBackdropGroup: widget.useBackdropGroup,
@@ -210,6 +218,11 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         ? theme.primaryInk
         : theme.primaryInk.withValues(alpha: 0.88);
 
+    final lens =
+        active &&
+        (isPressed || item.selected) &&
+        !theme.highContrast &&
+        LiquidLens.available(context);
     final bgColor = isPressed
         ? (theme.isDark ? const Color(0x33FFFFFF) : const Color(0xD9FFFFFF))
         : item.selected
@@ -241,8 +254,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             ? SystemMouseCursors.click
             : SystemMouseCursors.forbidden,
         shortcuts: <ShortcutActivator, Intent>{
-          const SingleActivator(LogicalKeyboardKey.enter): const ActivateIntent(),
-          const SingleActivator(LogicalKeyboardKey.space): const ActivateIntent(),
+          const SingleActivator(LogicalKeyboardKey.enter):
+              const ActivateIntent(),
+          const SingleActivator(LogicalKeyboardKey.space):
+              const ActivateIntent(),
           SingleActivator(prevKey): const _MoveGroupFocusIntent(-1),
           SingleActivator(nextKey): const _MoveGroupFocusIntent(1),
         },
@@ -280,7 +295,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: active
-              ? (_) => setState(() => _pressedIndex = index)
+              ? (_) {
+                  _focusNodes[index].requestFocus();
+                  setState(() => _pressedIndex = index);
+                }
               : null,
           onTapUp: active ? (_) => setState(() => _pressedIndex = null) : null,
           onTapCancel: active
@@ -294,67 +312,87 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                   item.onPressed?.call();
                 }
               : null,
-          child: AnimatedContainer(
-            duration: theme.reducedMotion
-                ? GlassMotion.reducedDuration
-                : const Duration(milliseconds: 140),
-            margin: const EdgeInsets.all(3),
-            constraints: BoxConstraints(
-              minHeight: height - 6,
-              minWidth: GlassTheme.minHitExtent(context) - 4,
-            ),
-            padding: EdgeInsets.symmetric(
-              horizontal: item.label != null ? 14 : 12,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: segmentRadius,
-              boxShadow: item.selected && active
-                  ? [
-                      BoxShadow(
-                        color: theme.isDark
-                            ? const Color(0x33000000)
-                            : const Color(0x14000000),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
+          child: Builder(
+            builder: (context) {
+              final face = AnimatedContainer(
+                duration: theme.reducedMotion
+                    ? GlassMotion.reducedDuration
+                    : const Duration(milliseconds: 140),
+                margin: const EdgeInsets.all(3),
+                constraints: BoxConstraints(
+                  minHeight: height - 6,
+                  minWidth: GlassTheme.minHitExtent(context) - 4,
+                ),
+                padding: EdgeInsets.symmetric(
+                  horizontal: item.label != null ? 14 : 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: lens
+                      ? bgColor.withValues(alpha: theme.isDark ? .16 : .50)
+                      : bgColor,
+                  borderRadius: segmentRadius,
+                  boxShadow: item.selected && active
+                      ? [
+                          BoxShadow(
+                            color: theme.isDark
+                                ? const Color(0x33000000)
+                                : const Color(0x14000000),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ]
+                      : null,
+                  border: isFocused
+                      ? Border.all(color: theme.focusRingColor, width: 2)
+                      : item.selected && active
+                      ? Border.all(
+                          color: theme.isDark
+                              ? const Color(0x26FFFFFF)
+                              : const Color(0x0D000000),
+                        )
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (item.icon != null)
+                      Icon(item.icon, size: 17, color: ink),
+                    if (item.icon != null && item.label != null)
+                      const SizedBox(width: 6),
+                    if (item.label != null)
+                      Flexible(
+                        child: Text(
+                          item.label!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: ink,
+                            fontSize: widget.size == GlassControlSize.sm
+                                ? 12.5
+                                : 13.5,
+                            fontWeight: item.selected
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ]
-                  : null,
-              border: isFocused
-                  ? Border.all(color: theme.focusRingColor, width: 2)
-                  : item.selected && active
-                  ? Border.all(
-                      color: theme.isDark
-                          ? const Color(0x26FFFFFF)
-                          : const Color(0x0D000000),
+                  ],
+                ),
+              );
+              return lens
+                  ? LiquidLens.wrap(
+                      context,
+                      face,
+                      LensLight(
+                        growth: const Offset(-3, -3),
+                        radius: segmentRadius.topLeft.x,
+                        press: isPressed ? 1 : .3,
+                      ),
                     )
-                  : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (item.icon != null) Icon(item.icon, size: 17, color: ink),
-                if (item.icon != null && item.label != null)
-                  const SizedBox(width: 6),
-                if (item.label != null)
-                  Flexible(
-                    child: Text(
-                      item.label!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: ink,
-                        fontSize: widget.size == GlassControlSize.sm ? 12.5 : 13.5,
-                        fontWeight: item.selected
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+                  : face;
+            },
           ),
         ),
       ),
